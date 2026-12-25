@@ -36,12 +36,6 @@ public final class NativeBridge {
     public static native void setPad(int lx, int ly, int rx, int ry,
                                     int buttons, int lt, int rt);
 
-    /** Isaac Duo: the lower-screen panel is up (the top HUD then leaves coins, bombs and keys to it). */
-    public static native void setPanelShown(boolean shown);
-
-    /** Isaac Duo lower-screen panel: its own controller buttons (source 2), merged with the others. */
-    public static native void panelPad(int buttons, int lt, int rt);
-
     /** Physical keyboard: delivers the key to the game's Win32 key shim. */
     public static native void keyEvent(int androidKeyCode, int down);
 
@@ -54,22 +48,6 @@ public final class NativeBridge {
      * when unavailable.
      */
     public static native int menuScreen();
-
-    /** Isaac Duo: latest second-screen snapshot (text), or null if unchanged. */
-    public static native String panelState();
-
-    /** Isaac Duo: something of Isaac's the panel wants to know all about ("c118"), or "" for nothing. */
-    public static native void panelAsk(String what);
-
-    /** Isaac Duo: save the run at the next frame, without waiting for the app to be left. */
-    public static native void saveSoon();
-
-    /** Isaac Duo: the game's menus: screen id in the third byte, save slot (1-3) in the second, and in the first the
-     *  character under the cursor on the character page, plus 2 (0: "Random", 1: none). */
-    public static native int menuState();
-
-    /** Isaac Duo: which player the lower screen shows (0 = the first). */
-    public static native void panelPlayer(int index);
 
     /** Playing together (duo_net.h): where the player's number is kept and their name; what is going on; and, for friends who
      *  are far, who tells us our address outside, where they are and who wants to come in ("a.b.c.d:port ..."). */
@@ -87,9 +65,6 @@ public final class NativeBridge {
 
     /** Isaac Duo: the game's language (the string table's id, 0 = English). Before start(). */
     public static native void setLanguage(int id);
-
-    /** Isaac Duo: the snapshot script (Lua source returning a function), run between frames. */
-    public static native void setPanelScript(String luaSource);
 
     /**
      * Read-only snapshot of the 1.9.7.20.J514 run state used by the browsing-style
