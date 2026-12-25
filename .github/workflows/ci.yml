@@ -86,6 +86,8 @@ jobs:
         run: android/package_duo.sh out/check.apk
       - name: What the APK holds
         run: python3 -I scripts/ci/check-apk.py out/check.apk out/apk-contents.txt
+      - name: What Java and libisaac.so expect of each other
+        run: python3 -I scripts/ci/check-jni.py android/build-jit/official/lib/libisaac.so
       - name: Identity (R-01)
         run: |
           "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging out/check.apk | tee out/badging.txt | sed -n 1p
