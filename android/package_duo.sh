@@ -3,8 +3,8 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # package_duo.sh [--local] [--debug] [--id <application id>] <out.apk>
 #
-# IsaacDroid's APK (TboiDroid Duo's, before), from android/build-jit/libisaac.so and libopenal.so, the Java, the resources
-# and the panel. Needs a JDK and the Android SDK:
+# IsaacDroid's APK (TboiDroid Duo's, before), from android/build-jit/libisaac.so and libopenal.so, the Java, and the
+# resources. Needs a JDK and the Android SDK:
 #   ANDROID_HOME        the SDK, with platforms/android-35 and build-tools/35.0.0
 #   KEYSTORE, KEYPASS   the signing key, and a file with its password (left out: a key made for the occasion)
 #   VERSION, CODE       1.0.0 and 1 if left out
@@ -12,7 +12,7 @@
 #                       by fetch_official.sh (R-03), put in the APK as they are (OPENAL is not read); own: those built in
 #                       android/build-jit (build_android.py --jit), libisaac.so stripped, OPENAL for another libopenal.so
 # --local  also brings what is in android/assets-local: mods that may not be shared
-# --debug  android:debuggable, and with it files/dev.lua (DuoPanel.devScript)
+# --debug  android:debuggable
 set -euo pipefail
 A=$(cd "$(dirname "$0")" && pwd); LOCAL=; DEBUG=; ID=io.github.ygr671.isaacdroid
 while [ $# -gt 1 ]; do case $1 in --local) LOCAL=1;; --debug) DEBUG=1;; --id) ID=$2; shift;; *) echo "what is $1?" >&2; exit 2;; esac; shift; done

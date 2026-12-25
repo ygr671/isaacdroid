@@ -152,12 +152,6 @@ public class IsaacActivity extends Activity {
         Together.awake(true);
     }
 
-    /** Isaac Duo: back to the start menu, from the title page: the game ends (its saves are already on disk). */
-    void openMenu() {
-        over = true;
-        startActivity(Launcher.menuIntent(this));
-    }
-
     @Override
     protected void onDestroy() {
         super.onDestroy();

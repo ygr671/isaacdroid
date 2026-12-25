@@ -17,8 +17,8 @@ import java.util.zip.Inflater;
 
 /**
  * Isaac Duo: reads the game's own packed archives (resources/packed/*.a, "ARCH000") so the
- * second-screen panel can draw with the player's copy of the game's art. Nothing of the game is
- * shipped in the app: every image the panel shows is decoded here, from the files the player
+ * touch buttons can be drawn with the player's copy of the game's art. Nothing of the game is
+ * shipped in the app: every image they show is decoded here, from the files the player
  * imported.
  *
  * Format and codecs follow scripts/recomp/assets/archive.py (upstream): a 14-byte header

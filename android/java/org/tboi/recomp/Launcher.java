@@ -230,7 +230,7 @@ public final class Launcher extends Activity {
         if (opening) { opening = false; ui.removeCallbacks(go); finish(); }       // gone elsewhere meanwhile: no game popping up later
     }
 
-    /** From the game's title page on the lower screen: ends the game and shows this menu. */
+    /** For the icon's shortcut: ends the game, if there is one, and shows this menu. */
     static Intent menuIntent(Context c) {
         return new Intent(ACTION_OPTIONS).setClass(c, Launcher.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
     }
