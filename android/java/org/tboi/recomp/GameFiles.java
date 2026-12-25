@@ -64,4 +64,24 @@ final class GameFiles {
         }
         return new File(internal, "game/guest/resources/packed");
     }
+
+    /** A copy of the runs in progress as they were when the app was opened (game/isaacduo-copias): the port now also
+     *  saves when you leave the app, and this keeps the save from before that at hand. Gives back what went wrong, a line for each, or "". */
+    static String keepRuns(File root) {
+        if (root == null) return "";
+        StringBuilder bad = new StringBuilder();
+        File from = new File(root, GameFiles.OPTIONS).getParentFile(), to = new File(root, "isaacduo-copias");
+        for (int i = 1; i <= 3; i++) {
+            File f = new File(from, "gamestate" + i + ".dat");
+            if (!f.isFile()) continue;
+            to.mkdirs();
+            File tmp = new File(to, f.getName() + ".tmp");
+            try (InputStream in = new FileInputStream(f); OutputStream out = new FileOutputStream(tmp)) {
+                byte[] b = new byte[65536];
+                for (int n; (n = in.read(b)) > 0; ) out.write(b, 0, n);
+            } catch (IOException e) { bad.append(e).append('\n'); tmp.delete(); continue; }
+            if (!tmp.renameTo(new File(to, f.getName()))) { bad.append("cannot rename ").append(tmp).append('\n'); tmp.delete(); }
+        }
+        return bad.toString();
+    }
 }

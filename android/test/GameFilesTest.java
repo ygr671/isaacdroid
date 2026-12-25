@@ -25,6 +25,7 @@ public final class GameFilesTest {
     static void all() throws Exception {
         files();
         places();
+        runs();
         System.out.println("GameFilesTest: ok");
     }
 
@@ -66,5 +67,26 @@ public final class GameFilesTest {
         is(GameFiles.packedDir(in, ext), new File(in, packed)); is(GameFiles.packedDir(in, null), new File(in, packed));
         new File(ext, packed).mkdirs(); is(GameFiles.packedDir(in, ext), new File(in, packed));
         put(ext, packed + "/afterbirthp.a", "x"); is(GameFiles.packedDir(in, ext), new File(ext, packed)); is(GameFiles.packedDir(in, null), new File(in, packed));
+    }
+
+    static void runs() throws Exception {
+        is(GameFiles.keepRuns(null), "");
+        File root = dir("runs"), saves = new File(root, GameFiles.OPTIONS).getParentFile(), to = new File(root, "isaacduo-copias");
+        is(GameFiles.keepRuns(root), ""); yes(!to.exists(), "a folder for nothing");
+        put(saves, "gamestate1.dat", "one"); put(saves, "gamestate3.dat", "three"); put(saves, "gamestate4.dat", "no such slot"); put(saves, "persistentgamedata1.dat", "progress");
+        is(GameFiles.keepRuns(root), "");
+        String[] there = to.list(); Arrays.sort(there); is(Arrays.asList(there), Arrays.asList("gamestate1.dat", "gamestate3.dat"));
+        is(GameFiles.read(new File(to, "gamestate3.dat")), "three"); is(GameFiles.read(new File(saves, "gamestate3.dat")), "three");
+        // the next time: the new one takes its place, and the copy of a run that is over stays
+        put(saves, "gamestate1.dat", "one, later"); yes(new File(saves, "gamestate3.dat").delete(), "run");
+        is(GameFiles.keepRuns(root), "");
+        is(GameFiles.read(new File(to, "gamestate1.dat")), "one, later"); is(GameFiles.read(new File(to, "gamestate3.dat")), "three");
+        // one that cannot be copied is told, and the others are copied all the same
+        GameFiles.deleteAll(to); put(to, "gamestate1.dat/in the way", "x"); put(saves, "gamestate2.dat", "two");
+        yes(GameFiles.keepRuns(root).contains("gamestate1.dat"), "said nothing");
+        is(GameFiles.read(new File(to, "gamestate2.dat")), "two"); yes(!new File(to, "gamestate1.dat.tmp").exists(), "half a copy left");
+        // nor can this one: there is no writing it
+        GameFiles.deleteAll(to); put(to, "gamestate1.dat.tmp/in the way", "x");
+        yes(GameFiles.keepRuns(root).contains("gamestate1.dat"), "said nothing"); is(GameFiles.read(new File(to, "gamestate2.dat")), "two");
     }
 }

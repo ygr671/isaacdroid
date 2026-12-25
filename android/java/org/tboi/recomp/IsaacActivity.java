@@ -85,7 +85,8 @@ public class IsaacActivity extends Activity {
                         public void run() {
                             java.io.File game = GameFiles.gameRoot(internal, external);
                             BundledMods.setUp(getAssets(), game);
-                            BundledMods.keepRuns(game);
+                            String bad = GameFiles.keepRuns(game);
+                            if (!bad.isEmpty()) android.util.Log.w("IsaacDuo", "run copies: " + bad);
                             Files.putAwayOlder(IsaacActivity.this);
                             Progress.keep(IsaacActivity.this);
                             String lang = GameLanguage.current(IsaacActivity.this);
