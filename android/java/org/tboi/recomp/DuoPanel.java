@@ -81,18 +81,6 @@ final class DuoPanel extends Presentation {
         return null;
     }
 
-    /** The folder with the game's packed archives, where the native side looks for the game. */
-    static File packedDir(Context ctx) {
-        File ext = ctx.getExternalFilesDir(null);
-        File[] roots = { ext != null ? new File(ext, "game") : null, new File(ctx.getFilesDir(), "game") };
-        for (File r : roots) {
-            if (r == null) continue;
-            File p = new File(r, "guest/resources/packed");
-            if (new File(p, "afterbirthp.a").isFile()) return p;
-        }
-        return new File(ctx.getFilesDir(), "game/guest/resources/packed");
-    }
-
     private static String readAsset(Context ctx, String name) {
         try (InputStream in = ctx.getAssets().open(name)) {
             ByteArrayOutputStream o = new ByteArrayOutputStream();
@@ -193,7 +181,7 @@ final class DuoPanel extends Presentation {
                     GameArchive.Set set = archives;
                     if (set == null) {
                         synchronized (DuoPanel.class) {
-                            if (archives == null) archives = new GameArchive.Set(packedDir(getContext()), startLang);
+                            if (archives == null) archives = new GameArchive.Set(Files.packedDir(getContext()), startLang);
                             set = archives;
                         }
                     }

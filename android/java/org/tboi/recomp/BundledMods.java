@@ -35,25 +35,8 @@ final class BundledMods {
     static boolean trusted(File mod) {
         return new File(mod, MARK).exists() || mod.getName().equalsIgnoreCase(EID) || mod.getName().equalsIgnoreCase(BARS);
     }
-    static final String OPTIONS = "saves/documents/my games/binding of isaac repentance+/options.ini";
 
     private BundledMods() {}
-
-    /** The folder the native side will run the game from (the same choice as android_jni.c), or null. */
-    static File gameRoot(String internal, String external) {
-        if (external != null) {
-            File e = new File(external, "game");
-            if (hasGame(e)) return e;
-            if (hasGame(new File(external))) return new File(external);
-        }
-        File i = new File(internal, "game");
-        if (hasGame(i)) return i;
-        return hasGame(new File(internal)) ? new File(internal) : null;
-    }
-
-    private static boolean hasGame(File d) {
-        return new File(d, "isaac.segs.bin").exists() && new File(d, "guest").exists();
-    }
 
     static void setUp(AssetManager am, File root) {
         if (root == null) return;
@@ -65,7 +48,7 @@ final class BundledMods {
      *  saves when you leave the app, and this keeps the save from before that at hand. */
     static void keepRuns(File root) {
         if (root == null) return;
-        File from = new File(root, OPTIONS).getParentFile(), to = new File(root, "isaacduo-copias");
+        File from = new File(root, GameFiles.OPTIONS).getParentFile(), to = new File(root, "isaacduo-copias");
         for (int i = 1; i <= 3; i++) {
             File f = new File(from, "gamestate" + i + ".dat");
             if (!f.isFile()) continue;
@@ -136,7 +119,7 @@ final class BundledMods {
     private static void chargeBarsOnce(File root) throws IOException {
         File done = new File(root, ".isaacduo-chargebars");
         if (done.exists()) return;
-        File ini = new File(root, OPTIONS);
+        File ini = new File(root, GameFiles.OPTIONS);
         if (ini.exists()) {
             String s = GameFiles.read(ini);
             String t = s.contains("ChargeBars=") ? s.replaceAll("ChargeBars=\\d+", "ChargeBars=1")

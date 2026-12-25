@@ -38,9 +38,12 @@ final class Files {
     /** The game's folder: where it is, or where an import puts it. */
     static File root(Context c) {
         File ext = c.getExternalFilesDir(null);
-        File r = BundledMods.gameRoot(c.getFilesDir().getAbsolutePath(), ext != null ? ext.getAbsolutePath() : null);
+        File r = GameFiles.gameRoot(c.getFilesDir().getAbsolutePath(), ext != null ? ext.getAbsolutePath() : null);
         return r != null ? r : new File(c.getFilesDir(), "game");
     }
+
+    /** The folder with the game's packed archives. */
+    static File packedDir(Context c) { return GameFiles.packedDir(c.getFilesDir(), c.getExternalFilesDir(null)); }
 
     static boolean installed(Context c) {
         File r = root(c);
@@ -432,7 +435,7 @@ final class Files {
 
     // ---- saves: persistentgamedataN.dat is all the progress, gamestateN.dat the run in progress ------------
 
-    private static File saves(Context c) { return new File(root(c), BundledMods.OPTIONS).getParentFile(); }
+    private static File saves(Context c) { return new File(root(c), GameFiles.OPTIONS).getParentFile(); }
     static File save(Context c, int slot) { return new File(saves(c), "persistentgamedata" + slot + ".dat"); }
     static File run(Context c, int slot) { return new File(saves(c), "gamestate" + slot + ".dat"); }
     static File earlierRun(Context c, int slot) { return new File(root(c), "isaacduo-copias/gamestate" + slot + ".dat"); }

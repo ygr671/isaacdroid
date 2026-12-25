@@ -83,7 +83,7 @@ public class IsaacActivity extends Activity {
                     Thread t = new Thread(null, new Runnable() {
                         @Override
                         public void run() {
-                            java.io.File game = BundledMods.gameRoot(internal, external);
+                            java.io.File game = GameFiles.gameRoot(internal, external);
                             BundledMods.setUp(getAssets(), game);
                             BundledMods.keepRuns(game);
                             Files.putAwayOlder(IsaacActivity.this);

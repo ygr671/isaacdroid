@@ -35,4 +35,33 @@ final class GameFiles {
         if (in != null) for (File c : in) deleteAll(c);
         f.delete();
     }
+
+    static final String OPTIONS = "saves/documents/my games/binding of isaac repentance+/options.ini";
+
+    /** The folder the native side will run the game from (the same choice as android_jni.c), or null. */
+    static File gameRoot(String internal, String external) {
+        if (external != null) {
+            File e = new File(external, "game");
+            if (hasGame(e)) return e;
+            if (hasGame(new File(external))) return new File(external);
+        }
+        File i = new File(internal, "game");
+        if (hasGame(i)) return i;
+        return hasGame(new File(internal)) ? new File(internal) : null;
+    }
+
+    private static boolean hasGame(File d) {
+        return new File(d, "isaac.segs.bin").exists() && new File(d, "guest").exists();
+    }
+
+    /** The folder with the game's packed archives, where the native side looks for the game. */
+    static File packedDir(File internal, File external) {
+        File[] roots = { external != null ? new File(external, "game") : null, new File(internal, "game") };
+        for (File r : roots) {
+            if (r == null) continue;
+            File p = new File(r, "guest/resources/packed");
+            if (new File(p, "afterbirthp.a").isFile()) return p;
+        }
+        return new File(internal, "game/guest/resources/packed");
+    }
 }

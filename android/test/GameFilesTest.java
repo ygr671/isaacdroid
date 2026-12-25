@@ -24,6 +24,7 @@ public final class GameFilesTest {
 
     static void all() throws Exception {
         files();
+        places();
         System.out.println("GameFilesTest: ok");
     }
 
@@ -43,5 +44,27 @@ public final class GameFilesTest {
         File link = new File(d, "link");
         java.nio.file.Files.createSymbolicLink(link.toPath(), out.getParentFile().toPath());
         GameFiles.deleteAll(link); yes(!java.nio.file.Files.isSymbolicLink(link.toPath()), "the link is still there"); yes(out.isFile(), "followed a link");
+    }
+
+    static void game(File d) throws IOException { put(d, "isaac.segs.bin", "x"); new File(d, "guest").mkdirs(); }
+    static File root(File in, File ext) { return GameFiles.gameRoot(in.getPath(), ext == null ? null : ext.getPath()); }
+
+    static void places() throws Exception {
+        File in = dir("in"), ext = dir("ext");
+        is(root(in, ext), null); is(root(in, null), null);
+        // the native side's order: outside before inside, and "game" before the folder itself
+        game(in); is(root(in, ext), in);
+        game(new File(in, "game")); is(root(in, ext), new File(in, "game")); is(root(in, null), new File(in, "game"));
+        game(ext); is(root(in, ext), ext);
+        game(new File(ext, "game")); is(root(in, ext), new File(ext, "game"));
+        // half a game is none
+        yes(new File(ext, "game/guest").delete(), "guest"); is(root(in, ext), ext);
+        yes(new File(ext, "isaac.segs.bin").delete(), "segs"); is(root(in, ext), new File(in, "game"));
+
+        in = dir("in"); ext = dir("ext");
+        String packed = "game/guest/resources/packed";
+        is(GameFiles.packedDir(in, ext), new File(in, packed)); is(GameFiles.packedDir(in, null), new File(in, packed));
+        new File(ext, packed).mkdirs(); is(GameFiles.packedDir(in, ext), new File(in, packed));
+        put(ext, packed + "/afterbirthp.a", "x"); is(GameFiles.packedDir(in, ext), new File(ext, packed)); is(GameFiles.packedDir(in, null), new File(in, packed));
     }
 }
