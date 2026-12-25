@@ -91,9 +91,12 @@ Chaque exigence a un critère d'acceptation (**CA**) vérifiable.
 - **R-20 Compilation native à l'identique.** `translator/` et `libisaac.so` sont compilés depuis les sources, avec les
   entrées et les versions documentées, et l'APK se comporte comme en v1.0.0.
   *CA :* la liste de tests sur l'appareil passe avec la bibliothèque recompilée.
-- **R-21 Retrait côté natif.** Le code natif des fonctions retirées est supprimé : `duo_net.c`, `duo_secure.c` si Steam n'en
-  a pas besoin, la partie panneau de `native_lua_state_duo.c`, les fonctions natives de `NativeBridge` devenues inutiles,
-  et leurs tests.
+- **R-21 Retrait côté natif.** Le code natif des fonctions retirées est supprimé : `duo_secure.c` si Steam n'en a pas
+  besoin, la partie panneau de `native_lua_state_duo.c`, les fonctions natives de `NativeBridge` devenues inutiles, et
+  leurs tests. `duo_net.c` est scindé, pas supprimé : statistiques (succès), horloge et utilisateur restent, avec les
+  points d'entrée qui y mènent (`duo_net_interface`, `duo_net_boards`) ; salons, paquets et amis partent, et avec eux le
+  menu *Online* du jeu, autant que possible. Les scores locaux de la partie quotidienne (`duo_board.c`) restent, sauf si
+  R-22 les remplace.
   *CA :* la compilation ne produit aucun avertissement nouveau, et la liste de tests sur l'appareil passe.
 
 ### v1.2.0 : manette

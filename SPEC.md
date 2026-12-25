@@ -89,8 +89,11 @@ Each requirement has an acceptance criterion (**AC**) that can be checked.
 - **R-20 Identical native build.** `translator/` and `libisaac.so` are built from source with the documented inputs and
   versions, and the APK behaves like v1.0.0.
   *AC:* the device test list passes with the rebuilt library.
-- **R-21 Native removal.** The native code of the removed features (`duo_net.c`, `duo_secure.c` if Steam does not need it,
-  the panel part of `native_lua_state_duo.c`, unused `NativeBridge` natives and their tests) is removed.
+- **R-21 Native removal.** The native code of the removed features is removed: `duo_secure.c` if Steam does not need it,
+  the panel part of `native_lua_state_duo.c`, unused `NativeBridge` natives and their tests. `duo_net.c` is split, not
+  removed: statistics (achievements), clock and user stay, with the entry points that lead to them (`duo_net_interface`,
+  `duo_net_boards`); rooms, packets and friends go, and with them the game's *Online* menu as far as it can be. The
+  local daily run scores (`duo_board.c`) stay unless R-22 replaces them.
   *AC:* it builds without warnings that it did not have before, and the device test list passes.
 
 ### v1.2.0: controller
