@@ -95,6 +95,9 @@ Each requirement has an acceptance criterion (**AC**) that can be checked.
   `duo_net_boards`); rooms, packets and friends go, and with them the game's *Online* menu as far as it can be. The
   local daily run scores (`duo_board.c`) stay unless R-22 replaces them.
   *AC:* it builds without warnings that it did not have before, and the device test list passes.
+- **R-22 Steam integration.** Data from the player's Steam account beyond sign-in and achievements, such as the daily
+  run's leaderboards. To be specified before work starts: which data, read only or also sent, and what happens without
+  an account.
 
 ### v1.2.0: controller
 - **R-30 Stick dead zone.** For the controller, the extra dead zone added by Duo (`dz()`, 8000/32767 per axis, in

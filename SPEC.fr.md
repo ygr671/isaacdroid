@@ -98,6 +98,9 @@ Chaque exigence a un critère d'acceptation (**CA**) vérifiable.
   menu *Online* du jeu, autant que possible. Les scores locaux de la partie quotidienne (`duo_board.c`) restent, sauf si
   R-22 les remplace.
   *CA :* la compilation ne produit aucun avertissement nouveau, et la liste de tests sur l'appareil passe.
+- **R-22 Intégration Steam.** Données du compte Steam du joueur au-delà de la connexion et des succès, comme les
+  classements de la partie quotidienne. À spécifier avant de commencer : quelles données, en lecture seule ou aussi
+  envoyées, et ce qui se passe sans compte.
 
 ### v1.2.0 : manette
 - **R-30 Zone morte du stick.** Pour la manette, la zone morte ajoutée par Duo (`dz()`, 8000/32767 par axe, dans
