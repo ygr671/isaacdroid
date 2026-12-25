@@ -47,5 +47,5 @@ adb install -r out/IsaacDroid.apk        # à côté de TboiDroid Duo, jamais à
 - `architect` : au début de chaque version X ou Y. Propose les décisions d'architecture.
 - `coder` : implémente une exigence de SPEC sur une branche `features/*`.
 - `reviewer` : après l'implémentation et avant la PR. Lui passer la liste des fichiers modifiés et les exigences visées.
-- `gardien` : avant chaque PR et chaque tag. Vérifie la conformité (jeu, licence, crédits, attribution, fichiers privés).
-- `testeur-thor` : à chaque APK. Installe avec adb, lit logcat, prépare les gestes de test.
+- `guardian` : avant chaque PR et chaque tag. Vérifie la conformité (jeu, licence, crédits, attribution, fichiers privés).
+- `thor-tester` : à chaque APK. Installe avec adb, lit logcat, prépare les gestes de test.
