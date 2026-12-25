@@ -18,7 +18,7 @@ Gardé : traducteur, couche Windows, rendu, son, contrôles, import, sauvegardes
 - Fichiers privés, listés dans `.git/info/exclude` : `DECOUVERTE.md`, `notes/`. Ne jamais les commiter.
 - Garder les crédits, `LICENSE` et `NOTICE.md`, en particulier 7(b) : « Based on TboiDroid Duo by espi0207,
   https://github.com/espi0207/tboidroid-duo ».
-- Sur la Thor : ne jamais désinstaller TboiDroid Duo ni effacer de données (pas de `adb uninstall`, `pm clear`, `rm`).
+- Sur la Thor : ne jamais effacer de données (pas de `adb uninstall`, `pm clear`, `rm`).
 - Une étape qui échoue deux fois : expliquer le blocage au lieu de le contourner. Demander avant tout `sudo`.
 
 ## Branches (GitLab Flow)
@@ -32,7 +32,7 @@ Gardé : traducteur, couche Windows, rendu, son, contrôles, import, sauvegardes
 export ANDROID_HOME=~/Android            # SDK : platforms/android-35, build-tools/35.0.0, ndk/29.0.14206865
 export KEYSTORE=~/.android-keys/isaacdroid.jks KEYPASS=~/.android-keys/isaacdroid.pass
 OPENAL=android/build-jit/libopenal.so android/package_duo.sh --id io.github.ygr671.isaacdroid out/IsaacDroid.apk
-adb install -r out/IsaacDroid.apk        # à côté de TboiDroid Duo, jamais à sa place
+adb install -r out/IsaacDroid.apk
 (cd translator && cargo build --release --lib --target aarch64-linux-android)
 ```
 
