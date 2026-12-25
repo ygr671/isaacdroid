@@ -11,8 +11,6 @@
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
-    <!-- TboiDroid Duo: gives the buttons back to the game after opening the black screen under the panel (PanelBack) -->
-    <uses-permission android:name="android.permission.REORDER_TASKS" />
 
     <uses-feature android:name="android.hardware.touchscreen" android:required="true" />
     <uses-feature android:name="android.hardware.gamepad" android:required="false" />
@@ -52,15 +50,5 @@
             android:theme="@android:style/Theme.NoTitleBar.Fullscreen"
             android:hardwareAccelerated="true"
             android:launchMode="singleTask" />
-        <activity
-            android:name=".PanelBack"
-            android:process=":game"
-            android:exported="false"
-            android:launchMode="singleInstance"
-            android:taskAffinity="io.github.ygr671.isaacdroid.panel"
-            android:excludeFromRecents="true"
-            android:resizeableActivity="true"
-            android:theme="@style/PanelBack"
-            android:configChanges="layoutDirection|locale|fontScale|fontWeightAdjustment|orientation|uiMode|screenLayout|screenSize|smallestScreenSize|density|keyboard|keyboardHidden|navigation" />
     </application>
 </manifest>
