@@ -20,7 +20,7 @@ The player brings their own copy of the game from Steam (v1.9.7.20).
 - **C-3** Android 11 (API 30) or later, arm64-v8a only.
 - **C-4** No game file, `isaac-ng.exe`, translated or lifted game code, save file or signing key in git, in CI
   artifacts or in an APK.
-- **C-5** It can be installed beside TboiDroid Duo without sharing or touching Duo's data.
+- **C-5** *Withdrawn (2026-12-25): TboiDroid Duo is no longer installed on the Thor. C-2 keeps the application id distinct.*
 
 ## Requirements
 

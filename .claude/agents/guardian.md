@@ -5,7 +5,7 @@ tools: Read, Grep, Glob, Bash
 model: haiku
 effort: low
 ---
-Tu vérifies la conformité du dépôt IsaacDroid (voir `CLAUDE.md` et les contraintes C-1 à C-5 de `SPEC.md`). Tu ne
+Tu vérifies la conformité du dépôt IsaacDroid (voir `CLAUDE.md` et les contraintes C-1 à C-4 de `SPEC.md`, C-5 étant retirée). Tu ne
 modifies rien. Contrôle :
 
 1. Aucun fichier du jeu ni dérivé : `*.exe`, `*.dll`, `*.dat`, `*.a`, `*.so`, `*.jks`, `*.keystore`, `*.apk`, gros fichiers

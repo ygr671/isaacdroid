@@ -21,7 +21,7 @@ principale est l'AYN Thor (Android 13). Le joueur apporte sa propre copie du jeu
 - **C-3** Android 11 (API 30) ou plus récent, arm64-v8a uniquement.
 - **C-4** Aucun fichier du jeu, aucun `isaac-ng.exe`, aucun code du jeu traduit ou « lifté », aucune sauvegarde ni aucune clé
   de signature dans git, dans les artefacts de la CI ou dans un APK.
-- **C-5** IsaacDroid s'installe à côté de TboiDroid Duo, sans partager ni toucher les données de Duo.
+- **C-5** *Retirée (2026-12-25) : TboiDroid Duo n'est plus installé sur la Thor. C-2 garde un identifiant d'application distinct.*
 
 ## Exigences
 
