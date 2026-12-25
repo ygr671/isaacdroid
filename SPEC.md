@@ -35,16 +35,30 @@ Each requirement has an acceptance criterion (**AC**) that can be checked.
 - **R-03 Package without rebuilding the native code.** The APK is built from the `libisaac.so` and `libopenal.so` of
   the official TboiDroid Duo 0.3.0 APK, whose SHA-256 is checked against the release's `SHA256SUMS.txt`.
   *AC:* the build fails if the checksum differs, and the APK starts a run on the Thor.
-- **R-04 No second screen.** `DuoPanel`, `PanelBack`, `android/assets/panel/` and their manifest entries are removed. The
-  game never calls `setPanelShown(true)`.
-  *AC:* on the Thor, the game runs on the top screen, nothing is shown on the bottom screen, and logcat shows no crash.
-- **R-05 No playing together.** `Together`, its menu entries, `meet/`, `pc-link/` and the Wi-Fi/multicast permissions
-  are removed. The app never calls the `net*` natives.
-  *AC:* the APK manifest has no `CHANGE_WIFI_MULTICAST_STATE` permission, and the start menu has no *Play together* entry.
-- **R-06 No mod library.** `ModLibrary`, `ModZip`, `BundledMods`, their menu entries and their tests are removed.
-  *AC:* the start menu has no mod entry, and the app makes no request to GameBanana.
+- **R-04 No second screen.** `DuoPanel`, `PanelBack`, `android/assets/panel/`, `android/texts/`, their manifest entries
+  and the `REORDER_TASKS` permission are removed. The app opens no window and no activity on another display: what the
+  lower screen shows is up to the device.
+  *AC:* the APK has no `assets/panel/`; `NativeBridge` declares no `panel*`, `setPanel*`, `saveSoon` or `menuState`; on
+  the Thor, during a run, `dumpsys activity activities` and `dumpsys window windows` show nothing of the app on the
+  lower display, coins, bombs and keys are drawn on the top screen, and logcat shows no crash.
+- **R-05 No playing together in the app.** `Together`, its menu entries, `meet/`, `pc-link/` and the
+  `ACCESS_WIFI_STATE`, `CHANGE_WIFI_MULTICAST_STATE` and `WAKE_LOCK` permissions are removed. The app never calls the
+  `net*` natives and contacts no meeting place or STUN server. Known limit: the game's own *Online* menu is still
+  answered by the official library. It is unsupported in v1.0.x and goes with R-21.
+  *AC:* `INTERNET` is the only permission of the APK; the start menu has no *Play together* entry; `classes.dex`
+  contains neither `workers.dev` nor `stun.`; the README states the limit on the *Online* menu.
+- **R-06 No mod library.** `ModLibrary`, `ModZip`, `BundledMods` and their tests are removed, with every download of a
+  mod and adding a ZIP. The *Mods* page stays for the player's own mods: list, turn on or off, remove, add from a
+  folder. The Steam import copies the game only, no mod. The app no longer turns on the game's charge bars. Mods and
+  options already on the device are left as they are. What the rest of the app needs from these classes (finding the
+  game, reading and writing files, the copies of the runs in progress, which mods hold achievements back) moves first to
+  `GameFiles`, a class with no Android import.
+  *AC:* `classes.dex` contains neither `gamebanana` nor `codeload.github.com`; on the Thor, a mod added from a folder
+  appears in the game and can be turned off and removed, a mod installed before the update is still listed, and a Steam
+  import adds nothing to `mods/`.
 - **R-07 What stays works.** Import from the Steam folder, saves, saving on leaving and Continue, touch controls,
-  controller, language, Steam sign-in and achievements.
+  controller, language, Steam sign-in, achievements, the player's own mods,
+  the copies of the progress and those of the runs in progress.
   *AC:* the device test list (below) passes.
 - **R-08 Play-time counter.** The start menu shows the total play time and the last session's. The counter runs only
   while the game is in the foreground. Time is saved at least every 60 s and on pause, so a forced stop loses at most
@@ -52,8 +66,8 @@ Each requirement has an acceptance criterion (**AC**) that can be checked.
   *AC:* unit tests cover the counting logic (foreground and background, pause and resume, a stop with no pause); on the
   Thor, `am force-stop` during a game then reopening keeps the time to within 60 s.
 - **R-09 Launcher detection.** A launcher such as Cocoon can count play time.
-  *AC:* the game activity is the resumed foreground activity while playing (`dumpsys activity activities`), and nothing
-  else in the app comes to the foreground during a game.
+  *AC:* on the main display, `IsaacActivity` is the resumed activity while playing (`dumpsys activity activities`), and
+  the app has no activity on any other display.
 - **R-10 CI.** On pull requests to `main` and on pushes to `main`, `features/**` and `hotfix/**`, a GitHub Actions
   workflow runs these checks: forbidden files, Java compilation and unit tests, the C unit tests that do not need the
   lifted headers, translator build and tests, and a check APK whose contents are listed and limited to `classes.dex`,
@@ -75,9 +89,15 @@ Each requirement has an acceptance criterion (**AC**) that can be checked.
 - **R-20 Identical native build.** `translator/` and `libisaac.so` are built from source with the documented inputs and
   versions, and the APK behaves like v1.0.0.
   *AC:* the device test list passes with the rebuilt library.
-- **R-21 Native removal.** The native code of the removed features (`duo_net.c`, `duo_secure.c` if Steam does not need it,
-  the panel part of `native_lua_state_duo.c`, unused `NativeBridge` natives and their tests) is removed.
+- **R-21 Native removal.** The native code of the removed features is removed: `duo_secure.c` if Steam does not need it,
+  the panel part of `native_lua_state_duo.c`, unused `NativeBridge` natives and their tests. `duo_net.c` is split, not
+  removed: statistics (achievements), clock and user stay, with the entry points that lead to them (`duo_net_interface`,
+  `duo_net_boards`); rooms, packets and friends go, and with them the game's *Online* menu as far as it can be. The
+  local daily run scores (`duo_board.c`) stay unless R-22 replaces them.
   *AC:* it builds without warnings that it did not have before, and the device test list passes.
+- **R-22 Steam integration.** Data from the player's Steam account beyond sign-in and achievements, such as the daily
+  run's leaderboards. To be specified before work starts: which data, read only or also sent, and what happens without
+  an account.
 
 ### v1.2.0: controller
 - **R-30 Stick dead zone.** For the controller, the extra dead zone added by Duo (`dz()`, 8000/32767 per axis, in
@@ -92,7 +112,8 @@ Each requirement has an acceptance criterion (**AC**) that can be checked.
 ## Device test list (each APK)
 1. Launch from the launcher icon.
 2. Play a run of a few rooms, with the controller and with touch.
-3. Check the bottom screen of the Thor: it stays black or off, with no crash.
+3. Check the lower screen of the Thor: nothing of IsaacDroid on it. Touch it: the controller still drives the
+   game, at the latest after a touch on the top screen.
 4. Save and quit, reopen, then Continue.
 5. Put the device to sleep during a run, wake it and play on.
 6. No crash, ANR or fatal error in `adb logcat`.

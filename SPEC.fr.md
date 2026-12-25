@@ -36,18 +36,31 @@ Chaque exigence a un critère d'acceptation (**CA**) vérifiable.
 - **R-03 Empaqueter sans recompiler le natif.** L'APK est construit à partir des `libisaac.so` et `libopenal.so` de l'APK
   officiel TboiDroid Duo 0.3.0, dont le SHA-256 est vérifié avec le `SHA256SUMS.txt` de la release.
   *CA :* la construction échoue si la somme diffère, et l'APK lance une partie sur la Thor.
-- **R-04 Plus de second écran.** `DuoPanel`, `PanelBack`, `android/assets/panel/` et leurs entrées dans le manifeste sont
-  retirés. Le jeu n'appelle jamais `setPanelShown(true)`.
-  *CA :* sur la Thor, le jeu tourne sur l'écran du haut, l'écran du bas n'affiche rien, et logcat ne montre aucun plantage.
-- **R-05 Plus de jeu à plusieurs.** `Together`, ses entrées de menu, `meet/`, `pc-link/` et les permissions wifi et
-  multicast sont retirés. L'appli n'appelle jamais les fonctions natives `net*`.
-  *CA :* le manifeste de l'APK n'a pas la permission `CHANGE_WIFI_MULTICAST_STATE`, et le menu de démarrage n'a plus
-  d'entrée *Jouer ensemble*.
-- **R-06 Plus de bibliothèque de mods.** `ModLibrary`, `ModZip`, `BundledMods`, leurs entrées de menu et leurs tests sont
-  retirés.
-  *CA :* le menu de démarrage n'a plus d'entrée de mods, et l'appli n'envoie aucune requête à GameBanana.
+- **R-04 Plus de second écran.** `DuoPanel`, `PanelBack`, `android/assets/panel/`, `android/texts/`, leurs entrées dans
+  le manifeste et la permission `REORDER_TASKS` sont retirés. L'appli n'ouvre ni fenêtre ni activité sur un autre
+  écran : ce que montre l'écran du bas dépend de l'appareil.
+  *CA :* l'APK n'a pas de `assets/panel/` ; `NativeBridge` ne déclare ni `panel*`, ni `setPanel*`, ni `saveSoon`, ni
+  `menuState` ; sur la Thor, pendant une partie, `dumpsys activity activities` et `dumpsys window windows` ne montrent
+  rien de l'appli sur l'écran du bas, les pièces, les bombes et les clés sont affichées sur l'écran du haut, et logcat
+  ne montre aucun plantage.
+- **R-05 Plus de jeu à plusieurs dans l'appli.** `Together`, ses entrées de menu, `meet/`, `pc-link/` et les permissions
+  `ACCESS_WIFI_STATE`, `CHANGE_WIFI_MULTICAST_STATE` et `WAKE_LOCK` sont retirés. L'appli n'appelle jamais les fonctions
+  natives `net*` et ne contacte ni serveur de rendez-vous ni serveur STUN. Limite connue : la bibliothèque officielle
+  répond encore au menu *Online* du jeu lui-même. Il n'est pas pris en charge en v1.0.x et part avec R-21.
+  *CA :* `INTERNET` est la seule permission de l'APK ; le menu de démarrage n'a plus d'entrée *Jouer ensemble* ;
+  `classes.dex` ne contient ni `workers.dev` ni `stun.` ; le README énonce la limite du menu *Online*.
+- **R-06 Plus de bibliothèque de mods.** `ModLibrary`, `ModZip`, `BundledMods` et leurs tests sont retirés, ainsi que
+  tout téléchargement de mod et l'ajout d'un ZIP. La page *Mods* reste pour les mods du joueur : lister, activer ou
+  désactiver, supprimer, ajouter depuis un dossier. L'import Steam ne copie que le jeu, aucun mod. L'appli n'active plus
+  les barres de charge du jeu. Les mods et les options déjà sur l'appareil ne sont pas modifiés. Ce dont le reste de
+  l'appli a besoin dans ces classes (trouver le jeu, lire et écrire des fichiers, les copies des parties en cours,
+  savoir quels mods bloquent les succès) passe d'abord dans `GameFiles`, une classe sans import Android.
+  *CA :* `classes.dex` ne contient ni `gamebanana` ni `codeload.github.com` ; sur la Thor, un mod ajouté depuis un
+  dossier apparaît dans le jeu, se désactive et se supprime, un mod installé avant la mise à jour est toujours listé, et
+  un import Steam n'ajoute rien dans `mods/`.
 - **R-07 Ce qui reste fonctionne.** Import depuis le dossier Steam, sauvegardes, sauvegarde en quittant puis Continue,
-  contrôles tactiles, manette, langue, connexion à Steam et succès.
+  contrôles tactiles, manette, langue, connexion à Steam, succès, mods du joueur, copies de la progression et
+  des parties en cours.
   *CA :* la liste de tests sur l'appareil (plus bas) passe.
 - **R-08 Compteur de temps de jeu.** Le menu de démarrage affiche le temps de jeu total et celui de la dernière session. Le
   compteur ne tourne que lorsque le jeu est au premier plan. Le temps est enregistré au moins toutes les 60 s et à chaque
@@ -55,8 +68,8 @@ Chaque exigence a un critère d'acceptation (**CA**) vérifiable.
   *CA :* des tests unitaires couvrent la logique de comptage (premier plan et arrière-plan, pause et reprise, arrêt sans
   pause). Sur la Thor, un `am force-stop` en pleine partie puis une réouverture conserve le temps à 60 s près.
 - **R-09 Détection par le lanceur.** Un lanceur comme Cocoon peut compter le temps de jeu.
-  *CA :* pendant la partie, l'activité du jeu est l'activité au premier plan à l'état « resumed »
-  (`dumpsys activity activities`), et rien d'autre dans l'appli ne passe au premier plan pendant une partie.
+  *CA :* sur l'écran principal, `IsaacActivity` est l'activité à l'état « resumed » pendant la partie
+  (`dumpsys activity activities`), et l'appli n'a aucune activité sur un autre écran.
 - **R-10 CI.** Sur les pull requests vers `main` et sur les push vers `main`, `features/**` et `hotfix/**`, un workflow
   GitHub Actions fait ces vérifications : fichiers interdits, compilation Java et tests unitaires, tests unitaires C qui
   n'ont pas besoin des en-têtes « liftés », compilation et tests du traducteur, et APK de contrôle. Le contenu de cet APK
@@ -78,10 +91,16 @@ Chaque exigence a un critère d'acceptation (**CA**) vérifiable.
 - **R-20 Compilation native à l'identique.** `translator/` et `libisaac.so` sont compilés depuis les sources, avec les
   entrées et les versions documentées, et l'APK se comporte comme en v1.0.0.
   *CA :* la liste de tests sur l'appareil passe avec la bibliothèque recompilée.
-- **R-21 Retrait côté natif.** Le code natif des fonctions retirées est supprimé : `duo_net.c`, `duo_secure.c` si Steam n'en
-  a pas besoin, la partie panneau de `native_lua_state_duo.c`, les fonctions natives de `NativeBridge` devenues inutiles,
-  et leurs tests.
+- **R-21 Retrait côté natif.** Le code natif des fonctions retirées est supprimé : `duo_secure.c` si Steam n'en a pas
+  besoin, la partie panneau de `native_lua_state_duo.c`, les fonctions natives de `NativeBridge` devenues inutiles, et
+  leurs tests. `duo_net.c` est scindé, pas supprimé : statistiques (succès), horloge et utilisateur restent, avec les
+  points d'entrée qui y mènent (`duo_net_interface`, `duo_net_boards`) ; salons, paquets et amis partent, et avec eux le
+  menu *Online* du jeu, autant que possible. Les scores locaux de la partie quotidienne (`duo_board.c`) restent, sauf si
+  R-22 les remplace.
   *CA :* la compilation ne produit aucun avertissement nouveau, et la liste de tests sur l'appareil passe.
+- **R-22 Intégration Steam.** Données du compte Steam du joueur au-delà de la connexion et des succès, comme les
+  classements de la partie quotidienne. À spécifier avant de commencer : quelles données, en lecture seule ou aussi
+  envoyées, et ce qui se passe sans compte.
 
 ### v1.2.0 : manette
 - **R-30 Zone morte du stick.** Pour la manette, la zone morte ajoutée par Duo (`dz()`, 8000/32767 par axe, dans
@@ -96,7 +115,8 @@ Chaque exigence a un critère d'acceptation (**CA**) vérifiable.
 ## Liste de tests sur l'appareil (à chaque APK)
 1. Lancer l'appli depuis son icône dans le lanceur.
 2. Jouer une run de quelques salles, à la manette et au tactile.
-3. Regarder l'écran du bas de la Thor : il reste noir ou éteint, sans plantage.
+3. Regarder l'écran du bas de la Thor : rien d'IsaacDroid n'y apparaît. Le toucher : la manette commande toujours
+   le jeu, au plus tard après un toucher sur l'écran du haut.
 4. Sauvegarder et quitter, rouvrir, puis Continue.
 5. Mettre l'appareil en veille pendant une run, le réveiller et continuer à jouer.
 6. Aucun plantage, ANR ou erreur fatale dans `adb logcat`.
