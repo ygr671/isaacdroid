@@ -21,7 +21,7 @@ Relevant areas include:
 - the Android application and its JNI/native platform layer;
 - build, install and synchronization scripts;
 - the Steam sign-in and its key;
-- playing together: the messages between players, the meeting server (`meet/`) and TboiDroid Link (`pc-link/`);
+- what the native library still answers to the game's *Online* menu (`android/duo_net.c`);
 - the mod library and how mods are opened;
 - repository configuration and release artifacts.
 
