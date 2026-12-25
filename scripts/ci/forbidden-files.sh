@@ -18,6 +18,8 @@ while IFS= read -r -d '' f; do
     *.dat)                           say "$f" "a save file";;
     *.so|*.a|*.apk|*.aab|*.idsig)    say "$f" "a built library or APK";;
     *.jks|*.keystore|*.p12|*.pfx|*.pem|*.key) say "$f" "a key";;
+    *.pass|*.password|*.pwd)         say "$f" "a password file";;
+    *.bin|*.anm2)                    say "$f" "a format of the game (packed data, animations, Steam's list of achievements)";;
   esac
   case $low in
     *isaac-ng*)                      say "$f" "named after the game's program";;

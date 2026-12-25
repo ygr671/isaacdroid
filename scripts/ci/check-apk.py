@@ -14,7 +14,7 @@ FILES = {"classes.dex", "AndroidManifest.xml", "resources.arsc",
 FOLDERS = ("res/", "assets/", "META-INF/")
 NEEDED = {"classes.dex", "AndroidManifest.xml", "lib/arm64-v8a/libisaac.so", "lib/arm64-v8a/libopenal.so"}
 BAD_ENDS = (".exe", ".dll", ".iso", ".dat", ".so", ".a", ".apk", ".aab", ".jks", ".keystore", ".p12", ".pfx", ".pem",
-            ".key")
+            ".key", ".pass", ".password", ".pwd", ".bin", ".anm2")
 
 
 def main() -> int:
