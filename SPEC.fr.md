@@ -75,7 +75,11 @@ Chaque exigence a un critère d'acceptation (**CA**) vérifiable.
   n'ont pas besoin des en-têtes « liftés », compilation et tests du traducteur, et APK de contrôle. Le contenu de cet APK
   est listé et limité à `classes.dex`, `AndroidManifest.xml`, `resources.arsc`, `res/`, `assets/`, `META-INF/`,
   `lib/arm64-v8a/libisaac.so` et `lib/arm64-v8a/libopenal.so`.
-  *CA :* le workflow passe sur `main`, et un commit qui ajoute un `.exe` ou un `.dat` le fait échouer.
+  Il vérifie aussi que chaque méthode native déclarée en Java est dans le `libisaac.so` officiel et que les classes et
+  méthodes Java cherchées par le code natif existent, et que chaque texte de l'appli est utilisé et présent dans les 5 langues avec les
+  mêmes valeurs. Ces contrôles ont leurs propres tests, sur des cas faux.
+  *CA :* le workflow passe sur `main`, et un commit qui ajoute un `.exe` ou un `.dat`, une méthode native absente de la
+  bibliothèque ou un texte dans une seule langue le fait échouer.
 - **R-11 Release.** Uniquement sur un tag `vX.Y.Z` avec X ≥ 1 : les mêmes vérifications sont lancées, puis l'APK est signé
   avec la clé du projet (un secret du dépôt), et `IsaacDroid-X.Y.Z.apk` est publié avec `SHA256SUMS.txt` dans une release
   GitHub de ce fork. La branche `release`, qui ne partage aucun historique avec le code, sert ensuite d'index des

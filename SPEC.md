@@ -72,8 +72,11 @@ Each requirement has an acceptance criterion (**AC**) that can be checked.
   workflow runs these checks: forbidden files, Java compilation and unit tests, the C unit tests that do not need the
   lifted headers, translator build and tests, and a check APK whose contents are listed and limited to `classes.dex`,
   `AndroidManifest.xml`, `resources.arsc`, `res/`, `assets/`, `META-INF/`, `lib/arm64-v8a/libisaac.so` and
-  `lib/arm64-v8a/libopenal.so`.
-  *AC:* the workflow passes on `main`, and a commit that adds a `.exe` or a `.dat` makes it fail.
+  `lib/arm64-v8a/libopenal.so`. It also checks that every native method declared in Java is in the official `libisaac.so`
+  and that the Java classes and methods the native code looks up exist, and that every text of the app is used and is in the 5
+  languages with the same values. These checks have tests of their own, on wrong cases.
+  *AC:* the workflow passes on `main`, and a commit that adds a `.exe` or a `.dat`, a native method that the library does
+  not have, or a text in one language only makes it fail.
 - **R-11 Release.** Only on a tag `vX.Y.Z` with X ≥ 1, the same checks run, then the APK is signed with the project key
   (a repository secret) and `IsaacDroid-X.Y.Z.apk` is published with `SHA256SUMS.txt` in a GitHub release of this fork.
   The `release` branch, which shares no history with the code, is then the index of the releases, so that they are easy
