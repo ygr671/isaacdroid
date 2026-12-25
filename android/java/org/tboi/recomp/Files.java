@@ -277,44 +277,6 @@ final class Files {
         return m != null && m.dir && child(list(cr, tree, m.id), "metadata.xml") != null ? m : null;
     }
 
-    /** Enhanced Boss Bars, from its author's own page (github.com/wofsauge/Enhanced-Boss-Bars), always the same version. Its
-     *  pictures are cut from the game's, so the app does not carry it: the player asks for it. */
-    private static final String BARS_ZIP = "https://codeload.github.com/wofsauge/Enhanced-Boss-Bars/zip/e04d51992c03cc436b32e6827a5326595cf4614c";
-    static Result downloadBars(Context c, Progress p) {
-        File dest = new File(root(c), "mods/" + GameFiles.BARS), tmp = new File(root(c), ".mod-copy");
-        GameFiles.deleteAll(tmp);
-        try {
-            java.net.HttpURLConnection web = (java.net.HttpURLConnection) new java.net.URL(BARS_ZIP).openConnection();
-            web.setConnectTimeout(15000);
-            web.setReadTimeout(20000);
-            if (web.getResponseCode() != 200) throw new IOException("HTTP " + web.getResponseCode());
-            String base = tmp.getCanonicalPath() + File.separator;
-            long done = 0;
-            try (java.util.zip.ZipInputStream z = new java.util.zip.ZipInputStream(web.getInputStream())) {
-                for (java.util.zip.ZipEntry e; (e = z.getNextEntry()) != null; ) {
-                    String name = e.getName().substring(e.getName().indexOf('/') + 1);          // without the archive's own folder
-                    if (e.isDirectory() || name.isEmpty() || name.endsWith(".ipynb")) continue;
-                    File f = new File(tmp, name);
-                    if (!f.getCanonicalPath().startsWith(base)) throw new IOException(name);
-                    f.getParentFile().mkdirs();
-                    try (OutputStream o = new FileOutputStream(f)) {
-                        byte[] b = new byte[1 << 16];
-                        for (int n; (n = z.read(b)) > 0; ) { o.write(b, 0, n); if ((done += n) > 32 << 20) throw new IOException("too big"); }
-                    }
-                    p.at("Enhanced Boss Bars", (int) Math.min(99, done / 14000));               // some 1.4 MB
-                }
-            } finally { web.disconnect(); }
-            if (!new File(tmp, "metadata.xml").isFile()) throw new IOException("metadata.xml");
-            dest.getParentFile().mkdirs();
-            if (dest.exists() || !tmp.renameTo(dest)) throw new IOException(dest.getName());
-            return new Result(true, c.getString(R.string.mod_added, "Enhanced Boss Bars"));
-        } catch (IOException e) {
-            android.util.Log.w("IsaacDuo", "download", e);
-            GameFiles.deleteAll(tmp);
-            return new Result(false, c.getString(R.string.mod_no_net));
-        }
-    }
-
     // ---- mods --------------------------------------------------------------------------------------------
 
     static List<GameFiles.Mod> mods(Context c) { return GameFiles.mods(root(c)); }
@@ -347,53 +309,15 @@ final class Files {
         }
     }
 
-    private static Result fault(Context c, IOException e) {
-        android.util.Log.w("IsaacDuo", "mod: " + e);
-        if (!(e instanceof ModZip.Bad)) return new Result(false, c.getString(R.string.mod_no_net));
-        switch (((ModZip.Bad) e).why) {
-            case NAME: return new Result(false, c.getString(R.string.mod_unsafe));
-            case BIG: return new Result(false, c.getString(R.string.mod_big));
-            case NOT_A_MOD: return new Result(false, c.getString(R.string.mod_zip_bad));
-            default: return new Result(false, c.getString(R.string.mod_broken));
-        }
-    }
-
     /** It is in; and if it can do nothing here, that is said now and not left to find out in the game. */
     private static Result added(Context c, String name, File mod) {
-        boolean windows = mod != null && ModZip.needsMore(mod);
+        boolean windows = mod != null && GameFiles.needsMore(mod);
         return new Result(!windows, c.getString(R.string.mod_added, name) + (windows ? ". " + c.getString(R.string.mods_windows) : ""));
-    }
-
-    static Result fromLibrary(Context c, ModLibrary.Item x, ModLibrary.Offer o, Progress p) {
-        try {
-            File mods = new File(root(c), "mods");
-            return added(c, x.name, new File(mods, ModLibrary.install(mods, x, o, pct -> p.at(x.name, pct))));
-        } catch (IOException e) { return fault(c, e); }
     }
 
     static Result remove(Context c, GameFiles.Mod m) {
         boolean ok = GameFiles.remove(root(c), m);
         return new Result(ok, c.getString(ok ? R.string.mod_removed : R.string.imp_failed, m.name));
-    }
-
-    /** A mod in a ZIP of the player's own. */
-    static Result addZip(Context c, Uri from, Progress p) {
-        File work = new File(root(c), ".mod-zip");
-        ModZip.wipe(work);
-        try (InputStream in = c.getContentResolver().openInputStream(from)) {
-            if (in == null || !work.mkdirs()) return new Result(false, c.getString(R.string.mod_broken));
-            String name = name(c.getContentResolver(), from).replaceFirst("(?i)\\.zip$", "");
-            File zip = new File(work, "mod.zip");
-            try (OutputStream o = new FileOutputStream(zip)) {
-                byte[] b = new byte[1 << 16];
-                long n = 0;
-                for (int k; (k = in.read(b)) > 0; ) { if ((n += k) > ModLibrary.MAX_FILE) throw new ModZip.Bad(ModZip.Bad.Why.BIG, "too much"); o.write(b, 0, k); }
-            }
-            File mods = new File(root(c), "mods");
-            return added(c, name, new File(mods, ModLibrary.place(mods, zip, name, "zip", (d, all) -> p.at(name, all > 0 ? (int) (d * 99 / all) : 0))));
-        } catch (ModZip.Bad e) { return fault(c, e);
-        } catch (IOException | RuntimeException e) { android.util.Log.w("IsaacDuo", "zip", e); return new Result(false, c.getString(R.string.mod_broken));
-        } finally { ModZip.wipe(work); }
     }
 
     // ---- saves: persistentgamedataN.dat is all the progress, gamestateN.dat the run in progress ------------

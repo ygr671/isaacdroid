@@ -19,8 +19,7 @@ TBOI Recomp.
 - **Third parties in the APK** (all their licenses can be read in the app: *More options*, *Licenses*): National Park, the start menu's letters (SIL Open Font License, `android/assets/fonts/`); OpenAL Soft (LGPL);
   Cranelift (Apache 2.0 with the LLVM exception) and iced-x86 (MIT), inside the translator; part of musl's libm (MIT, `android/libm/`);
   Monocypher (CC0 or BSD-2-Clause, `android/monocypher/`).
-- **Mods:** the library shows what is published on GameBanana, downloaded from there. Each mod belongs to its author; none is part
-  of this project.
+- **Mods:** the app downloads none; the player adds their own. Each mod belongs to its author; none is part of this project.
 - **Pictures:** the ones in `docs/` show the game running and remain the property of its owners. The icon is this
   project's own.
 - **Rights holders** may open an issue to request a change or a removal.

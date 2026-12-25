@@ -8,7 +8,7 @@
 #   c     duo_secure_test, duo_board_test and steam_split_fuzz (for [seconds], 10 by default), with gcc, the address and
 #         undefined behaviour sanitizers, and zlib
 # Left out: duo_lua_gc_test (Lua from src/upstream), duo_net_fuzz (the lift), steam_link_test and steam_stats_test (the
-# game's list of achievements, UserGameStatsSchema_250900.bin), ModLibraryTest and ModZipTest (Android's JSON, and R-06).
+# game's list of achievements, UserGameStatsSchema_250900.bin).
 set -euo pipefail
 cd "$(dirname "$0")"; O=$(mktemp -d); trap 'rm -rf "$O"' EXIT
 case ${1:-} in

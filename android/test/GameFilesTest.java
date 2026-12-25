@@ -26,6 +26,7 @@ public final class GameFilesTest {
         places();
         runs();
         mods();
+        repentogon();
         trusted();
         System.out.println("GameFilesTest: ok");
     }
@@ -119,6 +120,22 @@ public final class GameFilesTest {
         java.nio.file.Files.createSymbolicLink(new File(root, "mods/linked_9").toPath(), kept.toPath());
         for (GameFiles.Mod m : GameFiles.mods(root)) if (m.name.equals("Linked")) yes(GameFiles.remove(root, m), "not removed");
         is(names(root), "Zeta & Co (off);!!!;no name;"); yes(new File(kept, "metadata.xml").isFile(), "followed a link");
+    }
+
+    /** A mod for REPENTOGON does nothing here, and the menu says so. */
+    static void repentogon() throws Exception {
+        File root = dir("repentogon");
+        int n = 0;
+        yes(!GameFiles.needsMore(mod(root, "none", "None")), "without a main.lua");
+        for (String l : new String[] { "include('x')\nif not REPENTOGON then\n\treturn\nend", "if (REPENTOGON == nil) then print('no') return end", "if not _G.REPENTOGON then error() ; return end" })
+            yes(GameFiles.needsMore(put(root, "yes" + n++ + "/main.lua", l).getParentFile()), l);
+        for (String l : new String[] { "if not REPENTOGON then x = 1 end\nlocal function a() return 2 end", "if REPENTOGON then return end", "-- if not REPENTOGON then return end\nlocal x",
+                "--[[ if not REPENTOGON then\nreturn end ]] local x", "" })
+            yes(!GameFiles.needsMore(put(root, "no" + n++ + "/main.lua", l).getParentFile()), l);
+        for (String l : new String[] { "Requires REPENTOGON!", "requires [b]REPENTOGON[/b]", "You need the latest Repentogon" }) yes(GameFiles.needsMore(put(root, "meta" + n++ + "/metadata.xml", l).getParentFile()), l);
+        yes(!GameFiles.needsMore(put(root, "meta" + n + "/metadata.xml", "Works with REPENTOGON too").getParentFile()), "only names it");
+        String eid = "item effects (Detailed informations require REPENTOGON installed!)";
+        yes(!GameFiles.needsMore(put(root, GameFiles.EID + "/metadata.xml", eid).getParentFile()), "External Item Descriptions"); yes(GameFiles.needsMore(put(root, "other/metadata.xml", eid).getParentFile()), "another one");
     }
 
     /** The page of the mods says what the native side does with achievements: the names have to be the same ones. */
