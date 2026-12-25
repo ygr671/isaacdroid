@@ -134,6 +134,8 @@ public final class GameFilesTest {
             yes(!GameFiles.needsMore(put(root, "no" + n++ + "/main.lua", l).getParentFile()), l);
         for (String l : new String[] { "Requires REPENTOGON!", "requires [b]REPENTOGON[/b]", "You need the latest Repentogon" }) yes(GameFiles.needsMore(put(root, "meta" + n++ + "/metadata.xml", l).getParentFile()), l);
         yes(!GameFiles.needsMore(put(root, "meta" + n + "/metadata.xml", "Works with REPENTOGON too").getParentFile()), "only names it");
+        String eid = "item effects (Detailed informations require REPENTOGON installed!)";
+        yes(!GameFiles.needsMore(put(root, GameFiles.EID + "/metadata.xml", eid).getParentFile()), "External Item Descriptions"); yes(GameFiles.needsMore(put(root, "other/metadata.xml", eid).getParentFile()), "another one");
     }
 
     /** The page of the mods says what the native side does with achievements: the names have to be the same ones. */

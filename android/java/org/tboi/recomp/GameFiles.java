@@ -147,6 +147,7 @@ final class GameFiles {
     /** Whether the mod in `d` is for REPENTOGON, which adds itself to the Windows program: without it such a mod stops at its
      *  first lines and says nothing, so the menu has to. */
     static boolean needsMore(File d) {
+        if (trusted(d)) return false;                   // it works without; External Item Descriptions only says that some details need it
         return GIVES_UP.matcher(start(new File(d, "main.lua"))).find() || ASKS.matcher(start(new File(d, "metadata.xml"))).find();
     }
 
