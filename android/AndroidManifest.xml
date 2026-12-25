@@ -56,7 +56,7 @@
             android:process=":game"
             android:exported="false"
             android:launchMode="singleInstance"
-            android:taskAffinity="io.github.espi0207.tboidroidduo.panel"
+            android:taskAffinity="io.github.ygr671.isaacdroid.panel"
             android:excludeFromRecents="true"
             android:resizeableActivity="true"
             android:theme="@style/PanelBack"

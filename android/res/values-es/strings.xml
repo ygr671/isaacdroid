@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">TboiDroid Duo</string>
+    <string name="app_name">IsaacDroid</string>
     <string name="tagline">Port no oficial de The Binding of Isaac: Repentance+ para Android, con segunda pantalla opcional.</string>
     <string name="btn_play">Jugar</string>
     <string name="row_language">Idioma</string>
@@ -32,7 +32,7 @@
     <string name="row_more_help">Imagen, controles táctiles, partidas y archivos del juego.</string>
     <string name="back_from">%1$s. Volver</string>
     <string name="shortcut_options">Opciones</string>
-    <string name="shortcut_options_long">Opciones de TboiDroid Duo</string>
+    <string name="shortcut_options_long">Opciones de IsaacDroid</string>
     <string name="hdr_picture">Imagen</string>
     <string name="pic_soft">Suave</string>
     <string name="pic_soft_help">Suaviza los bordes al ampliar la imagen.</string>
@@ -108,7 +108,7 @@
     <string name="imp_failed">No se ha podido importar: %1$s</string>
     <string name="cancel">Cancelar</string>
     <string name="imp_whole_folder">Eso es solo una parte del juego. Elige la carpeta entera, la que lleva isaac-ng.exe.</string>
-    <string name="imp_version">Esta es otra versión del juego. TboiDroid Duo necesita Repentance+ v%1$s de Steam.</string>
+    <string name="imp_version">Esta es otra versión del juego. IsaacDroid necesita Repentance+ v%1$s de Steam.</string>
     <string name="imp_missing">A la carpeta del juego le falta %1$s. En Steam, usa «Verificar integridad de los archivos» y vuelve a copiarla.</string>
     <string name="opening">Abriendo el juego…</string>
     <string name="opening_menu">Toca la pantalla o pulsa un botón para ir al menú</string>
