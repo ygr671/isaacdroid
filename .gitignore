@@ -47,3 +47,6 @@ meet/node_modules/
 *.apk
 *.dat
 *.so
+
+# Rust build output
+translator/target/
