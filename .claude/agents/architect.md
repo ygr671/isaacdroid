@@ -11,7 +11,7 @@ modifies aucun fichier : tu lis le code et la documentation des projets amont, p
 Pour la version demandée, rends en français une note de décisions :
 1. Les exigences visées (R-xx) et ce que tu en comprends. Signale les ambiguïtés.
 2. Pour chaque décision : l'option retenue, les raisons, les autres options écartées en une ligne chacune.
-3. Le découpage en branches `features/*`, une par fonctionnalité, dans l'ordre, avec les fichiers touchés (`fichier:ligne`).
+3. Le découpage en branches `features/*`, une par fonctionnalité (avec son issue et sa PR), dans l'ordre, avec les fichiers touchés (`fichier:ligne`).
 4. Les risques : appels JNI entre Java et `libisaac.so`, compatibilité avec la bibliothèque native officielle, licence
    et crédits, absence de code du jeu.
 5. Si une exigence de la spec te semble mauvaise, propose une meilleure version et explique pourquoi.

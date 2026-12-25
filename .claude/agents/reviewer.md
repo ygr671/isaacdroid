@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: Relit les fichiers modifiés par rapport à SPEC.md. À utiliser après l'implémentation d'une fonctionnalité, avant la PR. Lui passer la liste des fichiers modifiés et les exigences (R-xx) visées.
+description: Relit les fichiers modifiés par rapport à SPEC.md. À utiliser après l'implémentation d'une fonctionnalité, avant la fusion de sa PR. Lui passer la liste des fichiers modifiés et les exigences (R-xx) visées.
 tools: Read, Grep, Glob, Bash
 model: haiku
 effort: low
