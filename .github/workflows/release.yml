@@ -1,0 +1,103 @@
+# IsaacDroid, based on TboiDroid Duo by espi0207, https://github.com/espi0207/tboidroid-duo
+# SPDX-License-Identifier: GPL-3.0-only
+#
+# R-11: on a tag vX.Y.Z with X >= 1 only (the v0.x tags are espi0207's), the checks of ci.yml, then IsaacDroid-X.Y.Z.apk
+# signed with the project key and SHA256SUMS.txt, in a GitHub release of this fork.
+#
+# Repository secrets:
+#   SIGNING_KEYSTORE_BASE64    the keystore (one key), as base64 -w0 isaacdroid.jks gives it
+#   SIGNING_KEYSTORE_PASSWORD  its password (the key's too)
+# Repository variable:
+#   SIGNING_CERT_SHA256        the certificate's SHA-256 (apksigner verify --print-certs), colons or not: a release signed
+#                              with any other key fails, as it would not install over the APK already on the device
+name: Release
+
+on:
+  push:
+    tags: ["v[1-9]*.*.*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    name: Tag vX.Y.Z, X >= 1
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      code: ${{ steps.v.outputs.code }}
+    steps:
+      - id: v
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          [[ $TAG =~ ^v([1-9][0-9]*)\.(0|[1-9][0-9]?)\.(0|[1-9][0-9]?)$ ]] \
+            || { echo "$TAG is not vX.Y.Z with X >= 1 (Y and Z below 100): no release" >&2; exit 1; }
+          X=${BASH_REMATCH[1]} Y=${BASH_REMATCH[2]} Z=${BASH_REMATCH[3]}
+          echo "version=$X.$Y.$Z" >> "$GITHUB_OUTPUT"
+          echo "code=$((X * 10000 + Y * 100 + Z))" >> "$GITHUB_OUTPUT"
+
+  checks:
+    name: Checks
+    needs: tag
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    name: Signed APK and release
+    needs: [tag, checks]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.tag.outputs.version }}
+      CODE: ${{ needs.tag.outputs.code }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-apk
+      - name: Project key
+        env:
+          KS_B64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.SIGNING_KEYSTORE_PASSWORD }}
+        run: |
+          [ -n "$KS_B64" ] && [ -n "$KS_PASS" ] || { echo "the SIGNING_KEYSTORE_* secrets are not set" >&2; exit 1; }
+          umask 077; K=$RUNNER_TEMP/key; mkdir -p "$K"
+          printf '%s' "$KS_B64" | base64 -d > "$K/isaacdroid.jks"
+          printf '%s\n' "$KS_PASS" > "$K/isaacdroid.pass"
+          echo "KEYSTORE=$K/isaacdroid.jks" >> "$GITHUB_ENV"
+          echo "KEYPASS=$K/isaacdroid.pass" >> "$GITHUB_ENV"
+      - name: Build and sign IsaacDroid-${{ env.VERSION }}.apk
+        run: android/package_duo.sh "dist/IsaacDroid-$VERSION.apk"
+      - name: Forget the key
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/key"
+      - name: Verify the signature
+        env:
+          WANT: ${{ vars.SIGNING_CERT_SHA256 }}
+        run: |
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "dist/IsaacDroid-$VERSION.apk" \
+            | tee signature.txt | grep -E "^Verified|certificate SHA-256"
+          [ -n "$WANT" ] || { echo "the SIGNING_CERT_SHA256 variable is not set" >&2; exit 1; }
+          grep -qi "certificate SHA-256 digest: ${WANT//:/}\$" signature.txt \
+            || { echo "signed with another key than SIGNING_CERT_SHA256" >&2; exit 1; }
+      - name: What the APK holds
+        run: python3 -I scripts/ci/check-apk.py "dist/IsaacDroid-$VERSION.apk" > /dev/null
+      - name: SHA256SUMS.txt
+        working-directory: dist
+        run: sha256sum "IsaacDroid-$VERSION.apk" | tee SHA256SUMS.txt
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          cat > notes.md <<EOF
+          IsaacDroid $VERSION, an unofficial Android port of The Binding of Isaac: Repentance+. Bring your own copy of the
+          game from Steam: no file of the game is in this APK. See [CHANGELOG.md]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$TAG/CHANGELOG.md).
+
+          Based on TboiDroid Duo by espi0207, https://github.com/espi0207/tboidroid-duo. GPL-3.0.
+          EOF
+          gh release create "$TAG" "dist/IsaacDroid-$VERSION.apk" dist/SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --title "IsaacDroid $VERSION" --notes-file notes.md
