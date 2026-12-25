@@ -88,7 +88,6 @@ public class IsaacActivity extends Activity {
                             String lang = GameLanguage.current(IsaacActivity.this);
                             android.util.Log.i("IsaacDuo", "language: " + lang);
                             NativeBridge.setLanguage(GameLanguage.id(lang));
-                            Together.start(IsaacActivity.this);
                             SteamAccount.play(IsaacActivity.this);
                             int rc = NativeBridge.start(internal, external);
                             runOnUiThread(new Runnable() {
@@ -147,7 +146,6 @@ public class IsaacActivity extends Activity {
         ControlsView.readPadLayout(this);
         NativeBridge.setPaused(0);
         if (typing != null) typing.resume();
-        Together.awake(true);
     }
 
     @Override
@@ -163,7 +161,6 @@ public class IsaacActivity extends Activity {
         super.onPause();
         NativeBridge.setPaused(1);
         if (typing != null) typing.pause();
-        Together.awake(false);
         SteamAccount.pause(this);
         controls.releaseAll();
     }

@@ -6,8 +6,9 @@
 R-10 and C-4: lists what the APK holds (in <listing> too, if given) and fails if anything is outside what IsaacDroid may
 ship: classes.dex, AndroidManifest.xml, resources.arsc, res/, assets/, META-INF/ and the two arm64 libraries. Inside
 res/ and assets/, a name that git would refuse (forbidden-files.sh) is refused here too. Both libraries must be there.
-And nothing of what was taken out comes back: the panel's files, its screen and permission in the manifest, or, in
-classes.dex, what opens something on another display (R-04)."""
+And nothing of what was taken out comes back: the panel's files, its screen in the manifest, or, in classes.dex, what
+opens something on another display (R-04) or plays with others (R-05). INTERNET is the only permission."""
+import re
 import sys
 import zipfile
 
@@ -22,8 +23,17 @@ REMOVED_FOLDERS = {"assets/panel/": "R-04"}
 # with / as classes.dex names a type, with . as Class.forName does
 REMOVED_IN_DEX = {b"android/app/Presentation": "R-04", b"android.app.Presentation": "R-04",
                   b"android/hardware/display/": "R-04", b"android.hardware.display.": "R-04",
-                  b"setLaunchDisplayId": "R-04", b"createDisplayContext": "R-04", b"createWindowContext": "R-04"}
-REMOVED_IN_MANIFEST = {"PanelBack": "R-04", "android.permission.REORDER_TASKS": "R-04"}
+                  b"setLaunchDisplayId": "R-04", b"createDisplayContext": "R-04", b"createWindowContext": "R-04",
+                  b"workers.dev": "R-05", b"stun.": "R-05", b"android/net/wifi/": "R-05", b"android.net.wifi.": "R-05",
+                  b"netSetup": "R-05", b"netStatus": "R-05", b"netStun": "R-05", b"netFar": "R-05", b"netPunch": "R-05"}
+REMOVED_IN_MANIFEST = {"PanelBack": "R-04"}
+PERMISSIONS = {"android.permission.INTERNET"}
+# aapt2 writes a text in UTF-8 or in UTF-16
+PERMISSION = re.compile(rb"[A-Za-z][\w.]*\.permission\.\w+"), re.compile(rb"[A-Za-z]\0(?:[\w.]\0)*\.\0" + "permission.".encode("utf-16-le") + rb"(?:\w\0)+")
+
+
+def permissions(manifest: bytes) -> set:
+    return {x.replace(b"\0", b"").decode() for p in PERMISSION for x in p.findall(manifest)}
 
 
 def main() -> int:
@@ -54,6 +64,7 @@ def main() -> int:
     bad += [f"classes.dex: has {x.decode()}, taken out ({why})" for x, why in REMOVED_IN_DEX.items() if x in dex]
     bad += [f"AndroidManifest.xml: has {x}, taken out ({why})" for x, why in REMOVED_IN_MANIFEST.items()
             if x.encode() in manifest or x.encode("utf-16-le") in manifest]       # aapt2 writes either
+    bad += [f"AndroidManifest.xml: has {x}, not a permission of IsaacDroid (R-05)" for x in sorted(permissions(manifest) - PERMISSIONS)]
     for n in sorted(NEEDED - names):
         bad.append(f"{n}: missing")
     for b in bad:
