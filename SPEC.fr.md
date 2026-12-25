@@ -65,8 +65,11 @@ Chaque exigence a un critère d'acceptation (**CA**) vérifiable.
   *CA :* le workflow passe sur `main`, et un commit qui ajoute un `.exe` ou un `.dat` le fait échouer.
 - **R-11 Release.** Uniquement sur un tag `vX.Y.Z` avec X ≥ 1 : les mêmes vérifications sont lancées, puis l'APK est signé
   avec la clé du projet (un secret du dépôt), et `IsaacDroid-X.Y.Z.apk` est publié avec `SHA256SUMS.txt` dans une release
-  GitHub de ce fork.
-  *CA :* les tags v0.x ne déclenchent rien, et l'APK publié par la release passe `apksigner verify`.
+  GitHub de ce fork. La branche `release`, qui ne partage aucun historique avec le code, sert ensuite d'index des
+  releases, pour qu'elles soient faciles à retrouver : un README relie chaque release GitHub à son commit source, et
+  `SHA256SUMS.txt` donne la somme de chaque APK. Aucun APK dans git : ils ne sont que dans les releases GitHub.
+  *CA :* les tags v0.x ne déclenchent rien, l'APK publié par la release passe `apksigner verify`, et après la release la
+  branche `release` a un commit `release: vX.Y.Z` qui la référence et donne sa somme.
 - **R-12 Documentation.** README en anglais et en français : ce que c'est, comment l'installer et le construire, ce qui a
   été retiré, les crédits (C-1) et une section sur l'usage de l'IA.
   *CA :* chaque crédit listé dans NOTICE.md figure dans le README.

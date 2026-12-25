@@ -2,7 +2,9 @@
 # SPDX-License-Identifier: GPL-3.0-only
 #
 # R-11: on a tag vX.Y.Z with X >= 1 only (the v0.x tags are espi0207's), the checks of ci.yml, then IsaacDroid-X.Y.Z.apk
-# signed with the project key and SHA256SUMS.txt, in a GitHub release of this fork.
+# signed with the project key and SHA256SUMS.txt, in a GitHub release of this fork. The release branch, which has no
+# history in common with the code, is then the index of the releases: README.md links each one with its source commit,
+# and SHA256SUMS.txt holds every APK's sum. One commit per release, and no APK: they are only in the GitHub releases.
 #
 # Repository secrets:
 #   SIGNING_KEYSTORE_BASE64    the keystore (one key), as base64 -w0 isaacdroid.jks gives it
@@ -20,7 +22,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: release-${{ github.ref }}
+  group: release
   cancel-in-progress: false
 
 jobs:
@@ -101,3 +103,31 @@ jobs:
           EOF
           gh release create "$TAG" "dist/IsaacDroid-$VERSION.apk" dist/SHA256SUMS.txt \
             --repo "$GITHUB_REPOSITORY" --verify-tag --title "IsaacDroid $VERSION" --notes-file notes.md
+      - name: Release branch
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          W=$RUNNER_TEMP/release; APK=IsaacDroid-$VERSION.apk
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin release > /dev/null; then
+            git fetch --no-tags --depth 1 origin release:refs/remotes/origin/release
+            git worktree add -B release "$W" origin/release
+          else
+            git worktree add --orphan -b release "$W"
+          fi
+          cd "$W"
+          ! grep -q " $APK\$" SHA256SUMS.txt 2> /dev/null || { echo "$APK is already in the index" >&2; exit 1; }
+          cat "$GITHUB_WORKSPACE/dist/SHA256SUMS.txt" >> SHA256SUMS.txt
+          if [ ! -e README.md ]; then
+            printf '%s\n' "# IsaacDroid releases" "" \
+              "The index of the releases of $GITHUB_REPOSITORY, one commit per release. The APKs are in the GitHub" \
+              "releases linked below; SHA256SUMS.txt holds the sum of each. No file of the game is in them: bring your" \
+              "own copy from Steam." "" \
+              "Based on TboiDroid Duo by espi0207, https://github.com/espi0207/tboidroid-duo. GPL-3.0." "" \
+              "| Version | Source |" "|---|---|" > README.md
+          fi
+          echo "| [$VERSION]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$TAG) | [\`${GITHUB_SHA:0:7}\`]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/$TAG) |" >> README.md
+          git add SHA256SUMS.txt README.md
+          git commit -q -m "release: $TAG"
+          git push origin release
