@@ -70,7 +70,7 @@ public final class Launcher extends Activity {
             PREF_TOUCH = "touch_buttons", PREF_SAVE_LEAVE = "save_on_leave", PREF_PLAYED = "played_at";
     static final int TOUCH_AUTO = 0, TOUCH_ALWAYS = 1, TOUCH_NEVER = 2;
     /** The long-press shortcut "Options": always shows the menu. */
-    static final String ACTION_OPTIONS = "io.github.espi0207.tboidroidduo.OPTIONS";
+    static final String ACTION_OPTIONS = "io.github.ygr671.isaacdroid.OPTIONS";
 
     private static final int PICK_GAME = 1, PICK_MOD = 2, PICK_SAVE_IN = 3, PICK_SAVE_OUT = 4, PICK_LOG = 5, PICK_MOD_ZIP = 6;
     private static final int MAIN = 0, LANGUAGE = 1, MODS = 2, MORE = 3, TOGETHER = 4, STEAM = 5, LIBRARY = 6, COPIES = 7, LICENSES = 8;
@@ -884,7 +884,7 @@ public final class Launcher extends Activity {
     private void copyLog() {
         ClipboardManager cm = getSystemService(ClipboardManager.class);
         String t = Files.log(this, version(), 150);
-        cm.setPrimaryClip(ClipData.newPlainText("TboiDroid Duo", t.substring(Math.max(0, t.length() - 60_000))));
+        cm.setPrimaryClip(ClipData.newPlainText("IsaacDroid", t.substring(Math.max(0, t.length() - 60_000))));
         say(getString(R.string.log_copied), false);
     }
 

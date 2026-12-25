@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">TboiDroid Duo</string>
+    <string name="app_name">IsaacDroid</string>
     <string name="tagline">An unofficial Android port of The Binding of Isaac: Repentance+, with an optional second screen.</string>
     <string name="btn_play">Play</string>
     <string name="row_language">Language</string>
@@ -32,7 +32,7 @@
     <string name="row_more_help">Picture, touch controls, saves and game files.</string>
     <string name="back_from">%1$s. Back</string>
     <string name="shortcut_options">Options</string>
-    <string name="shortcut_options_long">TboiDroid Duo options</string>
+    <string name="shortcut_options_long">IsaacDroid options</string>
     <string name="hdr_picture">Picture</string>
     <string name="pic_soft">Soft</string>
     <string name="pic_soft_help">Smooths the edges when the picture is enlarged.</string>
@@ -94,7 +94,7 @@
     <string name="log_done">Log exported (%1$d KB).</string>
     <string name="log_failed">The log could not be exported: %1$s</string>
     <string name="hdr_about">About</string>
-    <string name="about">TboiDroid Duo %1$s, by espi0207: github.com/espi0207/tboidroid-duo. Based on tboi-recomp, by caos-obliquo, and the projects it builds on; GPL-3.0. Letters: National Park, SIL Open Font License.\n\nThe Binding of Isaac is © Nicalis and Edmund McMillen. This project has nothing to do with them and brings no game files: you need your own copy.</string>
+    <string name="about">IsaacDroid %1$s, a modified version of TboiDroid Duo 0.3.0, changed from 2026-12-25 on: github.com/ygr671/tboidroid-duo. Based on TboiDroid Duo by espi0207, https://github.com/espi0207/tboidroid-duo. TboiDroid Duo is based on tboi-recomp, by caos-obliquo, and the projects it builds on; GPL-3.0. Letters: National Park, SIL Open Font License.\n\nThe Binding of Isaac is © Nicalis and Edmund McMillen. This project has nothing to do with them, nor with espi0207, and brings no game files: you need your own copy.</string>
     <string name="no_data">First, bring your own game: copy its folder from Steam to this device and pick it here.</string>
     <string name="crash">The game closed unexpectedly last time. The log in More options says why.</string>
     <string name="imp_nothing">The game is not in that folder. Pick “The Binding of Isaac Rebirth”, the one with isaac-ng.exe in it.</string>
@@ -108,7 +108,7 @@
     <string name="imp_failed">The import failed: %1$s</string>
     <string name="cancel">Cancel</string>
     <string name="imp_whole_folder">That is only part of the game. Pick the whole folder, the one with isaac-ng.exe in it.</string>
-    <string name="imp_version">This is another version of the game. TboiDroid Duo needs Repentance+ v%1$s from Steam.</string>
+    <string name="imp_version">This is another version of the game. IsaacDroid needs Repentance+ v%1$s from Steam.</string>
     <string name="imp_missing">The game’s folder is not complete: %1$s is missing. In Steam, use “Verify integrity of game files” and copy it again.</string>
     <string name="opening">Opening the game…</string>
     <string name="opening_menu">Touch the screen or press a button for the menu</string>

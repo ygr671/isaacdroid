@@ -55,7 +55,7 @@ final class SteamAccount {
     /** One digit. A file of its own: the game runs in another process, and two of them writing the same preferences undo each other. */
     private static File state(Context c) { return new File(c.getNoBackupFilesDir(), "steam-state"); }
     /** As it will show in the account's list of devices. */
-    static String device() { return "TboiDroid Duo (" + Build.MODEL.replaceAll("[^ -~]", "").trim() + ")"; }
+    static String device() { return "IsaacDroid (" + Build.MODEL.replaceAll("[^ -~]", "").trim() + ")"; }
 
     private static SecretKey key(boolean make) throws GeneralSecurityException, IOException {
         KeyStore s = KeyStore.getInstance("AndroidKeyStore");

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">TboiDroid Duo</string>
+    <string name="app_name">IsaacDroid</string>
     <string name="tagline">Ein inoffizieller Android-Port von The Binding of Isaac: Repentance+, wahlweise mit zweitem Bildschirm.</string>
     <string name="btn_play">Spielen</string>
     <string name="row_language">Sprache</string>
@@ -32,7 +32,7 @@
     <string name="row_more_help">Bild, Touch-Steuerung, Spielstände und Spieldateien.</string>
     <string name="back_from">%1$s. Zurück</string>
     <string name="shortcut_options">Optionen</string>
-    <string name="shortcut_options_long">Optionen von TboiDroid Duo</string>
+    <string name="shortcut_options_long">Optionen von IsaacDroid</string>
     <string name="hdr_picture">Bild</string>
     <string name="pic_soft">Weich</string>
     <string name="pic_soft_help">Glättet die Kanten beim Vergrößern.</string>
@@ -94,7 +94,7 @@
     <string name="log_done">Protokoll exportiert (%1$d KB).</string>
     <string name="log_failed">Das Protokoll konnte nicht exportiert werden: %1$s</string>
     <string name="hdr_about">Über</string>
-    <string name="about">TboiDroid Duo %1$s, von espi0207: github.com/espi0207/tboidroid-duo. Basiert auf tboi-recomp von caos-obliquo und den Projekten dahinter; GPL-3.0. Schrift: National Park, SIL Open Font License.\n\nThe Binding of Isaac ist © Nicalis und Edmund McMillen. Dieses Projekt hat nichts mit ihnen zu tun und bringt keine Spieldateien mit: Du brauchst deine eigene Kopie.</string>
+    <string name="about">IsaacDroid %1$s, eine veränderte Version von TboiDroid Duo 0.3.0, geändert ab dem 25.12.2026: github.com/ygr671/tboidroid-duo. Based on TboiDroid Duo by espi0207, https://github.com/espi0207/tboidroid-duo. TboiDroid Duo basiert auf tboi-recomp von caos-obliquo und den Projekten dahinter; GPL-3.0. Schrift: National Park, SIL Open Font License.\n\nThe Binding of Isaac ist © Nicalis und Edmund McMillen. Dieses Projekt hat nichts mit ihnen und nichts mit espi0207 zu tun und bringt keine Spieldateien mit: Du brauchst deine eigene Kopie.</string>
     <string name="no_data">Bring zuerst dein eigenes Spiel mit: Kopiere seinen Steam-Ordner auf dieses Gerät und wähle ihn hier.</string>
     <string name="crash">Beim letzten Mal wurde das Spiel unerwartet beendet. Das Protokoll in Weitere Optionen sagt, warum.</string>
     <string name="imp_nothing">Das Spiel ist nicht in diesem Ordner. Wähle „The Binding of Isaac Rebirth“, den mit isaac-ng.exe.</string>
@@ -108,7 +108,7 @@
     <string name="imp_failed">Der Import ist fehlgeschlagen: %1$s</string>
     <string name="cancel">Abbrechen</string>
     <string name="imp_whole_folder">Das ist nur ein Teil des Spiels. Wähle den ganzen Ordner, den mit isaac-ng.exe.</string>
-    <string name="imp_version">Das ist eine andere Version des Spiels. TboiDroid Duo braucht Repentance+ v%1$s von Steam.</string>
+    <string name="imp_version">Das ist eine andere Version des Spiels. IsaacDroid braucht Repentance+ v%1$s von Steam.</string>
     <string name="imp_missing">Der Spielordner ist unvollständig: %1$s fehlt. Nutze in Steam „Dateien auf Fehler überprüfen“ und kopiere ihn noch einmal.</string>
     <string name="opening">Spiel wird geöffnet…</string>
     <string name="opening_menu">Für das Menü tippen oder eine Taste drücken</string>
