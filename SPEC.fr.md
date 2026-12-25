@@ -36,9 +36,13 @@ Chaque exigence a un critère d'acceptation (**CA**) vérifiable.
 - **R-03 Empaqueter sans recompiler le natif.** L'APK est construit à partir des `libisaac.so` et `libopenal.so` de l'APK
   officiel TboiDroid Duo 0.3.0, dont le SHA-256 est vérifié avec le `SHA256SUMS.txt` de la release.
   *CA :* la construction échoue si la somme diffère, et l'APK lance une partie sur la Thor.
-- **R-04 Plus de second écran.** `DuoPanel`, `PanelBack`, `android/assets/panel/` et leurs entrées dans le manifeste sont
-  retirés. Le jeu n'appelle jamais `setPanelShown(true)`.
-  *CA :* sur la Thor, le jeu tourne sur l'écran du haut, l'écran du bas n'affiche rien, et logcat ne montre aucun plantage.
+- **R-04 Plus de second écran.** `DuoPanel`, `PanelBack`, `android/assets/panel/`, `android/texts/`, leurs entrées dans
+  le manifeste et la permission `REORDER_TASKS` sont retirés. L'appli n'ouvre ni fenêtre ni activité sur un autre
+  écran : ce que montre l'écran du bas dépend de l'appareil.
+  *CA :* l'APK n'a pas de `assets/panel/` ; `NativeBridge` ne déclare ni `panel*`, ni `setPanel*`, ni `saveSoon`, ni
+  `menuState` ; sur la Thor, pendant une partie, `dumpsys activity activities` et `dumpsys window windows` ne montrent
+  rien de l'appli sur l'écran du bas, les pièces, les bombes et les clés sont affichées sur l'écran du haut, et logcat
+  ne montre aucun plantage.
 - **R-05 Plus de jeu à plusieurs.** `Together`, ses entrées de menu, `meet/`, `pc-link/` et les permissions wifi et
   multicast sont retirés. L'appli n'appelle jamais les fonctions natives `net*`.
   *CA :* le manifeste de l'APK n'a pas la permission `CHANGE_WIFI_MULTICAST_STATE`, et le menu de démarrage n'a plus
@@ -55,8 +59,8 @@ Chaque exigence a un critère d'acceptation (**CA**) vérifiable.
   *CA :* des tests unitaires couvrent la logique de comptage (premier plan et arrière-plan, pause et reprise, arrêt sans
   pause). Sur la Thor, un `am force-stop` en pleine partie puis une réouverture conserve le temps à 60 s près.
 - **R-09 Détection par le lanceur.** Un lanceur comme Cocoon peut compter le temps de jeu.
-  *CA :* pendant la partie, l'activité du jeu est l'activité au premier plan à l'état « resumed »
-  (`dumpsys activity activities`), et rien d'autre dans l'appli ne passe au premier plan pendant une partie.
+  *CA :* sur l'écran principal, `IsaacActivity` est l'activité à l'état « resumed » pendant la partie
+  (`dumpsys activity activities`), et l'appli n'a aucune activité sur un autre écran.
 - **R-10 CI.** Sur les pull requests vers `main` et sur les push vers `main`, `features/**` et `hotfix/**`, un workflow
   GitHub Actions fait ces vérifications : fichiers interdits, compilation Java et tests unitaires, tests unitaires C qui
   n'ont pas besoin des en-têtes « liftés », compilation et tests du traducteur, et APK de contrôle. Le contenu de cet APK
@@ -96,7 +100,8 @@ Chaque exigence a un critère d'acceptation (**CA**) vérifiable.
 ## Liste de tests sur l'appareil (à chaque APK)
 1. Lancer l'appli depuis son icône dans le lanceur.
 2. Jouer une run de quelques salles, à la manette et au tactile.
-3. Regarder l'écran du bas de la Thor : il reste noir ou éteint, sans plantage.
+3. Regarder l'écran du bas de la Thor : rien d'IsaacDroid n'y apparaît. Le toucher : la manette commande toujours
+   le jeu, au plus tard après un toucher sur l'écran du haut.
 4. Sauvegarder et quitter, rouvrir, puis Continue.
 5. Mettre l'appareil en veille pendant une run, le réveiller et continuer à jouer.
 6. Aucun plantage, ANR ou erreur fatale dans `adb logcat`.

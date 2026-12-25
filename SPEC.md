@@ -35,9 +35,12 @@ Each requirement has an acceptance criterion (**AC**) that can be checked.
 - **R-03 Package without rebuilding the native code.** The APK is built from the `libisaac.so` and `libopenal.so` of
   the official TboiDroid Duo 0.3.0 APK, whose SHA-256 is checked against the release's `SHA256SUMS.txt`.
   *AC:* the build fails if the checksum differs, and the APK starts a run on the Thor.
-- **R-04 No second screen.** `DuoPanel`, `PanelBack`, `android/assets/panel/` and their manifest entries are removed. The
-  game never calls `setPanelShown(true)`.
-  *AC:* on the Thor, the game runs on the top screen, nothing is shown on the bottom screen, and logcat shows no crash.
+- **R-04 No second screen.** `DuoPanel`, `PanelBack`, `android/assets/panel/`, `android/texts/`, their manifest entries
+  and the `REORDER_TASKS` permission are removed. The app opens no window and no activity on another display: what the
+  lower screen shows is up to the device.
+  *AC:* the APK has no `assets/panel/`; `NativeBridge` declares no `panel*`, `setPanel*`, `saveSoon` or `menuState`; on
+  the Thor, during a run, `dumpsys activity activities` and `dumpsys window windows` show nothing of the app on the
+  lower display, coins, bombs and keys are drawn on the top screen, and logcat shows no crash.
 - **R-05 No playing together.** `Together`, its menu entries, `meet/`, `pc-link/` and the Wi-Fi/multicast permissions
   are removed. The app never calls the `net*` natives.
   *AC:* the APK manifest has no `CHANGE_WIFI_MULTICAST_STATE` permission, and the start menu has no *Play together* entry.
@@ -52,8 +55,8 @@ Each requirement has an acceptance criterion (**AC**) that can be checked.
   *AC:* unit tests cover the counting logic (foreground and background, pause and resume, a stop with no pause); on the
   Thor, `am force-stop` during a game then reopening keeps the time to within 60 s.
 - **R-09 Launcher detection.** A launcher such as Cocoon can count play time.
-  *AC:* the game activity is the resumed foreground activity while playing (`dumpsys activity activities`), and nothing
-  else in the app comes to the foreground during a game.
+  *AC:* on the main display, `IsaacActivity` is the resumed activity while playing (`dumpsys activity activities`), and
+  the app has no activity on any other display.
 - **R-10 CI.** On pull requests to `main` and on pushes to `main`, `features/**` and `hotfix/**`, a GitHub Actions
   workflow runs these checks: forbidden files, Java compilation and unit tests, the C unit tests that do not need the
   lifted headers, translator build and tests, and a check APK whose contents are listed and limited to `classes.dex`,
@@ -92,7 +95,8 @@ Each requirement has an acceptance criterion (**AC**) that can be checked.
 ## Device test list (each APK)
 1. Launch from the launcher icon.
 2. Play a run of a few rooms, with the controller and with touch.
-3. Check the bottom screen of the Thor: it stays black or off, with no crash.
+3. Check the lower screen of the Thor: nothing of IsaacDroid on it. Touch it: the controller still drives the
+   game, at the latest after a touch on the top screen.
 4. Save and quit, reopen, then Continue.
 5. Put the device to sleep during a run, wake it and play on.
 6. No crash, ANR or fatal error in `adb logcat`.
