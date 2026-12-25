@@ -1,0 +1,99 @@
+# IsaacDroid : spécification
+
+*Traduction de [SPEC.md](SPEC.md). La version anglaise fait foi.*
+
+## Ce que c'est
+IsaacDroid est un portage personnel et non officiel pour Android (arm64) de **The Binding of Isaac: Repentance+**. C'est
+une version modifiée de [TboiDroid Duo](https://github.com/espi0207/tboidroid-duo) v0.3.0, d'espi0207. La cible
+principale est l'AYN Thor (Android 13). Le joueur apporte sa propre copie du jeu, achetée sur Steam (v1.9.7.20).
+
+## Ce que ce n'est pas
+- Ce projet ne distribue **aucun code ni aucun fichier du jeu**. Le programme du jeu est traduit sur l'appareil, à partir
+  du `isaac-ng.exe` du joueur.
+- Ce n'est pas TboiDroid Duo. Ni espi0207 ni les propriétaires du jeu (Nicalis, Edmund McMillen) ne le cautionnent.
+- Il ne garde pas ces fonctions de Duo : second écran, jeu à plusieurs, bibliothèque de mods.
+
+## Contraintes
+- **C-1** GPL-3.0. Les crédits sont conservés, dont NOTICE 7(b) : « Based on TboiDroid Duo by espi0207,
+  https://github.com/espi0207/tboidroid-duo » figure dans le README et dans le texte « À propos » de l'appli.
+- **C-2** Le projet est signalé comme version modifiée, avec la date (NOTICE 7(c)). Il a son propre nom, sa propre icône et son propre identifiant
+  d'application, jamais « TboiDroid Duo » (7(e)).
+- **C-3** Android 11 (API 30) ou plus récent, arm64-v8a uniquement.
+- **C-4** Aucun fichier du jeu, aucun `isaac-ng.exe`, aucun code du jeu traduit ou « lifté », aucune sauvegarde ni aucune clé
+  de signature dans git, dans les artefacts de la CI ou dans un APK.
+- **C-5** IsaacDroid s'installe à côté de TboiDroid Duo, sans partager ni toucher les données de Duo.
+
+## Exigences
+
+Chaque exigence a un critère d'acceptation (**CA**) vérifiable.
+
+### v1.0.0 : IsaacDroid sur la bibliothèque native officielle
+- **R-01 Identité.** Le nom de l'appli est « IsaacDroid » dans toutes les langues, et son identifiant est
+  `io.github.ygr671.isaacdroid`. Il ne reste aucun identifiant `io.github.espi0207` dans le manifeste ni dans le code Java.
+  *CA :* `aapt2 dump badging` montre l'identifiant et le nom, et `grep -r io.github.espi0207 android/AndroidManifest.xml android/java` ne trouve rien.
+- **R-02 Catégorie jeu.** `android:appCategory="game"` est déclaré sur l'application.
+  *CA :* l'attribut figure dans `aapt2 dump xmltree` du manifeste de l'APK.
+- **R-03 Empaqueter sans recompiler le natif.** L'APK est construit à partir des `libisaac.so` et `libopenal.so` de l'APK
+  officiel TboiDroid Duo 0.3.0, dont le SHA-256 est vérifié avec le `SHA256SUMS.txt` de la release.
+  *CA :* la construction échoue si la somme diffère, et l'APK lance une partie sur la Thor.
+- **R-04 Plus de second écran.** `DuoPanel`, `PanelBack`, `android/assets/panel/` et leurs entrées dans le manifeste sont
+  retirés. Le jeu n'appelle jamais `setPanelShown(true)`.
+  *CA :* sur la Thor, le jeu tourne sur l'écran du haut, l'écran du bas n'affiche rien, et logcat ne montre aucun plantage.
+- **R-05 Plus de jeu à plusieurs.** `Together`, ses entrées de menu, `meet/`, `pc-link/` et les permissions wifi et
+  multicast sont retirés. L'appli n'appelle jamais les fonctions natives `net*`.
+  *CA :* le manifeste de l'APK n'a pas la permission `CHANGE_WIFI_MULTICAST_STATE`, et le menu de démarrage n'a plus
+  d'entrée *Jouer ensemble*.
+- **R-06 Plus de bibliothèque de mods.** `ModLibrary`, `ModZip`, `BundledMods`, leurs entrées de menu et leurs tests sont
+  retirés.
+  *CA :* le menu de démarrage n'a plus d'entrée de mods, et l'appli n'envoie aucune requête à GameBanana.
+- **R-07 Ce qui reste fonctionne.** Import depuis le dossier Steam, sauvegardes, sauvegarde en quittant puis Continue,
+  contrôles tactiles, manette, langue, connexion à Steam et succès.
+  *CA :* la liste de tests sur l'appareil (plus bas) passe.
+- **R-08 Compteur de temps de jeu.** Le menu de démarrage affiche le temps de jeu total et celui de la dernière session. Le
+  compteur ne tourne que lorsque le jeu est au premier plan. Le temps est enregistré au moins toutes les 60 s et à chaque
+  pause : un arrêt brutal fait perdre 60 s au plus.
+  *CA :* des tests unitaires couvrent la logique de comptage (premier plan et arrière-plan, pause et reprise, arrêt sans
+  pause). Sur la Thor, un `am force-stop` en pleine partie puis une réouverture conserve le temps à 60 s près.
+- **R-09 Détection par le lanceur.** Un lanceur comme Cocoon peut compter le temps de jeu.
+  *CA :* pendant la partie, l'activité du jeu est l'activité au premier plan à l'état « resumed »
+  (`dumpsys activity activities`), et rien d'autre dans l'appli ne passe au premier plan pendant une partie.
+- **R-10 CI.** Sur les pull requests vers `main` et sur les push vers `main`, `features/**` et `hotfix/**`, un workflow
+  GitHub Actions fait ces vérifications : fichiers interdits, compilation Java et tests unitaires, tests unitaires C qui
+  n'ont pas besoin des en-têtes « liftés », compilation et tests du traducteur, et APK de contrôle. Le contenu de cet APK
+  est listé et limité à `classes.dex`, `AndroidManifest.xml`, `resources.arsc`, `res/`, `assets/`, `META-INF/`,
+  `lib/arm64-v8a/libisaac.so` et `lib/arm64-v8a/libopenal.so`.
+  *CA :* le workflow passe sur `main`, et un commit qui ajoute un `.exe` ou un `.dat` le fait échouer.
+- **R-11 Release.** Uniquement sur un tag `vX.Y.Z` avec X ≥ 1 : les mêmes vérifications sont lancées, puis l'APK est signé
+  avec la clé du projet (un secret du dépôt), et `IsaacDroid-X.Y.Z.apk` est publié avec `SHA256SUMS.txt` dans une release
+  GitHub de ce fork.
+  *CA :* les tags v0.x ne déclenchent rien, et l'APK publié par la release passe `apksigner verify`.
+- **R-12 Documentation.** README en anglais et en français : ce que c'est, comment l'installer et le construire, ce qui a
+  été retiré, les crédits (C-1) et une section sur l'usage de l'IA.
+  *CA :* chaque crédit listé dans NOTICE.md figure dans le README.
+
+### v1.1.0 : compiler la bibliothèque native
+- **R-20 Compilation native à l'identique.** `translator/` et `libisaac.so` sont compilés depuis les sources, avec les
+  entrées et les versions documentées, et l'APK se comporte comme en v1.0.0.
+  *CA :* la liste de tests sur l'appareil passe avec la bibliothèque recompilée.
+- **R-21 Retrait côté natif.** Le code natif des fonctions retirées est supprimé : `duo_net.c`, `duo_secure.c` si Steam n'en
+  a pas besoin, la partie panneau de `native_lua_state_duo.c`, les fonctions natives de `NativeBridge` devenues inutiles,
+  et leurs tests.
+  *CA :* la compilation ne produit aucun avertissement nouveau, et la liste de tests sur l'appareil passe.
+
+### v1.2.0 : manette
+- **R-30 Zone morte du stick.** Pour la manette, la zone morte ajoutée par Duo (`dz()`, 8000/32767 par axe, dans
+  `android/android_input.c`) est retirée. Celle du jeu est conservée.
+  *CA :* stick au repos, Isaac ne bouge pas, et une légère poussée le fait avancer lentement.
+- **R-31 Vibrations.** À spécifier avant de commencer.
+
+### Plus tard, uniquement sur demande
+- Zoom optionnel comme sur Switch (vue 852x480, `ISAAC_NATIVE_FULLSCREEN_VIEW`), désactivé par défaut.
+- Rendu interne en 1920x1080 au lieu de 960x540.
+
+## Liste de tests sur l'appareil (à chaque APK)
+1. Lancer l'appli depuis son icône dans le lanceur.
+2. Jouer une run de quelques salles, à la manette et au tactile.
+3. Regarder l'écran du bas de la Thor : il reste noir ou éteint, sans plantage.
+4. Sauvegarder et quitter, rouvrir, puis Continue.
+5. Mettre l'appareil en veille pendant une run, le réveiller et continuer à jouer.
+6. Aucun plantage, ANR ou erreur fatale dans `adb logcat`.
