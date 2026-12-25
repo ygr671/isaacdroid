@@ -6,9 +6,6 @@
     <string name="row_language">Idioma</string>
     <string name="lang_missing">No está en tus archivos del juego</string>
     <string name="lang_help">Para añadir uno, usa «Importar archivos» en Más opciones y elige la carpeta del juego en Steam.</string>
-    <string name="row_panel">Segunda pantalla</string>
-    <string name="row_panel_help">Mapa, objetos y jefes en la otra pantalla.</string>
-    <string name="row_panel_none">Este aparato no tiene una segunda pantalla conectada.</string>
     <string name="row_mods">Mods</string>
     <string name="mods_none">No hay ninguno</string>
     <string name="mods_count">%1$d de %2$d activados</string>

@@ -6,9 +6,6 @@
     <string name="row_language">Sprache</string>
     <string name="lang_missing">Nicht in deinen Spieldateien</string>
     <string name="lang_help">Zum Hinzufügen „Dateien importieren“ in Weitere Optionen wählen und den Steam-Ordner des Spiels angeben.</string>
-    <string name="row_panel">Zweiter Bildschirm</string>
-    <string name="row_panel_help">Karte, Items und Bosse auf dem anderen Bildschirm.</string>
-    <string name="row_panel_none">An diesem Gerät ist kein zweiter Bildschirm.</string>
     <string name="row_mods">Mods</string>
     <string name="mods_none">Keine installiert</string>
     <string name="mods_count">%1$d von %2$d an</string>

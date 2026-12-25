@@ -6,9 +6,6 @@
     <string name="row_language">Language</string>
     <string name="lang_missing">Not in your game files</string>
     <string name="lang_help">To add one, use “Import files” in More options and pick your game’s Steam folder.</string>
-    <string name="row_panel">Second screen</string>
-    <string name="row_panel_help">Map, items and bosses on the other display.</string>
-    <string name="row_panel_none">This device has no second display connected.</string>
     <string name="row_mods">Mods</string>
     <string name="mods_none">None installed</string>
     <string name="mods_count">%1$d of %2$d on</string>

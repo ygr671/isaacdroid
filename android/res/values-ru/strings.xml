@@ -6,9 +6,6 @@
     <string name="row_language">Язык</string>
     <string name="lang_missing">Нет в файлах твоей игры</string>
     <string name="lang_help">Чтобы добавить язык, нажми «Импортировать файлы» в разделе «Ещё» и выбери папку игры из Steam.</string>
-    <string name="row_panel">Второй экран</string>
-    <string name="row_panel_help">Карта, предметы и боссы на другом экране.</string>
-    <string name="row_panel_none">К этому устройству не подключён второй экран.</string>
     <string name="row_mods">Моды</string>
     <string name="mods_none">Не установлены</string>
     <string name="mods_count">Включено: %1$d из %2$d</string>
