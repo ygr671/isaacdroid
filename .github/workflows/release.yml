@@ -115,7 +115,10 @@ jobs:
           W=$RUNNER_TEMP/release; APK=IsaacDroid-$VERSION.apk
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if git ls-remote --exit-code --heads origin release > /dev/null; then
+          # 2: no such branch yet. Anything else is an error (network, rights), not a missing branch.
+          rc=0; git ls-remote --exit-code --heads origin release > /dev/null || rc=$?
+          [ $rc = 0 ] || [ $rc = 2 ] || { echo "git ls-remote failed ($rc)" >&2; exit 1; }
+          if [ $rc = 0 ]; then
             git fetch --no-tags --depth 1 origin release:refs/remotes/origin/release
             git worktree add -B release "$W" origin/release
           else
