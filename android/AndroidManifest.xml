@@ -24,7 +24,8 @@
         android:debuggable="true"
         android:extractNativeLibs="false"
         android:hardwareAccelerated="true"
-        android:allowBackup="false">
+        android:allowBackup="false"
+        android:appCategory="game">
         <activity
             android:name=".Launcher"
             android:exported="true"
