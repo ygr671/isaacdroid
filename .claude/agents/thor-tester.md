@@ -1,5 +1,5 @@
 ---
-name: testeur-thor
+name: thor-tester
 description: Installe un APK IsaacDroid sur l'AYN Thor avec adb, lit logcat et prépare la liste des gestes de test. À utiliser à chaque nouvel APK.
 tools: Bash, Read, Grep
 model: sonnet
