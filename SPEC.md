@@ -62,7 +62,10 @@ Each requirement has an acceptance criterion (**AC**) that can be checked.
   *AC:* the workflow passes on `main`, and a commit that adds a `.exe` or a `.dat` makes it fail.
 - **R-11 Release.** Only on a tag `vX.Y.Z` with X ≥ 1, the same checks run, then the APK is signed with the project key
   (a repository secret) and `IsaacDroid-X.Y.Z.apk` is published with `SHA256SUMS.txt` in a GitHub release of this fork.
-  *AC:* tags v0.x do not trigger it, and the APK published by the release verifies with `apksigner verify`.
+  The `release` branch then moves forward to the tagged commit (fast-forward only), so that the code of the latest
+  release is easy to find. The APK stays out of git: it is only in the GitHub release.
+  *AC:* tags v0.x do not trigger it, the APK published by the release verifies with `apksigner verify`, and after the
+  release `release` points at the tagged commit.
 - **R-12 Documentation.** README (English and French) with what it is, how to install and build it, what was removed,
   the credits (C-1) and a section on how AI was used.
   *AC:* every credit listed in NOTICE.md appears in the README.
