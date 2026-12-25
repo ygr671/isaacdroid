@@ -94,7 +94,7 @@
     <string name="log_done">Registro exportado (%1$d KB).</string>
     <string name="log_failed">No se ha podido exportar el registro: %1$s</string>
     <string name="hdr_about">Acerca de</string>
-    <string name="about">TboiDroid Duo %1$s, de espi0207: github.com/espi0207/tboidroid-duo. Basado en tboi-recomp, de caos-obliquo, y en los proyectos en que se apoya; GPL-3.0. Letra: National Park, SIL Open Font License.\n\nThe Binding of Isaac es © Nicalis y Edmund McMillen. Este proyecto no tiene relación con ellos y no incluye archivos del juego: necesitas tu propia copia.</string>
+    <string name="about">IsaacDroid %1$s, una versión modificada de TboiDroid Duo 0.3.0, cambiada a partir del 25/12/2026: github.com/ygr671/tboidroid-duo. Based on TboiDroid Duo by espi0207, https://github.com/espi0207/tboidroid-duo. TboiDroid Duo está basado en tboi-recomp, de caos-obliquo, y en los proyectos en que se apoya; GPL-3.0. Letra: National Park, SIL Open Font License.\n\nThe Binding of Isaac es © Nicalis y Edmund McMillen. Este proyecto no tiene relación con ellos ni con espi0207, y no incluye archivos del juego: necesitas tu propia copia.</string>
     <string name="no_data">Primero trae tu juego: copia su carpeta de Steam a este aparato y elígela aquí.</string>
     <string name="crash">La última vez el juego se cerró de golpe. El registro, en Más opciones, dice por qué.</string>
     <string name="imp_nothing">El juego no está en esa carpeta. Elige «The Binding of Isaac Rebirth», la que lleva isaac-ng.exe.</string>

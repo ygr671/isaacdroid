@@ -94,7 +94,7 @@
     <string name="log_done">Journal exporté (%1$d Ko).</string>
     <string name="log_failed">Le journal n’a pas pu être exporté : %1$s</string>
     <string name="hdr_about">À propos</string>
-    <string name="about">TboiDroid Duo %1$s, par espi0207 : github.com/espi0207/tboidroid-duo. Basé sur tboi-recomp, de caos-obliquo, et les projets dont il part ; GPL-3.0. Caractères : National Park, SIL Open Font License.\n\nThe Binding of Isaac est © Nicalis et Edmund McMillen. Ce projet n’a aucun lien avec eux et n’apporte aucun fichier du jeu : il te faut ta propre copie.</string>
+    <string name="about">IsaacDroid %1$s, une version modifiée de TboiDroid Duo 0.3.0, changée à partir du 25/12/2026 : github.com/ygr671/tboidroid-duo. Based on TboiDroid Duo by espi0207, https://github.com/espi0207/tboidroid-duo. TboiDroid Duo est basé sur tboi-recomp, de caos-obliquo, et les projets dont il part ; GPL-3.0. Caractères : National Park, SIL Open Font License.\n\nThe Binding of Isaac est © Nicalis et Edmund McMillen. Ce projet n’a aucun lien avec eux, ni avec espi0207, et n’apporte aucun fichier du jeu : il te faut ta propre copie.</string>
     <string name="no_data">D’abord, apporte ton propre jeu : copie son dossier Steam sur cet appareil et choisis-le ici.</string>
     <string name="crash">La dernière fois, le jeu s’est fermé tout seul. Le journal, dans Plus d’options, dit pourquoi.</string>
     <string name="imp_nothing">Le jeu n’est pas dans ce dossier. Choisis « The Binding of Isaac Rebirth », celui qui contient isaac-ng.exe.</string>

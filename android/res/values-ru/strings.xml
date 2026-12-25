@@ -94,7 +94,7 @@
     <string name="log_done">Журнал экспортирован (%1$d КБ).</string>
     <string name="log_failed">Не удалось экспортировать журнал: %1$s</string>
     <string name="hdr_about">О приложении</string>
-    <string name="about">TboiDroid Duo %1$s, автор espi0207: github.com/espi0207/tboidroid-duo. На основе tboi-recomp от caos-obliquo и проектов, из которых он вырос; GPL-3.0. Шрифт: National Park, SIL Open Font License.\n\nThe Binding of Isaac © Nicalis и Edmund McMillen. Этот проект с ними не связан и не содержит файлов игры: нужна своя копия.</string>
+    <string name="about">IsaacDroid %1$s — изменённая версия TboiDroid Duo 0.3.0, с изменениями начиная с 25.12.2026: github.com/ygr671/tboidroid-duo. Based on TboiDroid Duo by espi0207, https://github.com/espi0207/tboidroid-duo. TboiDroid Duo основан на tboi-recomp от caos-obliquo и проектах, из которых он вырос; GPL-3.0. Шрифт: National Park, SIL Open Font License.\n\nThe Binding of Isaac © Nicalis и Edmund McMillen. Этот проект не связан ни с ними, ни с espi0207 и не содержит файлов игры: нужна своя копия.</string>
     <string name="no_data">Сначала принеси свою игру: скопируй её папку из Steam на это устройство и выбери её здесь.</string>
     <string name="crash">В прошлый раз игра неожиданно закрылась. Причина — в журнале, в разделе «Ещё».</string>
     <string name="imp_nothing">В этой папке нет игры. Выбери «The Binding of Isaac Rebirth», ту, где есть isaac-ng.exe.</string>

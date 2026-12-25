@@ -94,7 +94,7 @@
     <string name="log_done">Log exported (%1$d KB).</string>
     <string name="log_failed">The log could not be exported: %1$s</string>
     <string name="hdr_about">About</string>
-    <string name="about">TboiDroid Duo %1$s, by espi0207: github.com/espi0207/tboidroid-duo. Based on tboi-recomp, by caos-obliquo, and the projects it builds on; GPL-3.0. Letters: National Park, SIL Open Font License.\n\nThe Binding of Isaac is © Nicalis and Edmund McMillen. This project has nothing to do with them and brings no game files: you need your own copy.</string>
+    <string name="about">IsaacDroid %1$s, a modified version of TboiDroid Duo 0.3.0, changed from 2026-12-25 on: github.com/ygr671/tboidroid-duo. Based on TboiDroid Duo by espi0207, https://github.com/espi0207/tboidroid-duo. TboiDroid Duo is based on tboi-recomp, by caos-obliquo, and the projects it builds on; GPL-3.0. Letters: National Park, SIL Open Font License.\n\nThe Binding of Isaac is © Nicalis and Edmund McMillen. This project has nothing to do with them, nor with espi0207, and brings no game files: you need your own copy.</string>
     <string name="no_data">First, bring your own game: copy its folder from Steam to this device and pick it here.</string>
     <string name="crash">The game closed unexpectedly last time. The log in More options says why.</string>
     <string name="imp_nothing">The game is not in that folder. Pick “The Binding of Isaac Rebirth”, the one with isaac-ng.exe in it.</string>

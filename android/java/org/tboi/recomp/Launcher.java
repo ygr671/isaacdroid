@@ -884,7 +884,7 @@ public final class Launcher extends Activity {
     private void copyLog() {
         ClipboardManager cm = getSystemService(ClipboardManager.class);
         String t = Files.log(this, version(), 150);
-        cm.setPrimaryClip(ClipData.newPlainText("TboiDroid Duo", t.substring(Math.max(0, t.length() - 60_000))));
+        cm.setPrimaryClip(ClipData.newPlainText("IsaacDroid", t.substring(Math.max(0, t.length() - 60_000))));
         say(getString(R.string.log_copied), false);
     }
 
