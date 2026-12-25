@@ -14,12 +14,12 @@ GOOD = ("classes.dex", "AndroidManifest.xml", "resources.arsc", "res/a.xml", "as
 
 
 class Apk(unittest.TestCase):
-    def run_check(self, names, dex=b"x"):
+    def run_check(self, names, **inside):
         with tempfile.TemporaryDirectory() as t:
             apk, listing = pathlib.Path(t) / "a.apk", pathlib.Path(t) / "list.txt"
             with zipfile.ZipFile(apk, "w") as z:
                 for n in names:
-                    z.writestr(n, dex if n == "classes.dex" else b"x")
+                    z.writestr(n, inside.get(n.split(".")[0], b"x"))
             r = subprocess.run([sys.executable, "-I", CHECK, apk, listing], capture_output=True, text=True)
             return r.returncode, r.stderr, listing.read_text()
 
@@ -45,14 +45,23 @@ class Apk(unittest.TestCase):
                 self.assertIn(f"{n}: missing", err)
 
     def test_what_was_taken_out(self):
-        code, err, _ = self.run_check((*GOOD, "assets/panel/index.html"))
-        self.assertEqual(code, 1, err)
-        self.assertIn("assets/panel/index.html: taken out (R-04)", err)
-        for x in ("Landroid/app/Presentation;", "Landroid/hardware/display/DisplayManager;", "setLaunchDisplayId"):
-            with self.subTest(x):
-                code, err, _ = self.run_check(GOOD, dex=b"dex\n035\0..." + x.encode() + b"\0")
+        for n in ("assets/panel/index.html", "assets/Panel/index.html"):
+            with self.subTest(n):
+                code, err, _ = self.run_check((*GOOD, n))
                 self.assertEqual(code, 1, err)
-                self.assertIn(f"has {x}, taken out (R-04)", err)
+                self.assertIn(f"{n}: taken out (R-04)", err)
+        for x in ("Landroid/app/Presentation;", "android.app.Presentation", "Landroid/hardware/display/DisplayManager;",
+                  "android.hardware.display.DisplayManager", "setLaunchDisplayId", "createDisplayContext", "createWindowContext"):
+            with self.subTest(x):
+                code, err, _ = self.run_check(GOOD, classes=b"dex\n035\0..." + x.encode() + b"\0")
+                self.assertEqual(code, 1, err)
+                self.assertIn("classes.dex: has ", err)
+        for x in ("org.tboi.recomp.PanelBack", "android.permission.REORDER_TASKS"):
+            for how in ("utf-8", "utf-16-le"):
+                with self.subTest(x, how=how):
+                    code, err, _ = self.run_check(GOOD, AndroidManifest=b"\3\0" + x.encode(how) + b"\0\0")
+                    self.assertEqual(code, 1, err)
+                    self.assertIn("AndroidManifest.xml: has ", err)
 
 
 if __name__ == "__main__":
