@@ -1,6 +1,6 @@
 ---
 name: guardian
-description: Contrôle de conformité avant chaque PR et chaque tag. Vérifie l'absence de fichiers du jeu, les crédits et la licence, l'absence d'attribution à une IA et des fichiers privés.
+description: Contrôle de conformité avant le premier push d'une branche, avant chaque fusion et chaque tag. Vérifie l'absence de fichiers du jeu, les crédits et la licence, l'absence d'attribution à une IA et des fichiers privés.
 tools: Read, Grep, Glob, Bash
 model: haiku
 effort: low
