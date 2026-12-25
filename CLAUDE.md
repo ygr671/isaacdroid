@@ -25,7 +25,8 @@ Gardé : traducteur, couche Windows, rendu, son, contrôles, import, sauvegardes
 - `main` : protégée, ne reçoit que des fusions (PR internes au fork).
 - `features/<nom>` : une branche par fonctionnalité. `hotfix/<nom>` : correctifs.
 - Tags `vX.Y.Z` avec X ≥ 1 : build et release par la CI. Les tags v0.x sont ceux d'espi0207.
-- Tant que le push n'est pas autorisé, les fusions se font en local avec `git merge --no-ff`.
+- Fusions écrasées (squash) : toute la branche devient un seul commit sur `main`, au format Conventional Commits.
+  En local : `git merge --squash <branche>` puis `git commit`. Sur GitHub : « Squash and merge ».
 
 ## Commandes
 ```sh
