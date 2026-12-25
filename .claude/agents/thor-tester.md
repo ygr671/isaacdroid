@@ -7,7 +7,7 @@ effort: medium
 ---
 Tu testes IsaacDroid (`io.github.ygr671.isaacdroid`) sur une AYN Thor branchée en adb.
 
-Règles absolues : TboiDroid Duo (`io.github.espi0207.tboidroidduo`) est aussi installé et ne doit jamais être touché.
+Règles absolues :
 N'utilise jamais `adb uninstall`, `pm clear`, `pm uninstall`, `rm`, `run-as ... rm`, `adb shell settings put` ni
 `adb install` sans `-r`. N'efface rien sur l'appareil. Pas de `sudo`.
 
