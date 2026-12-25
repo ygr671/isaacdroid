@@ -1,11 +1,15 @@
-<img src="docs/duo/icon.png" alt="TboiDroid Duo: una consola con dos pantallas, llorando" width="112" align="left">
-
-# TboiDroid Duo: The Binding of Isaac para Android
+# IsaacDroid: The Binding of Isaac para Android
 
 **Un port no oficial de Repentance+ para cualquier móvil, tableta o consola, con cooperativo en línea de hasta cuatro y segunda pantalla opcional. Trae tu propia copia del juego.**
-<br clear="left">
 
-TboiDroid Duo ejecuta la versión de PC de **The Binding of Isaac: Repentance+** en Android (arm64), sin emulador, sin Wine y sin
+> **Based on TboiDroid Duo by espi0207, https://github.com/espi0207/tboidroid-duo**
+>
+> IsaacDroid es una versión modificada de TboiDroid Duo 0.3.0, cambiada a partir del 25/12/2026. Es un proyecto personal e
+> independiente: espi0207 no lo hace ni lo respalda. La segunda pantalla, el juego con otros y la biblioteca de mods se están
+> retirando, como explica [`SPEC.md`](SPEC.md). Hasta que se reescriba esta página, el texto y las imágenes de abajo siguen
+> describiendo TboiDroid Duo.
+
+IsaacDroid ejecuta la versión de PC de **The Binding of Isaac: Repentance+** en Android (arm64), sin emulador, sin Wine y sin
 Box86. En aparatos con dos pantallas, como la AYN Thor, la otra enseña el mapa, lo que hace cada objeto, el jefe y todo lo que
 lleva Isaac, dibujado con el arte del propio juego.
 
@@ -105,10 +109,10 @@ Conviene saber:
 ## Instalar y jugar
 
 1. Instala la APK de [Releases](../../releases). También puede instalarla y tenerla al día
-   [Obtainium](https://github.com/ImranR98/Obtainium): añade `https://github.com/espi0207/tboidroid-duo` como app.
+   [Obtainium](https://github.com/ImranR98/Obtainium): añade `https://github.com/ygr671/isaacdroid` como app.
 2. En el PC, en Steam: botón derecho en el juego, *Administrar*, *Ver archivos locales*. Copia esa carpeta entera, *The Binding of
    Isaac Rebirth*, a tu aparato.
-3. Abre TboiDroid Duo, toca **Importar archivos** y elige la carpeta. Después puedes borrar la copia.
+3. Abre IsaacDroid, toca **Importar archivos** y elige la carpeta. Después puedes borrar la copia.
 4. Toca **Jugar**. La primera vez prepara el juego a partir de tu copia (con una barra de progreso; unos 12 segundos en una AYN
    Thor).
 
