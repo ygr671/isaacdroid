@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">IsaacDroid</string>
-    <string name="tagline">Un port Android non officiel de The Binding of Isaac: Repentance+, avec un second écran en option.</string>
+    <string name="tagline">Un port Android non officiel de The Binding of Isaac: Repentance+.</string>
     <string name="btn_play">Jouer</string>
     <string name="row_language">Langue</string>
     <string name="lang_missing">Absente de tes fichiers du jeu</string>
@@ -15,7 +15,7 @@
     <string name="mods_bars_help">Une barre de vie propre à chaque boss, par Wofsauge. Téléchargé depuis la page de son auteur (1 Mo).</string>
     <string name="mod_no_net">Téléchargement impossible. Vérifie la connexion et réessaie.</string>
     <string name="mods_run">Une partie en cours ne continue qu’avec les mods du début.</string>
-    <string name="mods_eid">L’écran du bas dit déjà ce que fait chaque objet. Pour le lire aussi sur le jeu, ou dans d’autres langues, ajoute « External Item Descriptions » du Workshop Steam : il est dans le dossier mods du jeu.</string>
+    <string name="mods_eid">Pour lire sur le jeu ce que fait chaque objet, ajoute « External Item Descriptions » du Workshop Steam : il est dans le dossier mods du jeu.</string>
     <string name="mods_ours">Fourni avec TboiDroid Duo</string>
     <string name="mods_own">Ajouté par toi</string>
     <string name="mods_windows">A besoin de REPENTOGON, qui n’existe que pour Windows : ici, il ne fait presque rien.</string>
@@ -24,7 +24,7 @@
     <string name="mod_added">Ajouté : %1$s</string>
     <string name="mod_bad">Il n’y a pas de mod dans ce dossier (un mod contient un metadata.xml).</string>
     <string name="row_direct">Ouvrir le jeu directement</string>
-    <string name="row_direct_help">L’icône saute ce menu. Pour y revenir, touche l’écran ou appuie sur un bouton pendant l’ouverture, ou utilise « Options du port » sur l’écran du bas.</string>
+    <string name="row_direct_help">L’icône saute ce menu. Pour y revenir, touche l’écran ou appuie sur un bouton pendant l’ouverture, ou garde le doigt sur l’icône et choisis « Options ».</string>
     <string name="row_more">Plus d’options</string>
     <string name="row_more_help">Image, commandes tactiles, sauvegardes et fichiers du jeu.</string>
     <string name="back_from">%1$s. Retour</string>
