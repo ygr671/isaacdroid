@@ -14,12 +14,12 @@ GOOD = ("classes.dex", "AndroidManifest.xml", "resources.arsc", "res/a.xml", "as
 
 
 class Apk(unittest.TestCase):
-    def run_check(self, names):
+    def run_check(self, names, dex=b"x"):
         with tempfile.TemporaryDirectory() as t:
             apk, listing = pathlib.Path(t) / "a.apk", pathlib.Path(t) / "list.txt"
             with zipfile.ZipFile(apk, "w") as z:
                 for n in names:
-                    z.writestr(n, b"x")
+                    z.writestr(n, dex if n == "classes.dex" else b"x")
             r = subprocess.run([sys.executable, "-I", CHECK, apk, listing], capture_output=True, text=True)
             return r.returncode, r.stderr, listing.read_text()
 
@@ -43,6 +43,16 @@ class Apk(unittest.TestCase):
                 code, err, _ = self.run_check([g for g in GOOD if g != n])
                 self.assertEqual(code, 1, err)
                 self.assertIn(f"{n}: missing", err)
+
+    def test_what_was_taken_out(self):
+        code, err, _ = self.run_check((*GOOD, "assets/panel/index.html"))
+        self.assertEqual(code, 1, err)
+        self.assertIn("assets/panel/index.html: taken out (R-04)", err)
+        for x in ("Landroid/app/Presentation;", "Landroid/hardware/display/DisplayManager;", "setLaunchDisplayId"):
+            with self.subTest(x):
+                code, err, _ = self.run_check(GOOD, dex=b"dex\n035\0..." + x.encode() + b"\0")
+                self.assertEqual(code, 1, err)
+                self.assertIn(f"has {x}, taken out (R-04)", err)
 
 
 if __name__ == "__main__":
