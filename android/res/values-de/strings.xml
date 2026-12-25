@@ -12,8 +12,7 @@
     <string name="mods_ach_ok">Mit diesen Mods lassen sich Erfolge freischalten.</string>
     <string name="mods_ach_no">Mit anderen Mods als Enhanced Boss Bars oder External Item Descriptions sperrt das Spiel die Erfolge, bis du Mom besiegst.</string>
     <string name="mods_run">Ein begonnener Lauf geht nur mit den Mods weiter, mit denen er begann.</string>
-    <string name="mods_eid">Um über dem Spiel zu lesen, was jedes Item tut, füge „External Item Descriptions“ aus dem Steam Workshop hinzu: Es liegt im Mods-Ordner des Spiels.</string>
-    <string name="mods_ours">Gehört zu TboiDroid Duo</string>
+    <string name="mods_eid">Um über dem Spiel zu lesen, was jedes Item tut, füge „External Item Descriptions“ aus dem Steam Workshop hinzu: Nach dem Abonnieren liegt es auf deinem Computer im Mods-Ordner des Spiels. Kopiere seinen Ordner auf dieses Gerät und füge ihn hier hinzu.</string>
     <string name="mods_windows">Braucht REPENTOGON, das es nur für Windows gibt: Hier tut er wenig oder nichts.</string>
     <string name="btn_add_mod">Ordner hinzufügen</string>
     <string name="mod_added">Hinzugefügt: %1$s</string>

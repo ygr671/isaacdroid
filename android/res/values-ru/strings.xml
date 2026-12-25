@@ -12,8 +12,7 @@
     <string name="mods_ach_ok">С этими модами достижения открываются.</string>
     <string name="mods_ach_no">Если включён мод, кроме Enhanced Boss Bars и External Item Descriptions, игра не даёт достижения, пока не победишь Маму.</string>
     <string name="mods_run">Начатый забег продолжается только с теми же модами.</string>
-    <string name="mods_eid">Чтобы читать поверх игры, что делает каждый предмет, добавь «External Item Descriptions» из Мастерской Steam: он лежит в папке mods игры.</string>
-    <string name="mods_ours">В составе TboiDroid Duo</string>
+    <string name="mods_eid">Чтобы читать поверх игры, что делает каждый предмет, добавь «External Item Descriptions» из Мастерской Steam: после подписки он лежит в папке mods игры на компьютере. Скопируй его папку на это устройство и добавь её здесь.</string>
     <string name="mods_windows">Нужен REPENTOGON, который есть только для Windows: здесь мод почти ничего не делает.</string>
     <string name="btn_add_mod">Добавить папку</string>
     <string name="mod_added">Добавлено: %1$s</string>

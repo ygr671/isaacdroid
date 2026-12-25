@@ -102,24 +102,25 @@ public final class GameFilesTest {
         put(root, "mods/no name_567/metadata.xml", "<metadata/>"); put(root, "mods/not a mod/main.lua", ""); put(root, "mods/.hidden/metadata.xml", ""); put(root, "mods/a file", "");
         is(names(root), "!!!;Alpha;no name;Zeta & Co;");
         put(root, "mods/zeta_12/disable.it", ""); is(names(root), "!!!;Alpha;no name;Zeta & Co (off);");
-        put(root, "mods/zeta_12/" + GameFiles.MARK, "1"); is(names(root), "Zeta & Co (off);!!!;Alpha;no name;");
+        put(root, "mods/zeta_12/" + GameFiles.MARK, "1"); is(names(root), "!!!;Alpha;no name;Zeta & Co (off);");
 
         // the game's own mark for off; twice the same is no error
-        GameFiles.Mod alpha = GameFiles.mods(root).get(2); File off = new File(alpha.dir, "disable.it");
-        for (boolean on : new boolean[] { false, false, true, true }) { GameFiles.turn(alpha, on); is(alpha.on, on); is(off.exists(), !on); is(GameFiles.mods(root).get(2).on, on); }
+        GameFiles.Mod alpha = GameFiles.mods(root).get(1); File off = new File(alpha.dir, "disable.it");
+        for (boolean on : new boolean[] { false, false, true, true }) { GameFiles.turn(alpha, on); is(alpha.on, on); is(off.exists(), !on); is(GameFiles.mods(root).get(1).on, on); }
 
-        // only the player's own, and only from the mods folder
-        yes(!GameFiles.remove(root, GameFiles.mods(root).get(0)), "removed one of the app's"); yes(new File(root, "mods/zeta_12").isDirectory(), "gone");
+        // only from the mods folder
         GameFiles.Mod away = new GameFiles.Mod(); away.dir = put(root, "saves/keep", "x").getParentFile(); away.name = "away";
         yes(!GameFiles.remove(root, away), "removed something else"); yes(away.dir.isDirectory(), "gone");
         put(root, ".mod-gone/left from before", "x");
         yes(GameFiles.remove(root, alpha), "not removed"); yes(!alpha.dir.exists() && !new File(root, ".mod-gone").exists(), "left behind");
-        is(names(root), "Zeta & Co (off);!!!;no name;");
+        is(names(root), "!!!;no name;Zeta & Co (off);");
         yes(!GameFiles.remove(root, alpha), "removed twice");
         File kept = mod(dir("elsewhere"), "x_9", "Linked");
         java.nio.file.Files.createSymbolicLink(new File(root, "mods/linked_9").toPath(), kept.toPath());
         for (GameFiles.Mod m : GameFiles.mods(root)) if (m.name.equals("Linked")) yes(GameFiles.remove(root, m), "not removed");
-        is(names(root), "Zeta & Co (off);!!!;no name;"); yes(new File(kept, "metadata.xml").isFile(), "followed a link");
+        is(names(root), "!!!;no name;Zeta & Co (off);"); yes(new File(kept, "metadata.xml").isFile(), "followed a link");
+        // one that TboiDroid Duo had put there goes like any other
+        yes(GameFiles.remove(root, GameFiles.mods(root).get(2)), "a marked one stays"); is(names(root), "!!!;no name;");
     }
 
     /** A mod for REPENTOGON does nothing here, and the menu says so. */

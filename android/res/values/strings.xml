@@ -12,8 +12,7 @@
     <string name="mods_ach_ok">Achievements unlock with these mods.</string>
     <string name="mods_ach_no">The game holds achievements back until you beat Mom when a mod other than Enhanced Boss Bars or External Item Descriptions is on.</string>
     <string name="mods_run">A run in progress only continues with the same mods it was started with.</string>
-    <string name="mods_eid">To read over the game what every item does, add “External Item Descriptions” from the Steam Workshop: it is in the game’s mods folder.</string>
-    <string name="mods_ours">Comes with TboiDroid Duo</string>
+    <string name="mods_eid">To read over the game what every item does, add “External Item Descriptions” from the Steam Workshop: once subscribed, it is in the game’s mods folder on your computer. Copy its folder to this device, then add it here.</string>
     <string name="mods_windows">Needs REPENTOGON, which only exists for Windows: here it does little or nothing.</string>
     <string name="btn_add_mod">Add a folder</string>
     <string name="mod_added">Added: %1$s</string>

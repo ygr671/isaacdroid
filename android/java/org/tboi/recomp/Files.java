@@ -20,10 +20,8 @@ import java.nio.charset.StandardCharsets;
 import java.text.DateFormat;
 import java.util.ArrayList;
 import java.util.Date;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 
 /** Isaac Duo: what the start menu does with files: the game's, the languages', the mods' and the saves. */
 final class Files {
@@ -249,11 +247,6 @@ final class Files {
         take.addAll(languages(packed));
         long total = treeSize(cr, tree, scripts);
         for (Doc d : take) total += d.size;
-        Map<String, Doc> workshop = new LinkedHashMap<>();
-        for (String n : new String[] { GameFiles.EID, GameFiles.BARS }) {
-            Doc m = workshopMod(c, cr, tree, steam, n);
-            if (m != null) { workshop.put(n, m); total += treeSize(cr, tree, m); }
-        }
         Result no = space(c, dest, total + (90L << 20));      // and the translated program
         if (no != null) return no;
 
@@ -261,20 +254,10 @@ final class Files {
         Copier k = new Copier(cr, tree, total, p);
         k.copy(scripts, new File(guest, "resources/scripts"));
         for (Doc d : take) k.copy(d, new File(guest, "resources/packed/" + d.name.toLowerCase(Locale.ROOT)));
-        for (Map.Entry<String, Doc> m : workshop.entrySet()) k.copy(m.getValue(), new File(dest, "mods/" + m.getKey()));
         Doc path = child(steam, "savedatapath.txt");                     // only informative, but the game looks at it
         if (path != null) k.copy(path, new File(guest, path.name));
         copy(new java.io.ByteArrayInputStream(GameImage.segments(program)), segs);       // last: with it the game counts as there
         return ready(c, p);
-    }
-
-    /** A mod this app is made to work with, when the player has it from the Workshop (it is in the game's own mods folder)
-     *  and it is not here yet. */
-    private static Doc workshopMod(Context c, ContentResolver cr, Uri tree, List<Doc> steam, String name) throws IOException {
-        if (new File(root(c), "mods/" + name).exists()) return null;
-        try { if (c.getAssets().list("mods/" + name).length > 0) return null; } catch (IOException none) { /* not in this build */ }
-        Doc mods = child(steam, "mods"), m = mods == null || !mods.dir ? null : child(list(cr, tree, mods.id), name);
-        return m != null && m.dir && child(list(cr, tree, m.id), "metadata.xml") != null ? m : null;
     }
 
     // ---- mods --------------------------------------------------------------------------------------------

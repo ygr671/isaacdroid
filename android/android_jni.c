@@ -637,9 +637,9 @@ Java_org_tboi_recomp_NativeBridge_start(JNIEnv *env, jclass cls,
     return (jint)rc;
 }
 
-/* Isaac Duo: achievements with the mods the port brings.
+/* Isaac Duo: achievements with the mods that only show things.
  * The game holds achievements and progress back while any mod is loaded (until Mom is beaten without mods). The mods
- * Isaac Duo puts in mods/ itself carry a ".isaacduo-version" file (BundledMods.java). When every enabled mod there is
+ * TboiDroid Duo put in mods/ itself carry a ".isaacduo-version" file; IsaacDroid puts none there. When every enabled mod there is
  * one of those, the game's check (sub_0096f5e0, see DUO_LIFT_PATCHES) carries on as on an unmodded game; any other
  * mod turned on and it is the game's own rule again. A mod is enabled when its folder has a metadata.xml and no
  * disable.it. Read again at most every two seconds: the Mods menu can turn mods on and off while the game runs. */
@@ -667,7 +667,7 @@ int isaac_duo_only_bundled_mods(void) {
             snprintf(p, sizeof p, "%s/%s/disable.it", dir, e->d_name);
             if (stat(p, &st) == 0) continue;                       /* turned off */
             snprintf(p, sizeof p, "%s/%s/.isaacduo-version", dir, e->d_name);
-            /* these two only show things, whoever put them there (BundledMods.trusted) */
+            /* these two only show things, whoever put them there (GameFiles.trusted) */
             if (stat(p, &st) == 0 || !strcasecmp(e->d_name, "external item descriptions_836319872")
                 || !strcasecmp(e->d_name, "enhanced boss bars_2635267643")) ours++; else foreign++;
         }

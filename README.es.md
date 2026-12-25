@@ -78,8 +78,8 @@ se abre para volver a él.
   las de Steam, y allí no se envía nada.
 
 Para leer sobre el juego qué hace cada objeto está
-[External Item Descriptions](https://steamcommunity.com/sharedfiles/filedetails/?id=836319872): si estás suscrito, la importación lo trae de la
-carpeta del juego.
+[External Item Descriptions](https://steamcommunity.com/sharedfiles/filedetails/?id=836319872): si estás suscrito, está en la carpeta
+`mods` del juego en tu ordenador. Copia su carpeta al dispositivo y luego ve a *Mods*, *Añadir una carpeta*.
 
 ## Compilar, cómo funciona y créditos
 

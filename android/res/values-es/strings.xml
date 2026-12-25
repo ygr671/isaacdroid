@@ -12,8 +12,7 @@
     <string name="mods_ach_ok">Con estos mods se pueden conseguir logros.</string>
     <string name="mods_ach_no">Con mods que no sean Enhanced Boss Bars o External Item Descriptions, el juego bloquea los logros hasta que venzas a Mamá.</string>
     <string name="mods_run">Una partida a medias solo continúa con los mismos mods con los que empezó.</string>
-    <string name="mods_eid">Para leer sobre el juego qué hace cada objeto, añade «External Item Descriptions» del Workshop de Steam: está en la carpeta mods del juego.</string>
-    <string name="mods_ours">Viene con TboiDroid Duo</string>
+    <string name="mods_eid">Para leer sobre el juego qué hace cada objeto, añade «External Item Descriptions» del Workshop de Steam: al suscribirte, está en la carpeta mods del juego en tu ordenador. Copia su carpeta a este dispositivo y añádela aquí.</string>
     <string name="mods_windows">Necesita REPENTOGON, que solo existe para Windows: aquí hace poco o nada.</string>
     <string name="btn_add_mod">Añadir una carpeta</string>
     <string name="mod_added">Añadido: %1$s</string>
