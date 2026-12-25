@@ -1,6 +1,6 @@
 # IsaacDroid: The Binding of Isaac para Android
 
-**Un port no oficial de Repentance+ para cualquier móvil, tableta o consola, con cooperativo en línea de hasta cuatro y segunda pantalla opcional. Trae tu propia copia del juego.**
+**Un port no oficial de Repentance+ para cualquier móvil, tableta o consola. Trae tu propia copia del juego.**
 
 > **Based on TboiDroid Duo by espi0207, https://github.com/espi0207/tboidroid-duo**
 >
