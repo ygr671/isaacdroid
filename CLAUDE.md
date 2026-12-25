@@ -25,8 +25,9 @@ Gardé : traducteur, couche Windows, rendu, son, contrôles, import, sauvegardes
 - `main` : protégée, ne reçoit que des fusions (PR internes au fork).
 - `features/<nom>` : une branche par fonctionnalité. `hotfix/<nom>` : correctifs.
 - Tags `vX.Y.Z` avec X ≥ 1 : build et release par la CI. Les tags v0.x sont ceux d'espi0207.
-- `release` : avancée par la CI jusqu'au commit de chaque release publiée, en avance rapide uniquement. On n'y commite
-  jamais à la main, et elle ne contient pas d'APK.
+- `release` : branche sans historique commun avec le code, tenue par la CI. Elle reçoit un commit `release: vX.Y.Z` par
+  release, avec l'APK publié, `SHA256SUMS.txt` et un README. On n'y commite jamais à la main, et on ne la fusionne
+  jamais. Ailleurs, pas d'APK dans git.
 - Fusions écrasées (squash) : toute la branche devient un seul commit sur `main`, au format Conventional Commits.
   En local : `git merge --squash <branche>` puis `git commit`. Sur GitHub : « Squash and merge ».
 
