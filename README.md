@@ -1,11 +1,14 @@
-<img src="docs/duo/icon.png" alt="TboiDroid Duo: a console with two screens, crying" width="112" align="left">
+# IsaacDroid: The Binding of Isaac for Android
 
-# TboiDroid Duo: The Binding of Isaac for Android
+**An unofficial port of Repentance+ for any phone, tablet or handheld. Bring your own copy of the game.**
 
-**An unofficial port of Repentance+ for any phone, tablet or handheld, with online co-op for up to four and an optional second screen. Bring your own copy of the game.**
-<br clear="left">
+> **Based on TboiDroid Duo by espi0207, https://github.com/espi0207/tboidroid-duo**
+>
+> IsaacDroid is a modified version of TboiDroid Duo 0.3.0, changed from 2026-12-25 on. It is a separate, personal project:
+> espi0207 neither makes nor endorses it. The second screen, playing together and the mod library are being removed, as
+> [`SPEC.md`](SPEC.md) explains. Until this page is rewritten, the text and the pictures below still describe TboiDroid Duo.
 
-TboiDroid Duo runs the PC version of **The Binding of Isaac: Repentance+** on Android (arm64), with no emulator, no Wine and
+IsaacDroid runs the PC version of **The Binding of Isaac: Repentance+** on Android (arm64), with no emulator, no Wine and
 no Box86. On devices with two displays, such as the AYN Thor, the other screen shows the map, what every item does, the
 boss and everything Isaac carries, drawn with the game's own art.
 
@@ -105,10 +108,10 @@ Good to know:
 ## Install and play
 
 1. Install the APK from [Releases](../../releases). [Obtainium](https://github.com/ImranR98/Obtainium) can also install it
-   and keep it updated: add `https://github.com/espi0207/tboidroid-duo` as an app.
+   and keep it updated: add `https://github.com/ygr671/isaacdroid` as an app.
 2. On the PC, in Steam: right click on the game, *Manage*, *Browse local files*. Copy that whole folder, *The Binding of Isaac
    Rebirth*, to your device.
-3. Open TboiDroid Duo, tap **Import files** and pick the folder. You can delete the copy afterwards.
+3. Open IsaacDroid, tap **Import files** and pick the folder. You can delete the copy afterwards.
 4. Tap **Play**. The first time it prepares the game from your copy (a progress bar; about 12 seconds on an AYN Thor).
 
 To bring your progress, copy `rep+persistentgamedata1.dat` from *Steam\userdata\\<a number>\250900\remote* (or, if you do not use
