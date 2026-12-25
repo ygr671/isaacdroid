@@ -135,7 +135,7 @@ jobs:
               "Based on TboiDroid Duo by espi0207, https://github.com/espi0207/tboidroid-duo. GPL-3.0." "" \
               "| Version | Source |" "|---|---|" > README.md
           fi
-          echo "| [$VERSION]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$TAG) | [\`${GITHUB_SHA:0:7}\`]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/$TAG) |" >> README.md
+          echo "| [$VERSION]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$TAG) | [\`${GITHUB_SHA:0:7}\`]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/$GITHUB_SHA) |" >> README.md
           git add SHA256SUMS.txt README.md
           git commit -q -m "release: $TAG"
           git push origin release
