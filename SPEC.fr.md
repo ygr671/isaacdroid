@@ -43,10 +43,12 @@ Chaque exigence a un critère d'acceptation (**CA**) vérifiable.
   `menuState` ; sur la Thor, pendant une partie, `dumpsys activity activities` et `dumpsys window windows` ne montrent
   rien de l'appli sur l'écran du bas, les pièces, les bombes et les clés sont affichées sur l'écran du haut, et logcat
   ne montre aucun plantage.
-- **R-05 Plus de jeu à plusieurs.** `Together`, ses entrées de menu, `meet/`, `pc-link/` et les permissions wifi et
-  multicast sont retirés. L'appli n'appelle jamais les fonctions natives `net*`.
-  *CA :* le manifeste de l'APK n'a pas la permission `CHANGE_WIFI_MULTICAST_STATE`, et le menu de démarrage n'a plus
-  d'entrée *Jouer ensemble*.
+- **R-05 Plus de jeu à plusieurs dans l'appli.** `Together`, ses entrées de menu, `meet/`, `pc-link/` et les permissions
+  `ACCESS_WIFI_STATE`, `CHANGE_WIFI_MULTICAST_STATE` et `WAKE_LOCK` sont retirés. L'appli n'appelle jamais les fonctions
+  natives `net*` et ne contacte ni serveur de rendez-vous ni serveur STUN. Limite connue : la bibliothèque officielle
+  répond encore au menu *Online* du jeu lui-même. Il n'est pas pris en charge en v1.0.x et part avec R-21.
+  *CA :* `INTERNET` est la seule permission de l'APK ; le menu de démarrage n'a plus d'entrée *Jouer ensemble* ;
+  `classes.dex` ne contient ni `workers.dev` ni `stun.` ; le README énonce la limite du menu *Online*.
 - **R-06 Plus de bibliothèque de mods.** `ModLibrary`, `ModZip`, `BundledMods`, leurs entrées de menu et leurs tests sont
   retirés.
   *CA :* le menu de démarrage n'a plus d'entrée de mods, et l'appli n'envoie aucune requête à GameBanana.

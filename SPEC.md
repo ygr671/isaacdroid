@@ -41,9 +41,12 @@ Each requirement has an acceptance criterion (**AC**) that can be checked.
   *AC:* the APK has no `assets/panel/`; `NativeBridge` declares no `panel*`, `setPanel*`, `saveSoon` or `menuState`; on
   the Thor, during a run, `dumpsys activity activities` and `dumpsys window windows` show nothing of the app on the
   lower display, coins, bombs and keys are drawn on the top screen, and logcat shows no crash.
-- **R-05 No playing together.** `Together`, its menu entries, `meet/`, `pc-link/` and the Wi-Fi/multicast permissions
-  are removed. The app never calls the `net*` natives.
-  *AC:* the APK manifest has no `CHANGE_WIFI_MULTICAST_STATE` permission, and the start menu has no *Play together* entry.
+- **R-05 No playing together in the app.** `Together`, its menu entries, `meet/`, `pc-link/` and the
+  `ACCESS_WIFI_STATE`, `CHANGE_WIFI_MULTICAST_STATE` and `WAKE_LOCK` permissions are removed. The app never calls the
+  `net*` natives and contacts no meeting place or STUN server. Known limit: the game's own *Online* menu is still
+  answered by the official library. It is unsupported in v1.0.x and goes with R-21.
+  *AC:* `INTERNET` is the only permission of the APK; the start menu has no *Play together* entry; `classes.dex`
+  contains neither `workers.dev` nor `stun.`; the README states the limit on the *Online* menu.
 - **R-06 No mod library.** `ModLibrary`, `ModZip`, `BundledMods`, their menu entries and their tests are removed.
   *AC:* the start menu has no mod entry, and the app makes no request to GameBanana.
 - **R-07 What stays works.** Import from the Steam folder, saves, saving on leaving and Continue, touch controls,
