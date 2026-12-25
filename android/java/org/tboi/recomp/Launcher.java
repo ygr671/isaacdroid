@@ -217,7 +217,8 @@ public final class Launcher extends Activity {
     @Override public boolean dispatchKeyEvent(android.view.KeyEvent e) {
         // a new press only: the button that opened the app may still be going up
         if (opening) { if (e.getAction() == android.view.KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) toMenu(); return true; }
-        return super.dispatchKeyEvent(e);
+        // where Y does something, it does nothing beside it: Android would take it for "back"
+        return super.dispatchKeyEvent(e) || page == MODS && e.getKeyCode() == android.view.KeyEvent.KEYCODE_BUTTON_Y;
     }
 
     @Override public boolean dispatchTouchEvent(android.view.MotionEvent e) {
@@ -505,15 +506,17 @@ public final class Launcher extends Activity {
             achievements.setTextColor(foreign ? ALERT : DUST);
         };
         if (mods.isEmpty()) p.addView(note(getString(R.string.mods_none)));
-        for (GameFiles.Mod m : mods)
-            p.addView(toggle(m.name, getString(m.ours ? R.string.mods_ours : GameFiles.needsMore(m.dir) ? R.string.mods_windows : R.string.mods_own), m.on, true, on -> {
+        boolean own = false;
+        for (GameFiles.Mod m : mods) {
+            View r = toggle(m.name, m.ours ? getString(R.string.mods_ours) : GameFiles.needsMore(m.dir) ? getString(R.string.mods_windows) : null, m.on, true, on -> {
                 try { GameFiles.turn(m, on); } catch (IOException e) { say(getString(R.string.imp_failed, m.name), true); }
                 tell.run();
-            }));
+            });
+            if (!m.ours) { own = true; more(r, () -> askMod(m, r)); }
+            p.addView(r);
+        }
+        if (own) p.addView(note(getString(R.string.mods_more)));
         if (!mods.isEmpty()) { tell.run(); p.addView(achievements); p.addView(note(getString(R.string.mods_run))); }
-        List<GameFiles.Mod> own = new java.util.ArrayList<>();
-        for (GameFiles.Mod m : mods) if (!m.ours) own.add(m);
-        if (!own.isEmpty()) p.addView(row(getString(R.string.mods_remove), getString(R.string.mods_remove_help), arrow(0), v -> askRemove(own)));
         boolean eid = false;
         for (GameFiles.Mod m : mods) eid |= m.dir.getName().equalsIgnoreCase(GameFiles.EID);
         if (!eid) p.addView(note(getString(R.string.mods_eid)));
@@ -521,13 +524,24 @@ public final class Launcher extends Activity {
         return p;
     }
 
-    private void askRemove(List<GameFiles.Mod> own) {
+    /** What else can be done with a row: the button marked Y, on a controller of either layout, or a long touch. */
+    private static void more(View row, Runnable then) {
+        row.setOnKeyListener((v, code, e) -> {
+            if (code != android.view.KeyEvent.KEYCODE_BUTTON_Y) return false;
+            if (e.getAction() == android.view.KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) then.run();
+            return true;
+        });
+        row.setOnLongClickListener(v -> { then.run(); return true; });
+    }
+
+    private void askMod(GameFiles.Mod m, View row) {
         if (busy) return;
-        String[] names = new String[own.size()];
-        for (int i = 0; i < names.length; i++) names[i] = own.get(i).name;
-        ask(new AlertDialog.Builder(this).setTitle(R.string.mods_remove).setNegativeButton(R.string.cancel, null).setItems(names, (d, i) ->
-                ask(new AlertDialog.Builder(this).setTitle(names[i]).setMessage(R.string.mods_remove_sure).setNegativeButton(R.string.cancel, null)
-                        .setPositiveButton(R.string.mods_remove_yes, (e, w) -> work(q -> Files.remove(this, own.get(i)))))));
+        String[] what = { getString(m.on ? R.string.mods_turn_off : R.string.mods_turn_on), getString(R.string.mods_remove) };
+        ask(new AlertDialog.Builder(this).setTitle(m.name).setNegativeButton(R.string.cancel, null).setItems(what, (d, i) -> {
+            if (i == 0) row.performClick();
+            else ask(new AlertDialog.Builder(this).setTitle(m.name).setMessage(R.string.mods_remove_sure).setNegativeButton(R.string.cancel, null)
+                    .setPositiveButton(R.string.mods_remove, (e, w) -> work(q -> Files.remove(this, m))));
+        }));
     }
 
     private final java.util.concurrent.ExecutorService web = java.util.concurrent.Executors.newFixedThreadPool(3);

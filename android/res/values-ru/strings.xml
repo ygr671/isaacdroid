@@ -14,7 +14,6 @@
     <string name="mods_run">Начатый забег продолжается только с теми же модами.</string>
     <string name="mods_eid">Чтобы читать поверх игры, что делает каждый предмет, добавь «External Item Descriptions» из Мастерской Steam: он лежит в папке mods игры.</string>
     <string name="mods_ours">В составе TboiDroid Duo</string>
-    <string name="mods_own">Добавлен тобой</string>
     <string name="mods_windows">Нужен REPENTOGON, который есть только для Windows: здесь мод почти ничего не делает.</string>
     <string name="btn_add_mod">Добавить папку</string>
     <string name="mod_added">Добавлено: %1$s</string>
@@ -156,10 +155,11 @@
         <item quantity="many">Ждут отправки в Steam: %d.</item>
         <item quantity="other">Ждут отправки в Steam: %d.</item>
     </plurals>
-    <string name="mods_remove">Удалить мод</string>
-    <string name="mods_remove_help">Только добавленные тобой. Если он ещё пригодится, просто выключи его.</string>
+    <string name="mods_more">Чтобы удалить мод, выбери его и нажми Y или удерживай на нём палец.</string>
+    <string name="mods_turn_on">Включить</string>
+    <string name="mods_turn_off">Выключить</string>
+    <string name="mods_remove">Удалить</string>
     <string name="mods_remove_sure">Его папка будет удалена из игры здесь вместе со всем, что мод в ней хранил.</string>
-    <string name="mods_remove_yes">Удалить</string>
     <string name="mod_removed">Удалён: %1$s</string>
     <string name="origin_ours">Это оригинал, выпущенный и подписанный espi0207.</string>
     <string name="origin_other">Эту копию выпустил не espi0207. Оригинал с исходным кодом: github.com/espi0207/tboidroid-duo.</string>

@@ -14,7 +14,6 @@
     <string name="mods_run">Une partie en cours ne continue qu’avec les mods du début.</string>
     <string name="mods_eid">Pour lire sur le jeu ce que fait chaque objet, ajoute « External Item Descriptions » du Workshop Steam : il est dans le dossier mods du jeu.</string>
     <string name="mods_ours">Fourni avec TboiDroid Duo</string>
-    <string name="mods_own">Ajouté par toi</string>
     <string name="mods_windows">A besoin de REPENTOGON, qui n’existe que pour Windows : ici, il ne fait presque rien.</string>
     <string name="btn_add_mod">Ajouter un dossier</string>
     <string name="mod_added">Ajouté : %1$s</string>
@@ -154,10 +153,11 @@
         <item quantity="one">%d succès attend d’arriver sur Steam.</item>
         <item quantity="other">%d succès attendent d’arriver sur Steam.</item>
     </plurals>
-    <string name="mods_remove">Retirer un mod</string>
-    <string name="mods_remove_help">Seulement ceux que tu as ajoutés. Pour le garder, désactive-le plutôt.</string>
+    <string name="mods_more">Pour retirer un mod, appuie sur Y quand il est sélectionné, ou garde le doigt dessus.</string>
+    <string name="mods_turn_on">Activer</string>
+    <string name="mods_turn_off">Désactiver</string>
+    <string name="mods_remove">Retirer</string>
     <string name="mods_remove_sure">Son dossier est supprimé du jeu ici, avec ce que le mod y gardait.</string>
-    <string name="mods_remove_yes">Retirer</string>
     <string name="mod_removed">Retiré : %1$s</string>
     <string name="origin_ours">Ceci est l’original, publié et signé par espi0207.</string>
     <string name="origin_other">Cette copie n’a pas été publiée par espi0207. L’original, avec son code source : github.com/espi0207/tboidroid-duo.</string>
