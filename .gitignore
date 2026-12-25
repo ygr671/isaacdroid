@@ -35,7 +35,7 @@ phase0/
 # opencode-swarm session state (local only)
 .swarm/
 
-# mods bundled into local builds only (package_duo.sh --local): their authors have not given leave to share them
+# mods, for builds of before R-06: their authors have not given leave to share them
 android/assets-local/
 android/out/
 

@@ -7,7 +7,7 @@ R-10 and C-4: lists what the APK holds (in <listing> too, if given) and fails if
 ship: classes.dex, AndroidManifest.xml, resources.arsc, res/, assets/, META-INF/ and the two arm64 libraries. Inside
 res/ and assets/, a name that git would refuse (forbidden-files.sh) is refused here too. Both libraries must be there.
 And nothing of what was taken out comes back: the panel's files, its screen in the manifest, or, in classes.dex, what
-opens something on another display (R-04) or plays with others (R-05), or downloads mods (R-06). INTERNET is the only permission."""
+opens something on another display (R-04) or plays with others (R-05), or brings or downloads mods (R-06). INTERNET is the only permission."""
 import re
 import sys
 import zipfile
@@ -19,7 +19,7 @@ NEEDED = {"classes.dex", "AndroidManifest.xml", "lib/arm64-v8a/libisaac.so", "li
 BAD_ENDS = (".exe", ".dll", ".iso", ".dat", ".so", ".a", ".apk", ".aab", ".jks", ".keystore", ".p12", ".pfx", ".pem",
             ".key", ".pass", ".password", ".pwd", ".bin", ".anm2")
 
-REMOVED_FOLDERS = {"assets/panel/": "R-04"}
+REMOVED_FOLDERS = {"assets/panel/": "R-04", "assets/mods/": "R-06"}
 # with / as classes.dex names a type, with . as Class.forName does
 REMOVED_IN_DEX = {b"android/app/Presentation": "R-04", b"android.app.Presentation": "R-04",
                   b"android/hardware/display/": "R-04", b"android.hardware.display.": "R-04",

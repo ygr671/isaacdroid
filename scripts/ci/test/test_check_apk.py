@@ -45,11 +45,11 @@ class Apk(unittest.TestCase):
                 self.assertIn(f"{n}: missing", err)
 
     def test_what_was_taken_out(self):
-        for n in ("assets/panel/index.html", "assets/Panel/index.html"):
+        for n, why in (("assets/panel/index.html", "R-04"), ("assets/Panel/index.html", "R-04"), ("assets/mods/mods.txt", "R-06")):
             with self.subTest(n):
                 code, err, _ = self.run_check((*GOOD, n))
                 self.assertEqual(code, 1, err)
-                self.assertIn(f"{n}: taken out (R-04)", err)
+                self.assertIn(f"{n}: taken out ({why})", err)
         for x in ("Landroid/app/Presentation;", "android.app.Presentation", "Landroid/hardware/display/DisplayManager;",
                   "android.hardware.display.DisplayManager", "setLaunchDisplayId", "createDisplayContext", "createWindowContext",
                   "https://a.workers.dev", "stun.l.google.com:19302", "Landroid/net/wifi/WifiManager;", "android.net.wifi.WifiManager",

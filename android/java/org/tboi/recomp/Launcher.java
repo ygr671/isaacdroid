@@ -110,8 +110,6 @@ public final class Launcher extends Activity {
             opening();
             return;
         }
-        // the mods the port brings are there to be seen before the first game
-        if (Files.installed(this)) BundledMods.setUp(getAssets(), Files.root(this));
 
         plain = Typeface.createFromAsset(getAssets(), "fonts/NationalPark-Regular.ttf");
         bold = Typeface.createFromAsset(getAssets(), "fonts/NationalPark-Bold.ttf");
@@ -506,17 +504,15 @@ public final class Launcher extends Activity {
             achievements.setTextColor(foreign ? ALERT : DUST);
         };
         if (mods.isEmpty()) p.addView(note(getString(R.string.mods_none)));
-        boolean own = false;
         for (GameFiles.Mod m : mods) {
-            View r = toggle(m.name, m.ours ? getString(R.string.mods_ours) : GameFiles.needsMore(m.dir) ? getString(R.string.mods_windows) : null, m.on, true, on -> {
+            View r = toggle(m.name, GameFiles.needsMore(m.dir) ? getString(R.string.mods_windows) : null, m.on, true, on -> {
                 try { GameFiles.turn(m, on); } catch (IOException e) { say(getString(R.string.imp_failed, m.name), true); }
                 tell.run();
             });
-            if (!m.ours) { own = true; more(r, () -> askMod(m, r)); }
+            more(r, () -> askMod(m, r));
             p.addView(r);
         }
-        if (own) p.addView(note(getString(R.string.mods_more)));
-        if (!mods.isEmpty()) { tell.run(); p.addView(achievements); p.addView(note(getString(R.string.mods_run))); }
+        if (!mods.isEmpty()) { p.addView(note(getString(R.string.mods_more))); tell.run(); p.addView(achievements); p.addView(note(getString(R.string.mods_run))); }
         boolean eid = false;
         for (GameFiles.Mod m : mods) eid |= m.dir.getName().equalsIgnoreCase(GameFiles.EID);
         if (!eid) p.addView(note(getString(R.string.mods_eid)));
@@ -770,11 +766,7 @@ public final class Launcher extends Activity {
         if (result != RESULT_OK || data == null || data.getData() == null || play == null) return;
         Uri u = data.getData();
         switch (what) {
-            case PICK_GAME: work(p -> {
-                Files.Result r = Files.importGame(this, u, p);
-                if (r.ok) BundledMods.setUp(getAssets(), Files.root(this));
-                return r;
-            }); break;
+            case PICK_GAME: work(p -> Files.importGame(this, u, p)); break;
             case PICK_MOD: work(p -> Files.addMods(this, u, p)); break;
             case PICK_SAVE_IN: {
                 String name = Files.name(getContentResolver(), u);

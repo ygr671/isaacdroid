@@ -76,8 +76,8 @@ opens to get it back.
   Steam's, and nothing is sent there.
 
 To read over the game what every item does, there is
-[External Item Descriptions](https://steamcommunity.com/sharedfiles/filedetails/?id=836319872): if you are subscribed to it, the import brings it
-along from the game's folder.
+[External Item Descriptions](https://steamcommunity.com/sharedfiles/filedetails/?id=836319872): if you are subscribed to it, it is in the
+game's `mods` folder on your computer. Copy its folder to the device, then *Mods*, *Add a folder*.
 
 ## Build
 

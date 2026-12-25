@@ -87,7 +87,7 @@ final class GameFiles {
         return bad.toString();
     }
 
-    /** In a mod's folder: the app brought it. The native side looks for it too (android_jni.c). */
+    /** In a mod's folder: TboiDroid Duo brought it. This app brings none; the native side still looks for it (android_jni.c). */
     static final String MARK = ".isaacduo-version";
     /** The mods TboiDroid Duo is made to work with: they only show things, the game plays the same with them, so they do
      *  not hold achievements back, whoever put them there (the same names as in android_jni.c). */
@@ -96,7 +96,7 @@ final class GameFiles {
         return new File(mod, MARK).exists() || mod.getName().equalsIgnoreCase(EID) || mod.getName().equalsIgnoreCase(BARS);
     }
 
-    static final class Mod { File dir; String name; boolean on, ours, trusted; }
+    static final class Mod { File dir; String name; boolean on, trusted; }
 
     static List<Mod> mods(File root) {
         List<Mod> out = new ArrayList<>();
@@ -115,11 +115,10 @@ final class GameFiles {
             String clean = m.name.replaceFirst("^[^\\p{L}\\p{N}\\[(]+", "");
             if (!clean.isEmpty()) m.name = clean;
             m.on = !new File(d, "disable.it").exists();
-            m.ours = new File(d, MARK).exists();
             m.trusted = trusted(d);
             out.add(m);
         }
-        out.sort((a, b) -> a.ours != b.ours ? (a.ours ? -1 : 1) : a.name.compareToIgnoreCase(b.name));
+        out.sort((a, b) -> a.name.compareToIgnoreCase(b.name));
         return out;
     }
 
@@ -131,11 +130,11 @@ final class GameFiles {
         m.on = on;
     }
 
-    /** One the player added, folder and all. First out of the way in one move, so that a mod is never left by halves. */
+    /** Folder and all. First out of the way in one move, so that a mod is never left by halves. */
     static boolean remove(File root, Mod m) {
         File mods = new File(root, "mods"), gone = new File(root, ".mod-gone");
         deleteAll(gone);
-        if (m.ours || !mods.equals(m.dir.getParentFile()) || !m.dir.renameTo(gone)) return false;
+        if (!mods.equals(m.dir.getParentFile()) || !m.dir.renameTo(gone)) return false;
         deleteAll(gone);
         return true;
     }

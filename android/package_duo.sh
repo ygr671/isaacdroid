@@ -1,7 +1,7 @@
 #!/bin/bash
 # TboiDroid Duo, Copyright (C) 2026 espi0207 <https://github.com/espi0207/tboidroid-duo>
 # SPDX-License-Identifier: GPL-3.0-only
-# package_duo.sh [--local] [--debug] [--id <application id>] <out.apk>
+# package_duo.sh [--debug] [--id <application id>] <out.apk>
 #
 # IsaacDroid's APK (TboiDroid Duo's, before), from android/build-jit/libisaac.so and libopenal.so, the Java, and the
 # resources. Needs a JDK and the Android SDK:
@@ -11,11 +11,10 @@
 #   NATIVE              official (if left out): the libraries of the official TboiDroid Duo 0.3.0 APK, fetched and checked
 #                       by fetch_official.sh (R-03), put in the APK as they are (OPENAL is not read); own: those built in
 #                       android/build-jit (build_android.py --jit), libisaac.so stripped, OPENAL for another libopenal.so
-# --local  also brings what is in android/assets-local: mods that may not be shared
 # --debug  android:debuggable
 set -euo pipefail
-A=$(cd "$(dirname "$0")" && pwd); LOCAL=; DEBUG=; ID=io.github.ygr671.isaacdroid
-while [ $# -gt 1 ]; do case $1 in --local) LOCAL=1;; --debug) DEBUG=1;; --id) ID=$2; shift;; *) echo "what is $1?" >&2; exit 2;; esac; shift; done
+A=$(cd "$(dirname "$0")" && pwd); DEBUG=; ID=io.github.ygr671.isaacdroid
+while [ $# -gt 1 ]; do case $1 in --debug) DEBUG=1;; --id) ID=$2; shift;; *) echo "what is $1?" >&2; exit 2;; esac; shift; done
 OUT=$(realpath -m "$1"); V=${VERSION:-1.0.0}; C=${CODE:-1}
 J=$ANDROID_HOME/platforms/android-35/android.jar; B=$ANDROID_HOME/build-tools/35.0.0
 case ${NATIVE:-official} in
@@ -25,9 +24,6 @@ case ${NATIVE:-official} in
 esac
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT; cd "$T"; mkdir cls dex gen
 cp -r "$A/assets" assets; cp "$A/AndroidManifest.xml" m.xml
-if [ -n "$LOCAL" ] && [ -d "$A/assets-local/mods" ]; then
-  mkdir -p assets/mods; cp -r "$A/assets-local/mods/." assets/mods/
-fi
 if [ -n "$DEBUG" ]; then V=$V-dev; else sed -i '/android:debuggable/d' m.xml; fi
 "$B/aapt2" compile --dir "$A/res" -o res.zip
 "$B/aapt2" link -o base.apk --manifest m.xml -I "$J" -A assets res.zip --min-sdk-version 30 --target-sdk-version 34 \
