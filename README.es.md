@@ -5,8 +5,8 @@
 > **Based on TboiDroid Duo by espi0207, https://github.com/espi0207/tboidroid-duo**
 >
 > IsaacDroid es una versión modificada de TboiDroid Duo 0.3.0, cambiada a partir del 25/12/2026. Es un proyecto personal e
-> independiente: espi0207 no lo hace ni lo respalda. La segunda pantalla y el juego con otros ya no están; la biblioteca de mods será
-> lo siguiente, como explica [`SPEC.md`](SPEC.md). Hasta que se reescriba esta página, el resto del texto de abajo sigue
+> independiente: espi0207 no lo hace ni lo respalda. La segunda pantalla, el juego con otros y la biblioteca de mods ya no
+> están, como explica [`SPEC.md`](SPEC.md). Hasta que se reescriba esta página, el resto del texto de abajo sigue
 > describiendo TboiDroid Duo.
 
 IsaacDroid ejecuta la versión de PC de **The Binding of Isaac: Repentance+** en Android (arm64), sin emulador, sin Wine y sin
@@ -19,9 +19,8 @@ el juego a Android. Sin ese trabajo, y los proyectos que hay detrás, este no ex
 
 - **Tus logros, en tu cuenta de Steam**, si quieres y tiene el juego: apruebas un código en la app de Steam y nunca escribes tu contraseña.
   No hace falta para jugar: sin cuenta basta con la carpeta del juego.
-- **Una biblioteca de mods** en el menú de inicio, con lo publicado en GameBanana y el nombre de cada autor. También mods en ZIP o en carpeta.
-- **Los logros siguen activos** con los dos mods con los que se entiende: Enhanced Boss Bars, que la app te descarga si quieres,
-  y External Item Descriptions.
+- **Tus propios mods**, añadidos desde una carpeta en el menú de inicio, donde también se pueden desactivar y quitar. La app no descarga ninguno.
+- **Los logros siguen activos** con los dos mods con los que se entiende: Enhanced Boss Bars y External Item Descriptions.
 - **La partida se guarda al salir de la app**, no solo al empezar cada piso.
 - **Cinco idiomas:** español, inglés, francés, alemán y ruso, en el menú de inicio. El juego pone su propia traducción, y también la japonesa, la coreana y la china.
 - **Un menú de inicio** con el idioma, los mods, las partidas, la imagen y los botones táctiles.

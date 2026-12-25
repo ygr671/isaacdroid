@@ -5,7 +5,7 @@
 > **Based on TboiDroid Duo by espi0207, https://github.com/espi0207/tboidroid-duo**
 >
 > IsaacDroid is a modified version of TboiDroid Duo 0.3.0, changed from 2026-12-25 on. It is a separate, personal project:
-> espi0207 neither makes nor endorses it. The second screen and playing together are gone; the mod library is next, as
+> espi0207 neither makes nor endorses it. The second screen, playing together and the mod library are gone, as
 > [`SPEC.md`](SPEC.md) explains. Until this page is rewritten, the rest of the text below still describes TboiDroid Duo.
 
 IsaacDroid runs the PC version of **The Binding of Isaac: Repentance+** on Android (arm64), with no emulator, no Wine and
@@ -18,9 +18,8 @@ Android. Without that work, and the projects behind it, this one would not exist
 
 - **Your achievements, on your Steam account**, if you want and it has the game: you approve a code in the Steam app and never type your password.
   You do not need it to play: without an account the game's folder is enough.
-- **A mod library** in the start menu, with what is published on GameBanana and each author's name. Mods in a ZIP or a folder, too.
-- **Achievements stay on** with the two mods it gets along with: Enhanced Boss Bars, which the app can download for you, and
-  External Item Descriptions.
+- **Your own mods**, added from a folder in the start menu, where they can be turned off and removed too. The app downloads none.
+- **Achievements stay on** with the two mods it gets along with: Enhanced Boss Bars and External Item Descriptions.
 - **Your run is saved when you leave the app**, not only at the start of each floor.
 - **Five languages:** English, Spanish, French, German and Russian, in the start menu. The game brings its own translation, and the Japanese, Korean and Chinese ones too.
 - **A start menu** with the language, mods, save files, picture and touch buttons.
@@ -105,10 +104,9 @@ What changed in each version: [`CHANGELOG.md`](CHANGELOG.md).
   [the-browsing-of-isaac](https://github.com/chiikabu/the-browsing-of-isaac) and
   [isaac-repentance-plus-native-aarch64](https://github.com/erofey88/isaac-repentance-plus-native-aarch64).
 - The Steam client that sends the achievements: erofey88's, from the project above, with some changes.
-- The mod library: [GameBanana](https://gamebanana.com), and the authors of each mod.
 - In the native library, what kept playing together private: [Monocypher](https://monocypher.org), by Loup Vaillant.
-- [Enhanced Boss Bars](https://github.com/wofsauge/Enhanced-Boss-Bars), by Wofsauge (MIT): the app downloads it from there if
-  the player asks for it.
+- [Enhanced Boss Bars](https://github.com/wofsauge/Enhanced-Boss-Bars), by Wofsauge (MIT): one of the two mods that
+  do not hold achievements back. The app does not bring it.
 - Where the completion marks live in a save file:
   [isaac-save-edit-script](https://github.com/jamesthejellyfish/isaac-save-edit-script) (MIT).
 - Sines and logarithms that are the same on every device: [musl](https://musl.libc.org) (MIT).

@@ -22,7 +22,7 @@ Relevant areas include:
 - build, install and synchronization scripts;
 - the Steam sign-in and its key;
 - what the native library still answers to the game's *Online* menu (`android/duo_net.c`);
-- the mod library and how mods are opened;
+- how the player's own mods are added and removed;
 - repository configuration and release artifacts.
 
 The upstream game, Steam client and third-party projects are outside this

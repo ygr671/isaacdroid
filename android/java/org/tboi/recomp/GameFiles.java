@@ -1,6 +1,6 @@
 /* TboiDroid Duo, Copyright (C) 2026 espi0207 <https://github.com/espi0207/tboidroid-duo>
  * SPDX-License-Identifier: GPL-3.0-only
- * Changed for IsaacDroid: gathered here from BundledMods, DuoPanel and Files. */
+ * Changed for IsaacDroid: gathered here from BundledMods, DuoPanel, Files and ModZip. */
 package org.tboi.recomp;
 
 import java.io.File;
@@ -138,5 +138,22 @@ final class GameFiles {
         if (m.ours || !mods.equals(m.dir.getParentFile()) || !m.dir.renameTo(gone)) return false;
         deleteAll(gone);
         return true;
+    }
+
+    private static final java.util.regex.Pattern
+        GIVES_UP = java.util.regex.Pattern.compile("\\bif\\s*\\(?\\s*(?:not\\s+(?:_G\\.)?REPENTOGON|(?:_G\\.)?REPENTOGON\\s*==\\s*nil)\\s*\\)?\\s*then\\b(?:(?!\\bend\\b)[\\s\\S]){0,600}?\\breturn\\b"),
+        ASKS = java.util.regex.Pattern.compile("(?i)\\b(?:requires?|needs?|required:?)\\W{1,12}(?:the\\W+)?(?:\\w+\\W+)?repentogon");
+
+    /** Whether the mod in `d` is for REPENTOGON, which adds itself to the Windows program: without it such a mod stops at its
+     *  first lines and says nothing, so the menu has to. */
+    static boolean needsMore(File d) {
+        return GIVES_UP.matcher(start(new File(d, "main.lua"))).find() || ASKS.matcher(start(new File(d, "metadata.xml"))).find();
+    }
+
+    private static String start(File f) {
+        byte[] b = new byte[1 << 17];
+        int n = 0;
+        try (InputStream i = new java.io.FileInputStream(f)) { for (int k; n < b.length && (k = i.read(b, n, b.length - n)) > 0; ) n += k; } catch (IOException e) { return ""; }
+        return new String(b, 0, n, java.nio.charset.StandardCharsets.ISO_8859_1).replaceAll("--\\[\\[[\\s\\S]*?\\]\\]", " ").replaceAll("--[^\n]*", " ");
     }
 }

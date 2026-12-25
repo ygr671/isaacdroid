@@ -78,7 +78,7 @@ Chaque exigence a un critère d'acceptation (**CA**) vérifiable.
   Il vérifie aussi que chaque méthode native déclarée en Java est dans le `libisaac.so` officiel et que les classes et
   méthodes Java cherchées par le code natif existent, et que chaque texte de l'appli est utilisé et présent dans les 5 langues avec les
   mêmes valeurs. L'APK de contrôle n'a pas de `assets/panel/`, ni rien dans `classes.dex` qui ouvre
-  quelque chose sur un autre écran ou qui joue à plusieurs, ni d'autre permission qu'`INTERNET`. Ces contrôles ont leurs propres tests, sur des cas faux.
+  quelque chose sur un autre écran, qui joue à plusieurs ou qui télécharge des mods, ni d'autre permission qu'`INTERNET`. Ces contrôles ont leurs propres tests, sur des cas faux.
   *CA :* le workflow passe sur `main`, et un commit qui ajoute un `.exe` ou un `.dat`, une méthode native absente de la
   bibliothèque ou un texte dans une seule langue le fait échouer.
 - **R-11 Release.** Uniquement sur un tag `vX.Y.Z` avec X ≥ 1 : les mêmes vérifications sont lancées, puis l'APK est signé

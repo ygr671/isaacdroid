@@ -72,8 +72,8 @@ public final class Launcher extends Activity {
     /** The long-press shortcut "Options": always shows the menu. */
     static final String ACTION_OPTIONS = "io.github.ygr671.isaacdroid.OPTIONS";
 
-    private static final int PICK_GAME = 1, PICK_MOD = 2, PICK_SAVE_IN = 3, PICK_SAVE_OUT = 4, PICK_LOG = 5, PICK_MOD_ZIP = 6;
-    private static final int MAIN = 0, LANGUAGE = 1, MODS = 2, MORE = 3, STEAM = 4, LIBRARY = 5, COPIES = 6, LICENSES = 7;
+    private static final int PICK_GAME = 1, PICK_MOD = 2, PICK_SAVE_IN = 3, PICK_SAVE_OUT = 4, PICK_LOG = 5;
+    private static final int MAIN = 0, LANGUAGE = 1, MODS = 2, MORE = 3, STEAM = 4, COPIES = 5, LICENSES = 6;
 
     // the console's case, its screens, its coral shell, the light of its eyes and its tears
     private static final int CASE = 0xFF33283A, DROP = 0xFF3D3146, SCREEN_TOP = 0xFF231829, SCREEN_LOW = 0xFF150D1A,
@@ -175,7 +175,7 @@ public final class Launcher extends Activity {
     @Override protected void onDestroy() { stopAsking(); web.shutdownNow(); super.onDestroy(); }
 
     @Override public void onBackPressed() {
-        if (page != MAIN) show(page == LIBRARY ? MODS : page == COPIES || page == LICENSES ? MORE : MAIN); else super.onBackPressed();
+        if (page != MAIN) show(page == COPIES || page == LICENSES ? MORE : MAIN); else super.onBackPressed();
     }
 
     // ---- opening straight into the game: a moment to change your mind -----------------------------------------------
@@ -332,7 +332,7 @@ public final class Launcher extends Activity {
         int from = page;
         page = which;
         if (which != STEAM) stopAsking();
-        LinearLayout p = which == LANGUAGE ? languagePage() : which == MODS ? modsPage() : which == MORE ? morePage() : which == STEAM ? steamPage() : which == LIBRARY ? libraryPage() : which == COPIES ? copiesPage() : which == LICENSES ? licensesPage() : mainPage();
+        LinearLayout p = which == LANGUAGE ? languagePage() : which == MODS ? modsPage() : which == MORE ? morePage() : which == STEAM ? steamPage() : which == COPIES ? copiesPage() : which == LICENSES ? licensesPage() : mainPage();
         pages.removeAllViews();
         pages.addView(p);
         pages.scrollTo(0, 0);
@@ -506,7 +506,7 @@ public final class Launcher extends Activity {
         };
         if (mods.isEmpty()) p.addView(note(getString(R.string.mods_none)));
         for (GameFiles.Mod m : mods)
-            p.addView(toggle(m.name, getString(m.ours ? R.string.mods_ours : ModZip.needsMore(m.dir) ? R.string.mods_windows : R.string.mods_own), m.on, true, on -> {
+            p.addView(toggle(m.name, getString(m.ours ? R.string.mods_ours : GameFiles.needsMore(m.dir) ? R.string.mods_windows : R.string.mods_own), m.on, true, on -> {
                 try { GameFiles.turn(m, on); } catch (IOException e) { say(getString(R.string.imp_failed, m.name), true); }
                 tell.run();
             }));
@@ -514,15 +514,10 @@ public final class Launcher extends Activity {
         List<GameFiles.Mod> own = new java.util.ArrayList<>();
         for (GameFiles.Mod m : mods) if (!m.ours) own.add(m);
         if (!own.isEmpty()) p.addView(row(getString(R.string.mods_remove), getString(R.string.mods_remove_help), arrow(0), v -> askRemove(own)));
-        boolean eid = false, bars = false;
-        for (GameFiles.Mod m : mods) { eid |= m.dir.getName().equalsIgnoreCase(GameFiles.EID); bars |= m.dir.getName().equalsIgnoreCase(GameFiles.BARS); }
-        if (!bars && Files.installed(this))
-            p.addView(row(getString(R.string.mods_bars), getString(R.string.mods_bars_help), arrow(0), v -> work(x -> Files.downloadBars(this, x))));
+        boolean eid = false;
+        for (GameFiles.Mod m : mods) eid |= m.dir.getName().equalsIgnoreCase(GameFiles.EID);
         if (!eid) p.addView(note(getString(R.string.mods_eid)));
-        if (Files.installed(this)) {
-            p.addView(tag(row(getString(R.string.lib_title), getString(R.string.lib_help), arrow(0), v -> show(LIBRARY)), LIBRARY), 1);
-            p.addView(buttons(button(R.string.btn_add_mod, v -> pickFolder(PICK_MOD)), button(R.string.btn_add_zip, v -> { if (!busy) pick(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), PICK_MOD_ZIP); })));
-        }
+        if (Files.installed(this)) p.addView(buttons(button(R.string.btn_add_mod, v -> pickFolder(PICK_MOD))));
         return p;
     }
 
@@ -535,75 +530,7 @@ public final class Launcher extends Activity {
                         .setPositiveButton(R.string.mods_remove_yes, (e, w) -> work(q -> Files.remove(this, own.get(i)))))));
     }
 
-    private static List<ModLibrary.Item> shelf;                // as it came the last time, while the menu lives
-    private static long shelfAt;
     private final java.util.concurrent.ExecutorService web = java.util.concurrent.Executors.newFixedThreadPool(3);
-
-    /** What there is on GameBanana for this game, each with its picture and its author. */
-    private LinearLayout libraryPage() {
-        LinearLayout p = subPage(R.string.lib_title);
-        p.addView(note(getString(R.string.lib_from)));
-        LinearLayout in = column();
-        p.addView(in);
-        if (shelf != null && System.currentTimeMillis() - shelfAt < 15 * 60000L) { fill(in, shelf); return p; }
-        in.addView(note(getString(R.string.lib_loading)));
-        web.execute(() -> {
-            List<ModLibrary.Item> l = null;
-            try { l = ModLibrary.list(); } catch (IOException | org.json.JSONException | RuntimeException e) { android.util.Log.w("IsaacDuo", "library: " + e); }
-            final List<ModLibrary.Item> got = l;
-            ui.post(() -> {
-                if (isDestroyed() || in.getParent() != p) return;
-                in.removeAllViews();
-                if (got != null) { shelf = got; shelfAt = System.currentTimeMillis(); }
-                if (got == null) { in.addView(note(getString(R.string.mod_no_net))); in.addView(buttons(button(R.string.lib_again, v -> show(LIBRARY)))); }
-                else if (got.isEmpty()) in.addView(note(getString(R.string.lib_empty)));
-                else fill(in, got);
-            });
-        });
-        return p;
-    }
-
-    private void fill(LinearLayout in, List<ModLibrary.Item> items) {
-        java.util.Set<String> have = new java.util.HashSet<>();
-        for (GameFiles.Mod m : Files.mods(this)) have.add(m.dir.getName().replaceFirst("^.*_", ""));
-        for (ModLibrary.Item x : items) {
-            boolean mine = have.contains("gb" + x.id);
-            LinearLayout r = row(x.name, x.author.isEmpty() ? null : getString(R.string.lib_by, x.author), mine ? value(getString(R.string.lib_have)) : arrow(0), v -> askMod(x, mine));
-            ImageView pic = new ImageView(this);
-            pic.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            pic.setBackground(shape(KEY, 0, 0));
-            pic.setClipToOutline(true);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(64), dp(48));
-            lp.rightMargin = dp(14);
-            r.addView(pic, 0, lp);
-            in.addView(r);
-            web.execute(() -> { android.graphics.Bitmap b = isDestroyed() ? null : ModLibrary.picture(x); if (b != null) ui.post(() -> pic.setImageBitmap(b)); });
-        }
-    }
-
-    private void askMod(ModLibrary.Item x, boolean mine) {
-        if (busy || looking) return;
-        looking = true;
-        say(getString(R.string.lib_loading), false);
-        web.execute(() -> {
-            ModLibrary.Offer o = null;
-            try { o = ModLibrary.offer(x); } catch (IOException | org.json.JSONException | RuntimeException e) { android.util.Log.w("IsaacDuo", "library: " + e); }
-            final ModLibrary.Offer got = o;
-            ui.post(() -> {
-                looking = false;
-                if (isDestroyed() || page != LIBRARY) return;
-                say(got == null ? getString(R.string.mod_no_net) : "", got == null);
-                if (got == null) return;
-                String what = (got.text.isEmpty() ? "" : got.text + "\n\n") + (got.file != null ? getString(R.string.lib_what, x.author, android.text.format.Formatter.formatShortFileSize(this, got.size)) : getString(got.otherKind ? R.string.lib_other_kind : R.string.lib_none)) + (got.windows ? "\n\n" + getString(R.string.lib_windows) : "");
-                AlertDialog.Builder b = new AlertDialog.Builder(this).setTitle(x.name).setMessage(what)
-                        .setNegativeButton(R.string.cancel, null)
-                        .setNeutralButton(R.string.lib_page, (d, w) -> { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(x.page))); } catch (android.content.ActivityNotFoundException e) { say(x.page, false); } });
-                if (got.file != null) b.setPositiveButton(mine ? R.string.lib_update : R.string.lib_install, (d, w) -> work(q -> Files.fromLibrary(this, x, got, q)));
-                ask(b);
-            });
-        });
-    }
-    private boolean looking;
 
     private LinearLayout morePage() {
         LinearLayout p = subPage(R.string.row_more);
@@ -835,7 +762,6 @@ public final class Launcher extends Activity {
                 return r;
             }); break;
             case PICK_MOD: work(p -> Files.addMods(this, u, p)); break;
-            case PICK_MOD_ZIP: work(p -> Files.addZip(this, u, p)); break;
             case PICK_SAVE_IN: {
                 String name = Files.name(getContentResolver(), u);
                 String[] s = slots();
@@ -882,7 +808,7 @@ public final class Launcher extends Activity {
         back.setBackground(rowStates());
         back.setFocusable(true);
         back.setContentDescription(getString(R.string.back_from, getString(title)));
-        back.setOnClickListener(v -> show(title == R.string.lib_title ? MODS : title == R.string.copies_title || title == R.string.licenses_title ? MORE : MAIN));
+        back.setOnClickListener(v -> show(title == R.string.copies_title || title == R.string.licenses_title ? MORE : MAIN));
         back.addView(arrow(180));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.leftMargin = dp(8);

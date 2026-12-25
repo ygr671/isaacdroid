@@ -53,7 +53,8 @@ class Apk(unittest.TestCase):
         for x in ("Landroid/app/Presentation;", "android.app.Presentation", "Landroid/hardware/display/DisplayManager;",
                   "android.hardware.display.DisplayManager", "setLaunchDisplayId", "createDisplayContext", "createWindowContext",
                   "https://a.workers.dev", "stun.l.google.com:19302", "Landroid/net/wifi/WifiManager;", "android.net.wifi.WifiManager",
-                  "netSetup", "netStatus", "netStun", "netFar", "netPunch"):
+                  "netSetup", "netStatus", "netStun", "netFar", "netPunch",
+                  "https://gamebanana.com/apiv11/", "https://codeload.github.com/a/b/zip/c"):
             with self.subTest(x):
                 code, err, _ = self.run_check(GOOD, classes=b"dex\n035\0..." + x.encode() + b"\0")
                 self.assertEqual(code, 1, err)
