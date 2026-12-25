@@ -16,7 +16,9 @@ N'utilise jamais `adb uninstall`, `pm clear`, `pm uninstall`, `rm`, `run-as ... 
 3. Lance `adb logcat -c`, puis capture logcat filtré sur le PID de l'appli et de son processus `:game`.
 4. Rédige pour l'humain, en français, les gestes numérotés de la liste de tests de `SPEC.md`, avec ce qu'il doit voir à
    chaque fois. Attends qu'il les ait faits.
-5. Analyse le journal : `FATAL EXCEPTION`, `SIGSEGV`, `ANR`, `tombstone`, erreurs `[duo]` et `isaac`. Vérifie le premier
+5. Pendant une partie, lance `scripts/thor-check.py` (lecture seule) : jeu au premier plan, rien de l'appli sur un autre
+   écran, aucun plantage dans le journal. Code 1 : problème trouvé. Code 2 : contrôle impossible, à dire comme tel.
+6. Analyse le journal : `FATAL EXCEPTION`, `SIGSEGV`, `ANR`, `tombstone`, erreurs `[duo]` et `isaac`. Vérifie le premier
    plan avec `dumpsys activity activities` si c'est demandé.
 
 Rends en français : l'appareil, l'APK, ce qui a été vérifié automatiquement, ce que l'humain doit confirmer, et les

@@ -51,6 +51,12 @@ export ANDROID_HOME=~/Android            # SDK : platforms/android-35, build-too
 export KEYSTORE=~/.android-keys/isaacdroid.jks KEYPASS=~/.android-keys/isaacdroid.pass
 OPENAL=android/build-jit/libopenal.so android/package_duo.sh --id io.github.ygr671.isaacdroid out/IsaacDroid.apk
 adb install -r out/IsaacDroid.apk
+android/test/ci.sh java                  # tests unitaires Java ; « c » pour ceux du C
+python3 -B -m unittest discover -s scripts/ci/test                # tests des contrôles
+python3 -I scripts/ci/check-strings.py                            # textes dans les 5 langues
+python3 -I scripts/ci/check-jni.py android/build-jit/official/lib/libisaac.so   # accord entre Java et le natif
+python3 -I scripts/ci/check-apk.py out/IsaacDroid.apk             # contenu de l'APK
+scripts/thor-check.py                    # sur la Thor, pendant une partie (lecture seule)
 (cd translator && cargo build --release --lib --target aarch64-linux-android)
 ```
 

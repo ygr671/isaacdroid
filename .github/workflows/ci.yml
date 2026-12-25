@@ -27,6 +27,15 @@ jobs:
       - uses: actions/checkout@v7
       - run: scripts/ci/forbidden-files.sh
 
+  checks:
+    name: The app's texts, and tests of the checks
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 -B -m unittest discover -v -s scripts/ci/test
+      - name: The app's texts, in every language
+        run: python3 -I scripts/ci/check-strings.py
+
   java-tests:
     name: Java unit tests
     runs-on: ubuntu-24.04
@@ -79,6 +88,8 @@ jobs:
         run: android/package_duo.sh out/check.apk
       - name: What the APK holds
         run: python3 -I scripts/ci/check-apk.py out/check.apk out/apk-contents.txt
+      - name: What Java and libisaac.so expect of each other
+        run: python3 -I scripts/ci/check-jni.py android/build-jit/official/lib/libisaac.so
       - name: Identity (R-01)
         run: |
           "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging out/check.apk | tee out/badging.txt | sed -n 1p
