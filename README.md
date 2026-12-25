@@ -18,6 +18,7 @@ Android. Without that work, and the projects behind it, this one would not exist
 
 - **Your achievements, on your Steam account**, if you want and it has the game: you approve a code in the Steam app and never type your password.
   You do not need it to play: without an account the game's folder is enough.
+- **Your play time counts on Steam** with that account, while the game is in front and there is a connection.
 - **Your own mods**, added from a folder in the start menu, where they can be turned off and removed too. The app downloads none.
 - **Achievements stay on** with the two mods it gets along with: Enhanced Boss Bars and External Item Descriptions.
 - **Your run is saved when you leave the app**, not only at the start of each floor.

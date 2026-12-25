@@ -60,11 +60,13 @@ Each requirement has an acceptance criterion (**AC**) that can be checked.
   controller, language, Steam sign-in, achievements, the player's own mods,
   the copies of the progress and those of the runs in progress.
   *AC:* the device test list (below) passes.
-- **R-08 Play-time counter.** The start menu shows the total play time and the last session's. The counter runs only
-  while the game is in the foreground. Time is saved at least every 60 s and on pause, so a forced stop loses at most
-  60 s.
-  *AC:* unit tests cover the counting logic (foreground and background, pause and resume, a stop with no pause); on the
-  Thor, `am force-stop` during a game then reopening keeps the time to within 60 s.
+- **R-08 Play time on Steam.** With a Steam account signed in, the time played counts on it, as with the game on a PC or in
+  GameNative: the app tells Steam that the game is being played, only while it is in the foreground and there is a
+  connection. A game going on with the same account on another device is left alone. Without an account, nothing is
+  sent. The app keeps no counter of its own.
+  *AC:* unit tests cover the messages and the connection (foreground and background, a lost connection, a refused key,
+  another device); on the Thor, Steam confirms that game 250900 is being played, the hours on the account go up after a
+  game, not while it is in the background, and achievements are still sent.
 - **R-09 Launcher detection.** A launcher such as Cocoon can count play time.
   *AC:* on the main display, `IsaacActivity` is the resumed activity while playing (`dumpsys activity activities`), and
   the app has no activity on any other display.

@@ -62,11 +62,13 @@ Chaque exigence a un critère d'acceptation (**CA**) vérifiable.
   contrôles tactiles, manette, langue, connexion à Steam, succès, mods du joueur, copies de la progression et
   des parties en cours.
   *CA :* la liste de tests sur l'appareil (plus bas) passe.
-- **R-08 Compteur de temps de jeu.** Le menu de démarrage affiche le temps de jeu total et celui de la dernière session. Le
-  compteur ne tourne que lorsque le jeu est au premier plan. Le temps est enregistré au moins toutes les 60 s et à chaque
-  pause : un arrêt brutal fait perdre 60 s au plus.
-  *CA :* des tests unitaires couvrent la logique de comptage (premier plan et arrière-plan, pause et reprise, arrêt sans
-  pause). Sur la Thor, un `am force-stop` en pleine partie puis une réouverture conserve le temps à 60 s près.
+- **R-08 Temps de jeu sur Steam.** Avec un compte Steam connecté, le temps joué y est compté, comme avec le jeu sur PC ou
+  dans GameNative : l'appli indique à Steam que le jeu est en cours, seulement tant qu'il est au premier plan et qu'il y a
+  une connexion. Une partie en cours avec le même compte sur un autre appareil n'est pas interrompue. Sans compte, rien
+  n'est envoyé. L'appli ne tient pas de compteur à elle.
+  *CA :* des tests unitaires couvrent les messages et la connexion (premier plan et arrière-plan, connexion perdue, clé
+  refusée, autre appareil). Sur la Thor, Steam confirme que le jeu 250900 est en cours, les heures du compte augmentent
+  après une partie, pas pendant qu'il est en arrière-plan, et les succès partent toujours.
 - **R-09 Détection par le lanceur.** Un lanceur comme Cocoon peut compter le temps de jeu.
   *CA :* sur l'écran principal, `IsaacActivity` est l'activité à l'état « resumed » pendant la partie
   (`dumpsys activity activities`), et l'appli n'a aucune activité sur un autre écran.

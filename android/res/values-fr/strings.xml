@@ -128,7 +128,7 @@
     <string name="tc_done">Terminé</string>
     <string name="row_steam">Compte Steam</string>
     <string name="row_steam_help">Seulement si tu as le jeu sur Steam : tes succès, sur ton compte.</string>
-    <string name="row_steam_in">Tes succès vont sur ton compte.</string>
+    <string name="row_steam_in">Tes succès et ton temps de jeu vont sur ton compte.</string>
     <string name="steam_what">Connecte-toi seulement si ce compte Steam a le jeu : les succès qu’il te donne ici arriveront sur le compte.</string>
     <string name="steam_without">Tu n’en as pas besoin pour jouer. Sans compte, le dossier du jeu suffit et tout marche pareil ; seuls les succès n’arrivent pas sur Steam.</string>
     <string name="steam_no_game">Ce compte Steam n’a pas le jeu : il a été déconnecté et rien n’a été gardé. Tu peux jouer pareil.</string>
@@ -141,7 +141,7 @@
     <string name="steam_no_net">Steam ne répond pas. Vérifie la connexion et réessaie.</string>
     <string name="steam_done">Connecté à Steam.</string>
     <string name="steam_cannot_keep">Cet appareil n’a pas pu garder la session en sécurité : elle n’a pas été gardée.</string>
-    <string name="steam_on">Les succès sont envoyés tout seuls, et gardés tant qu’il n’y a pas de connexion.</string>
+    <string name="steam_on">Les succès sont envoyés tout seuls, et gardés tant qu’il n’y a pas de connexion. Ton temps de jeu compte sur Steam tant que le jeu est au premier plan et qu’il y a une connexion.</string>
     <string name="steam_again">Steam n’accepte plus cette session. Déconnecte-toi puis reconnecte-toi ; rien de ce que tu as obtenu n’est perdu.</string>
     <string name="steam_not_owned">Ce compte n’a pas le jeu : rien n’est envoyé.</string>
     <string name="steam_rules">Comme sur PC, avec un mod autre qu’Enhanced Boss Bars ou External Item Descriptions, le jeu bloque les succès jusqu’à ce que tu battes Maman. Rien n’est jamais retiré de ton compte depuis ici.</string>
