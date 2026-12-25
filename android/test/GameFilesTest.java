@@ -4,7 +4,6 @@ package org.tboi.recomp;
 
 import java.io.File;
 import java.io.IOException;
-import java.nio.file.Path;
 import java.util.Arrays;
 
 public final class GameFilesTest {
@@ -26,6 +25,8 @@ public final class GameFilesTest {
         files();
         places();
         runs();
+        mods();
+        trusted();
         System.out.println("GameFilesTest: ok");
     }
 
@@ -88,5 +89,48 @@ public final class GameFilesTest {
         // nor can this one: there is no writing it
         GameFiles.deleteAll(to); put(to, "gamestate1.dat.tmp/in the way", "x");
         yes(GameFiles.keepRuns(root).contains("gamestate1.dat"), "said nothing"); is(GameFiles.read(new File(to, "gamestate2.dat")), "two");
+    }
+
+    static File mod(File root, String folder, String name) throws IOException { return put(root, "mods/" + folder + "/metadata.xml", "<metadata><name>" + name + "</name></metadata>").getParentFile(); }
+    static String names(File root) { StringBuilder s = new StringBuilder(); for (GameFiles.Mod m : GameFiles.mods(root)) s.append(m.name).append(m.on ? "" : " (off)").append(';'); return s.toString(); }
+
+    static void mods() throws Exception {
+        File root = dir("mods");
+        is(names(root), "");
+        mod(root, "zeta_12", " Zeta &amp; Co "); mod(root, "signs_3", "!!~Alpha"); mod(root, "odd_4", "!!!");
+        put(root, "mods/no name_567/metadata.xml", "<metadata/>"); put(root, "mods/not a mod/main.lua", ""); put(root, "mods/.hidden/metadata.xml", ""); put(root, "mods/a file", "");
+        is(names(root), "!!!;Alpha;no name;Zeta & Co;");
+        put(root, "mods/zeta_12/disable.it", ""); is(names(root), "!!!;Alpha;no name;Zeta & Co (off);");
+        put(root, "mods/zeta_12/" + GameFiles.MARK, "1"); is(names(root), "Zeta & Co (off);!!!;Alpha;no name;");
+
+        // the game's own mark for off; twice the same is no error
+        GameFiles.Mod alpha = GameFiles.mods(root).get(2); File off = new File(alpha.dir, "disable.it");
+        for (boolean on : new boolean[] { false, false, true, true }) { GameFiles.turn(alpha, on); is(alpha.on, on); is(off.exists(), !on); is(GameFiles.mods(root).get(2).on, on); }
+
+        // only the player's own, and only from the mods folder
+        yes(!GameFiles.remove(root, GameFiles.mods(root).get(0)), "removed one of the app's"); yes(new File(root, "mods/zeta_12").isDirectory(), "gone");
+        GameFiles.Mod away = new GameFiles.Mod(); away.dir = put(root, "saves/keep", "x").getParentFile(); away.name = "away";
+        yes(!GameFiles.remove(root, away), "removed something else"); yes(away.dir.isDirectory(), "gone");
+        put(root, ".mod-gone/left from before", "x");
+        yes(GameFiles.remove(root, alpha), "not removed"); yes(!alpha.dir.exists() && !new File(root, ".mod-gone").exists(), "left behind");
+        is(names(root), "Zeta & Co (off);!!!;no name;");
+        yes(!GameFiles.remove(root, alpha), "removed twice");
+        File kept = mod(dir("elsewhere"), "x_9", "Linked");
+        java.nio.file.Files.createSymbolicLink(new File(root, "mods/linked_9").toPath(), kept.toPath());
+        for (GameFiles.Mod m : GameFiles.mods(root)) if (m.name.equals("Linked")) yes(GameFiles.remove(root, m), "not removed");
+        is(names(root), "Zeta & Co (off);!!!;no name;"); yes(new File(kept, "metadata.xml").isFile(), "followed a link");
+    }
+
+    /** The page of the mods says what the native side does with achievements: the names have to be the same ones. */
+    static void trusted() throws Exception {
+        File root = dir("trusted");
+        yes(GameFiles.trusted(new File(root, GameFiles.EID.toUpperCase(java.util.Locale.ROOT))), "EID"); yes(GameFiles.trusted(new File(root, GameFiles.BARS)), "Boss Bars");
+        File m = mod(root, "other_1", "Other"); yes(!GameFiles.trusted(m), "any mod"); put(m, GameFiles.MARK, ""); yes(GameFiles.trusted(m), "marked");
+        String c = GameFiles.read(new File("../android_jni.c"));
+        java.util.Set<String> there = new java.util.TreeSet<>();
+        java.util.regex.Matcher x = java.util.regex.Pattern.compile("strcasecmp\\(e->d_name, \"([^\"]+)\"\\)").matcher(c);
+        while (x.find()) there.add(x.group(1));
+        is(there, new java.util.TreeSet<>(Arrays.asList(GameFiles.EID, GameFiles.BARS)));
+        yes(c.contains("%s/%s/" + GameFiles.MARK + "\""), "the mark");
     }
 }

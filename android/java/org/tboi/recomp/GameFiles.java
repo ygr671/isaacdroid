@@ -10,6 +10,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 
 /** What the app does with the game's files that needs nothing of Android, so that android/test/GameFilesTest.java can run
  *  it on any computer. No android.* import here; what needs a Context is in Files. */
@@ -83,5 +85,58 @@ final class GameFiles {
             if (!tmp.renameTo(new File(to, f.getName()))) { bad.append("cannot rename ").append(tmp).append('\n'); tmp.delete(); }
         }
         return bad.toString();
+    }
+
+    /** In a mod's folder: the app brought it. The native side looks for it too (android_jni.c). */
+    static final String MARK = ".isaacduo-version";
+    /** The mods TboiDroid Duo is made to work with: they only show things, the game plays the same with them, so they do
+     *  not hold achievements back, whoever put them there (the same names as in android_jni.c). */
+    static final String EID = "external item descriptions_836319872", BARS = "enhanced boss bars_2635267643";
+    static boolean trusted(File mod) {
+        return new File(mod, MARK).exists() || mod.getName().equalsIgnoreCase(EID) || mod.getName().equalsIgnoreCase(BARS);
+    }
+
+    static final class Mod { File dir; String name; boolean on, ours, trusted; }
+
+    static List<Mod> mods(File root) {
+        List<Mod> out = new ArrayList<>();
+        File[] in = new File(root, "mods").listFiles();
+        if (in != null) for (File d : in) {
+            File meta = new File(d, "metadata.xml");
+            if (d.getName().startsWith(".") || !meta.isFile()) continue;
+            Mod m = new Mod();
+            m.dir = d;
+            m.name = d.getName().replaceFirst("_\\d+$", "");
+            try {
+                java.util.regex.Matcher x = java.util.regex.Pattern.compile("<name>\\s*([^<]+?)\\s*</name>").matcher(read(meta));
+                if (x.find()) m.name = x.group(1).replace("&amp;", "&").replace("&apos;", "'").replace("&quot;", "\"");
+            } catch (IOException ignored) { }
+            // authors put signs in front ("!!~", "'") to choose where the game's list shows them: not part of the name
+            String clean = m.name.replaceFirst("^[^\\p{L}\\p{N}\\[(]+", "");
+            if (!clean.isEmpty()) m.name = clean;
+            m.on = !new File(d, "disable.it").exists();
+            m.ours = new File(d, MARK).exists();
+            m.trusted = trusted(d);
+            out.add(m);
+        }
+        out.sort((a, b) -> a.ours != b.ours ? (a.ours ? -1 : 1) : a.name.compareToIgnoreCase(b.name));
+        return out;
+    }
+
+    /** The way the game itself turns a mod off: a disable.it file in its folder. */
+    static void turn(Mod m, boolean on) throws IOException {
+        File f = new File(m.dir, "disable.it");
+        if (on) { if (f.exists() && !f.delete()) throw new IOException(f.getName()); }
+        else write(f, "");
+        m.on = on;
+    }
+
+    /** One the player added, folder and all. First out of the way in one move, so that a mod is never left by halves. */
+    static boolean remove(File root, Mod m) {
+        File mods = new File(root, "mods"), gone = new File(root, ".mod-gone");
+        deleteAll(gone);
+        if (m.ours || !mods.equals(m.dir.getParentFile()) || !m.dir.renameTo(gone)) return false;
+        deleteAll(gone);
+        return true;
     }
 }

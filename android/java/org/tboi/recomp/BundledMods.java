@@ -27,13 +27,6 @@ import java.util.List;
  */
 final class BundledMods {
     private static final String TAG = "IsaacDuo";
-    static final String MARK = ".isaacduo-version";
-    /** The mods TboiDroid Duo is made to work with: they only show things, the game plays the same with them, so they do
-     *  not hold achievements back, whoever put them there (the same names as in android_jni.c). */
-    static final String EID = "external item descriptions_836319872", BARS = "enhanced boss bars_2635267643";
-    static boolean trusted(File mod) {
-        return new File(mod, MARK).exists() || mod.getName().equalsIgnoreCase(EID) || mod.getName().equalsIgnoreCase(BARS);
-    }
 
     private BundledMods() {}
 
@@ -62,7 +55,7 @@ final class BundledMods {
         StringBuilder add = new StringBuilder();
         for (String[] m : list) {
             String folder = m[0], version = m[1];
-            File dest = new File(mods, folder), mark = new File(dest, MARK);
+            File dest = new File(mods, folder), mark = new File(dest, GameFiles.MARK);
             boolean ours = mark.exists(), known = ("\n" + seen).contains("\n" + folder + "\n");
             if (dest.exists() && !ours) { Log.i(TAG, "mod " + folder + ": the player's own copy, left alone"); continue; }
             if (!dest.exists() && known) { Log.i(TAG, "mod " + folder + ": deleted by the player, not put back"); continue; }
@@ -71,7 +64,7 @@ final class BundledMods {
             File tmp = new File(root, ".mod-copy");
             GameFiles.deleteAll(tmp);
             copyAssets(am, "mods/" + folder, tmp);
-            GameFiles.write(new File(tmp, MARK), version);
+            GameFiles.write(new File(tmp, GameFiles.MARK), version);
             if (off) GameFiles.write(new File(tmp, "disable.it"), "");
             GameFiles.deleteAll(dest);
             if (!tmp.renameTo(dest)) throw new IOException("cannot move " + tmp + " to " + dest);
