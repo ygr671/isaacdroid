@@ -1,14 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">IsaacDroid</string>
-    <string name="tagline">Неофициальный порт The Binding of Isaac: Repentance+ для Android, по желанию со вторым экраном.</string>
+    <string name="tagline">Неофициальный порт The Binding of Isaac: Repentance+ для Android.</string>
     <string name="btn_play">Играть</string>
     <string name="row_language">Язык</string>
     <string name="lang_missing">Нет в файлах твоей игры</string>
     <string name="lang_help">Чтобы добавить язык, нажми «Импортировать файлы» в разделе «Ещё» и выбери папку игры из Steam.</string>
-    <string name="row_panel">Второй экран</string>
-    <string name="row_panel_help">Карта, предметы и боссы на другом экране.</string>
-    <string name="row_panel_none">К этому устройству не подключён второй экран.</string>
     <string name="row_mods">Моды</string>
     <string name="mods_none">Не установлены</string>
     <string name="mods_count">Включено: %1$d из %2$d</string>
@@ -18,7 +15,7 @@
     <string name="mods_bars_help">Своя полоса здоровья для каждого босса, автор Wofsauge. Скачивается со страницы автора (1 МБ).</string>
     <string name="mod_no_net">Не удалось скачать. Проверь подключение и попробуй снова.</string>
     <string name="mods_run">Начатый забег продолжается только с теми же модами.</string>
-    <string name="mods_eid">Нижний экран и так рассказывает, что делает каждый предмет. Чтобы читать это поверх игры или на других языках, добавь «External Item Descriptions» из Мастерской Steam: он лежит в папке mods игры.</string>
+    <string name="mods_eid">Чтобы читать поверх игры, что делает каждый предмет, добавь «External Item Descriptions» из Мастерской Steam: он лежит в папке mods игры.</string>
     <string name="mods_ours">В составе TboiDroid Duo</string>
     <string name="mods_own">Добавлен тобой</string>
     <string name="mods_windows">Нужен REPENTOGON, который есть только для Windows: здесь мод почти ничего не делает.</string>
@@ -27,7 +24,7 @@
     <string name="mod_added">Добавлено: %1$s</string>
     <string name="mod_bad">В этой папке нет мода (в моде есть metadata.xml).</string>
     <string name="row_direct">Сразу открывать игру</string>
-    <string name="row_direct_help">Значок пропускает это меню. Чтобы вернуться, коснись экрана или нажми кнопку при запуске либо выбери «Настройки порта» на нижнем экране.</string>
+    <string name="row_direct_help">Значок пропускает это меню. Чтобы вернуться, коснись экрана или нажми кнопку при запуске либо удерживай значок и выбери «Настройки».</string>
     <string name="row_more">Ещё</string>
     <string name="row_more_help">Изображение, сенсорное управление, сохранения и файлы игры.</string>
     <string name="back_from">%1$s. Назад</string>

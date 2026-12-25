@@ -30,8 +30,6 @@ public class IsaacActivity extends Activity {
     private ControlsView controls;
     private TypeBox typing;
     private boolean started;
-    private DuoPanel panel;
-    private boolean wantPanel, over;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -62,12 +60,10 @@ public class IsaacActivity extends Activity {
         controls.setTouchMode(prefs.getInt(Launcher.PREF_TOUCH, Launcher.TOUCH_AUTO));
         NativeBridge.setSharp(prefs.getBoolean(Launcher.PREF_SHARP, false));
         NativeBridge.setSaveOnLeave(prefs.getBoolean(Launcher.PREF_SAVE_LEAVE, true));
-        wantPanel = prefs.getBoolean(Launcher.PREF_PANEL, true);
         root.addView(controls, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         typing = new TypeBox(this, root, controls);
         setContentView(root);
-        DuoPanel.installScript(this);   // Isaac Duo: the second screen's data source
         // WindowInsetsController needs the DecorView installed by setContentView.
         hideSystemBars();
 
@@ -98,7 +94,6 @@ public class IsaacActivity extends Activity {
                             runOnUiThread(new Runnable() {
                                 @Override
                                 public void run() {
-                                    over = true;
                                     finish();
                                 }
                             });
@@ -153,50 +148,14 @@ public class IsaacActivity extends Activity {
         NativeBridge.setPaused(0);
         if (typing != null) typing.resume();
         Together.awake(true);
-        showPanel();
-    }
-
-    /** Isaac Duo: back to the start menu, from the title page: the game ends (its saves are already on disk). */
-    void openMenu() {
-        over = true;
-        startActivity(Launcher.menuIntent(this));
-    }
-
-    // ---- Isaac Duo: the second screen (optional: without one, none of this does anything) ----
-
-    private void showPanel() {
-        if (!wantPanel || (panel != null && panel.isShowing())) return;
-        try {
-            android.view.Display d = DuoPanel.findSecondDisplay(this);
-            if (d == null) return;
-            panel = new DuoPanel(this, d);
-            // While it is up it shows coins, bombs and keys, so the top HUD leaves them out; back if it goes away
-            // (screen unplugged, app closed): with a single screen the game's HUD is untouched.
-            panel.setOnDismissListener(x -> NativeBridge.setPanelShown(false));
-            panel.show();
-            NativeBridge.setPanelShown(true);
-            PanelBack.open(this, d);
-        } catch (Throwable t) {
-            android.util.Log.w("IsaacDuo", "panel: " + t);
-            NativeBridge.setPanelShown(false);
-            panel = null;
-        }
-    }
-
-    @Override
-    protected void onStop() {
-        super.onStop();
-        // Asleep it stays, ready for waking up; if you go somewhere else, the other display goes back to what it had.
-        if (getSystemService(android.os.PowerManager.class).isInteractive()) PanelBack.close();
     }
 
     @Override
     protected void onDestroy() {
-        PanelBack.close();
-        if (panel != null) { try { panel.dismiss(); } catch (Throwable ignored) { } panel = null; }
         super.onDestroy();
         // The game keeps its state for as long as its process lives: the next time has to start in a new one.
-        if (over) new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> android.os.Process.killProcess(android.os.Process.myPid()), 300);
+        // Also when it is the icon's shortcut that closes it: onPause has saved the run, if "Save when leaving the app" is on.
+        if (started && isFinishing()) new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> android.os.Process.killProcess(android.os.Process.myPid()), 300);
     }
 
     @Override

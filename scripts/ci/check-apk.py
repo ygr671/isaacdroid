@@ -5,7 +5,9 @@
 
 R-10 and C-4: lists what the APK holds (in <listing> too, if given) and fails if anything is outside what IsaacDroid may
 ship: classes.dex, AndroidManifest.xml, resources.arsc, res/, assets/, META-INF/ and the two arm64 libraries. Inside
-res/ and assets/, a name that git would refuse (forbidden-files.sh) is refused here too. Both libraries must be there."""
+res/ and assets/, a name that git would refuse (forbidden-files.sh) is refused here too. Both libraries must be there.
+And nothing of what was taken out comes back: the panel's files, its screen and permission in the manifest, or, in
+classes.dex, what opens something on another display (R-04)."""
 import sys
 import zipfile
 
@@ -16,6 +18,13 @@ NEEDED = {"classes.dex", "AndroidManifest.xml", "lib/arm64-v8a/libisaac.so", "li
 BAD_ENDS = (".exe", ".dll", ".iso", ".dat", ".so", ".a", ".apk", ".aab", ".jks", ".keystore", ".p12", ".pfx", ".pem",
             ".key", ".pass", ".password", ".pwd", ".bin", ".anm2")
 
+REMOVED_FOLDERS = {"assets/panel/": "R-04"}
+# with / as classes.dex names a type, with . as Class.forName does
+REMOVED_IN_DEX = {b"android/app/Presentation": "R-04", b"android.app.Presentation": "R-04",
+                  b"android/hardware/display/": "R-04", b"android.hardware.display.": "R-04",
+                  b"setLaunchDisplayId": "R-04", b"createDisplayContext": "R-04", b"createWindowContext": "R-04"}
+REMOVED_IN_MANIFEST = {"PanelBack": "R-04", "android.permission.REORDER_TASKS": "R-04"}
+
 
 def main() -> int:
     if len(sys.argv) not in (2, 3):
@@ -23,6 +32,7 @@ def main() -> int:
         return 2
     with zipfile.ZipFile(sys.argv[1]) as z:
         infos = [i for i in z.infolist() if not i.is_dir()]
+        dex, manifest = (z.read(n) if n in z.namelist() else b"" for n in ("classes.dex", "AndroidManifest.xml"))
     lines = [f"{i.file_size:>12}  {i.filename}" for i in infos]
     print("\n".join(lines))
     if len(sys.argv) == 3:
@@ -39,6 +49,11 @@ def main() -> int:
             bad.append(f"{n}: not something IsaacDroid ships")
         elif n.startswith(("res/", "assets/")) and (low.endswith(BAD_ENDS) or "isaac-ng" in low):
             bad.append(f"{n}: a name that git refuses too")
+    for folder, why in REMOVED_FOLDERS.items():
+        bad += [f"{n}: taken out ({why})" for n in sorted(names) if n.lower().startswith(folder)]
+    bad += [f"classes.dex: has {x.decode()}, taken out ({why})" for x, why in REMOVED_IN_DEX.items() if x in dex]
+    bad += [f"AndroidManifest.xml: has {x}, taken out ({why})" for x, why in REMOVED_IN_MANIFEST.items()
+            if x.encode() in manifest or x.encode("utf-16-le") in manifest]       # aapt2 writes either
     for n in sorted(NEEDED - names):
         bad.append(f"{n}: missing")
     for b in bad:

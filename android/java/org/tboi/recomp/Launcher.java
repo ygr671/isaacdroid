@@ -61,12 +61,12 @@ import java.util.Locale;
 /**
  * TboiDroid Duo's start menu, drawn as the console it is for. On the left, the mark (a droid made of two screens, crying
  * from one onto the other) and Play; on the right, a screen with the choices. The few that matter before playing come
- * first (language, second screen, mods, skipping this menu); the rest is one page further. The menu speaks the language
+ * first (language, mods, skipping this menu); the rest is one page further. The menu speaks the language
  * chosen for the game and works whole with a controller.
  */
 public final class Launcher extends Activity {
     static final String PREFS = "isaacduo";
-    static final String PREF_PANEL = "second_screen", PREF_SKIP = "skip_menu", PREF_SHARP = "sharp",
+    static final String PREF_SKIP = "skip_menu", PREF_SHARP = "sharp",
             PREF_TOUCH = "touch_buttons", PREF_SAVE_LEAVE = "save_on_leave", PREF_PLAYED = "played_at";
     static final int TOUCH_AUTO = 0, TOUCH_ALWAYS = 1, TOUCH_NEVER = 2;
     /** The long-press shortcut "Options": always shows the menu. */
@@ -230,7 +230,7 @@ public final class Launcher extends Activity {
         if (opening) { opening = false; ui.removeCallbacks(go); finish(); }       // gone elsewhere meanwhile: no game popping up later
     }
 
-    /** From the game's title page on the lower screen: ends the game and shows this menu. */
+    /** For the icon's shortcut: ends the game, if there is one, and shows this menu. */
     static Intent menuIntent(Context c) {
         return new Intent(ACTION_OPTIONS).setClass(c, Launcher.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
     }
@@ -344,10 +344,6 @@ public final class Launcher extends Activity {
         LinearLayout p = column();
         p.setGravity(Gravity.CENTER_VERTICAL);
         p.addView(tag(row(getString(R.string.row_language), null, value(GameLanguage.name(GameLanguage.current(this))), v -> show(LANGUAGE)), LANGUAGE));
-        p.addView(line());
-        boolean second = DuoPanel.findSecondDisplay(this) != null;
-        p.addView(toggle(getString(R.string.row_panel), getString(second ? R.string.row_panel_help : R.string.row_panel_none),
-                second && prefs().getBoolean(PREF_PANEL, true), second, on -> keep(PREF_PANEL, on)));
         p.addView(line());
         p.addView(tag(row(getString(R.string.row_together), getString(R.string.row_together_help), arrow(0), v -> show(TOGETHER)), TOGETHER));
         p.addView(line());
