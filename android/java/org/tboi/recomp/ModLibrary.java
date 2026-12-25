@@ -194,7 +194,7 @@ final class ModLibrary {
         if (to == null) to = new File(mods, ModZip.folder(name) + "_" + mark);
         File off = new File(mod, "disable.it");                                                // on or off as it was here, and not as its author left it
         if (new File(to, "disable.it").exists()) off.createNewFile(); else off.delete();
-        new File(mod, BundledMods.MARK).delete();                                              // that mark says a mod is ours: nobody else's gets it
+        new File(mod, GameFiles.MARK).delete();                                              // that mark says a mod is ours: nobody else's gets it
         if (!mods.isDirectory() && !mods.mkdirs()) throw new IOException("mods");
         if (to.exists() && !to.renameTo(old)) throw new IOException(to.getName());
         if (!mod.renameTo(to)) { if (old.exists()) old.renameTo(to); throw new IOException(to.getName()); }

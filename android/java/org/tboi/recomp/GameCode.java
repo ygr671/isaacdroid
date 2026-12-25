@@ -43,7 +43,7 @@ final class GameCode {
 
     /** Whether the game can start at once. */
     static boolean ready(Context c) {
-        try { return code(c).length() > 0 && now(c).equals(BundledMods.read(mark(c)).trim()); }
+        try { return code(c).length() > 0 && now(c).equals(GameFiles.read(mark(c)).trim()); }
         catch (IOException none) { return false; }
     }
 

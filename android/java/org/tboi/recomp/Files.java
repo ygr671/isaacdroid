@@ -38,9 +38,12 @@ final class Files {
     /** The game's folder: where it is, or where an import puts it. */
     static File root(Context c) {
         File ext = c.getExternalFilesDir(null);
-        File r = BundledMods.gameRoot(c.getFilesDir().getAbsolutePath(), ext != null ? ext.getAbsolutePath() : null);
+        File r = GameFiles.gameRoot(c.getFilesDir().getAbsolutePath(), ext != null ? ext.getAbsolutePath() : null);
         return r != null ? r : new File(c.getFilesDir(), "game");
     }
+
+    /** The folder with the game's packed archives. */
+    static File packedDir(Context c) { return GameFiles.packedDir(c.getFilesDir(), c.getExternalFilesDir(null)); }
 
     static boolean installed(Context c) {
         File r = root(c);
@@ -247,7 +250,7 @@ final class Files {
         long total = treeSize(cr, tree, scripts);
         for (Doc d : take) total += d.size;
         Map<String, Doc> workshop = new LinkedHashMap<>();
-        for (String n : new String[] { BundledMods.EID, BundledMods.BARS }) {
+        for (String n : new String[] { GameFiles.EID, GameFiles.BARS }) {
             Doc m = workshopMod(c, cr, tree, steam, n);
             if (m != null) { workshop.put(n, m); total += treeSize(cr, tree, m); }
         }
@@ -278,8 +281,8 @@ final class Files {
      *  pictures are cut from the game's, so the app does not carry it: the player asks for it. */
     private static final String BARS_ZIP = "https://codeload.github.com/wofsauge/Enhanced-Boss-Bars/zip/e04d51992c03cc436b32e6827a5326595cf4614c";
     static Result downloadBars(Context c, Progress p) {
-        File dest = new File(root(c), "mods/" + BundledMods.BARS), tmp = new File(root(c), ".mod-copy");
-        BundledMods.deleteAll(tmp);
+        File dest = new File(root(c), "mods/" + GameFiles.BARS), tmp = new File(root(c), ".mod-copy");
+        GameFiles.deleteAll(tmp);
         try {
             java.net.HttpURLConnection web = (java.net.HttpURLConnection) new java.net.URL(BARS_ZIP).openConnection();
             web.setConnectTimeout(15000);
@@ -307,47 +310,14 @@ final class Files {
             return new Result(true, c.getString(R.string.mod_added, "Enhanced Boss Bars"));
         } catch (IOException e) {
             android.util.Log.w("IsaacDuo", "download", e);
-            BundledMods.deleteAll(tmp);
+            GameFiles.deleteAll(tmp);
             return new Result(false, c.getString(R.string.mod_no_net));
         }
     }
 
     // ---- mods --------------------------------------------------------------------------------------------
 
-    static final class Mod { File dir; String name; boolean on, ours, trusted; }
-
-    static List<Mod> mods(Context c) {
-        List<Mod> out = new ArrayList<>();
-        File[] in = new File(root(c), "mods").listFiles();
-        if (in != null) for (File d : in) {
-            File meta = new File(d, "metadata.xml");
-            if (d.getName().startsWith(".") || !meta.isFile()) continue;
-            Mod m = new Mod();
-            m.dir = d;
-            m.name = d.getName().replaceFirst("_\\d+$", "");
-            try {
-                java.util.regex.Matcher x = java.util.regex.Pattern.compile("<name>\\s*([^<]+?)\\s*</name>").matcher(BundledMods.read(meta));
-                if (x.find()) m.name = x.group(1).replace("&amp;", "&").replace("&apos;", "'").replace("&quot;", "\"");
-            } catch (IOException ignored) { }
-            // authors put signs in front ("!!~", "'") to choose where the game's list shows them: not part of the name
-            String clean = m.name.replaceFirst("^[^\\p{L}\\p{N}\\[(]+", "");
-            if (!clean.isEmpty()) m.name = clean;
-            m.on = !new File(d, "disable.it").exists();
-            m.ours = new File(d, BundledMods.MARK).exists();
-            m.trusted = BundledMods.trusted(d);
-            out.add(m);
-        }
-        out.sort((a, b) -> a.ours != b.ours ? (a.ours ? -1 : 1) : a.name.compareToIgnoreCase(b.name));
-        return out;
-    }
-
-    /** The way the game itself turns a mod off: a disable.it file in its folder. */
-    static void turn(Mod m, boolean on) throws IOException {
-        File f = new File(m.dir, "disable.it");
-        if (on) { if (f.exists() && !f.delete()) throw new IOException(f.getName()); }
-        else BundledMods.write(f, "");
-        m.on = on;
-    }
+    static List<GameFiles.Mod> mods(Context c) { return GameFiles.mods(root(c)); }
 
     /** A mod's folder, or a folder with several. */
     static Result addMods(Context c, Uri tree, Progress p) {
@@ -401,13 +371,9 @@ final class Files {
         } catch (IOException e) { return fault(c, e); }
     }
 
-    /** One the player added, folder and all. First out of the way in one move, so that a mod is never left by halves. */
-    static Result remove(Context c, Mod m) {
-        File mods = new File(root(c), "mods"), gone = new File(root(c), ".mod-gone");
-        ModZip.wipe(gone);
-        if (m.ours || !mods.equals(m.dir.getParentFile()) || !m.dir.renameTo(gone)) return new Result(false, c.getString(R.string.imp_failed, m.name));
-        ModZip.wipe(gone);
-        return new Result(true, c.getString(R.string.mod_removed, m.name));
+    static Result remove(Context c, GameFiles.Mod m) {
+        boolean ok = GameFiles.remove(root(c), m);
+        return new Result(ok, c.getString(ok ? R.string.mod_removed : R.string.imp_failed, m.name));
     }
 
     /** A mod in a ZIP of the player's own. */
@@ -432,7 +398,7 @@ final class Files {
 
     // ---- saves: persistentgamedataN.dat is all the progress, gamestateN.dat the run in progress ------------
 
-    private static File saves(Context c) { return new File(root(c), BundledMods.OPTIONS).getParentFile(); }
+    private static File saves(Context c) { return new File(root(c), GameFiles.OPTIONS).getParentFile(); }
     static File save(Context c, int slot) { return new File(saves(c), "persistentgamedata" + slot + ".dat"); }
     static File run(Context c, int slot) { return new File(saves(c), "gamestate" + slot + ".dat"); }
     static File earlierRun(Context c, int slot) { return new File(root(c), "isaacduo-copias/gamestate" + slot + ".dat"); }
@@ -552,10 +518,10 @@ final class Files {
                 .append(android.os.Build.VERSION.RELEASE);
         if (android.os.Build.VERSION.SDK_INT >= 31) s.append(", ").append(android.os.Build.SOC_MODEL);
         s.append("\nlanguage ").append(GameLanguage.current(c)).append("; mods:");
-        for (Mod m : mods(c)) s.append(' ').append(m.dir.getName()).append(m.on ? "" : " (off)").append(';');
+        for (GameFiles.Mod m : mods(c)) s.append(' ').append(m.dir.getName()).append(m.on ? "" : " (off)").append(';');
         File crash = crashFile(c);
         if (crash.isFile() && crash.length() > 0) try {
-            String t = BundledMods.read(crash);
+            String t = GameFiles.read(crash);
             s.append("\n\n=== crash.txt, ").append(when(c, crash)).append(" ===\n").append(t.substring(Math.max(0, t.length() - 60_000)));
         } catch (IOException ignored) { }
         s.append("\n\n=== log ===\n");

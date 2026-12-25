@@ -1,0 +1,142 @@
+/* TboiDroid Duo, Copyright (C) 2026 espi0207 <https://github.com/espi0207/tboidroid-duo>
+ * SPDX-License-Identifier: GPL-3.0-only
+ * Changed for IsaacDroid: gathered here from BundledMods, DuoPanel and Files. */
+package org.tboi.recomp;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+
+/** What the app does with the game's files that needs nothing of Android, so that android/test/GameFilesTest.java can run
+ *  it on any computer. No android.* import here; what needs a Context is in Files. */
+final class GameFiles {
+    private GameFiles() { }
+
+    static String read(File f) throws IOException {
+        try (InputStream in = new FileInputStream(f)) {
+            byte[] b = new byte[(int) f.length()];
+            int off = 0;
+            for (int n; off < b.length && (n = in.read(b, off, b.length - off)) > 0; ) off += n;
+            return new String(b, 0, off, StandardCharsets.UTF_8);
+        }
+    }
+
+    static void write(File f, String s) throws IOException {
+        try (OutputStream out = new FileOutputStream(f)) { out.write(s.getBytes(StandardCharsets.UTF_8)); }
+    }
+
+    /** With everything in it. A link goes, and what it points to stays. */
+    static void deleteAll(File f) {
+        File[] in = java.nio.file.Files.isSymbolicLink(f.toPath()) ? null : f.listFiles();
+        if (in != null) for (File c : in) deleteAll(c);
+        f.delete();
+    }
+
+    static final String OPTIONS = "saves/documents/my games/binding of isaac repentance+/options.ini";
+
+    /** The folder the native side will run the game from (the same choice as android_jni.c), or null. */
+    static File gameRoot(String internal, String external) {
+        if (external != null) {
+            File e = new File(external, "game");
+            if (hasGame(e)) return e;
+            if (hasGame(new File(external))) return new File(external);
+        }
+        File i = new File(internal, "game");
+        if (hasGame(i)) return i;
+        return hasGame(new File(internal)) ? new File(internal) : null;
+    }
+
+    private static boolean hasGame(File d) {
+        return new File(d, "isaac.segs.bin").exists() && new File(d, "guest").exists();
+    }
+
+    /** The folder with the game's packed archives, where the native side looks for the game. */
+    static File packedDir(File internal, File external) {
+        File[] roots = { external != null ? new File(external, "game") : null, new File(internal, "game") };
+        for (File r : roots) {
+            if (r == null) continue;
+            File p = new File(r, "guest/resources/packed");
+            if (new File(p, "afterbirthp.a").isFile()) return p;
+        }
+        return new File(internal, "game/guest/resources/packed");
+    }
+
+    /** A copy of the runs in progress as they were when the app was opened (game/isaacduo-copias): the port now also
+     *  saves when you leave the app, and this keeps the save from before that at hand. Gives back what went wrong, a line for each, or "". */
+    static String keepRuns(File root) {
+        if (root == null) return "";
+        StringBuilder bad = new StringBuilder();
+        File from = new File(root, GameFiles.OPTIONS).getParentFile(), to = new File(root, "isaacduo-copias");
+        for (int i = 1; i <= 3; i++) {
+            File f = new File(from, "gamestate" + i + ".dat");
+            if (!f.isFile()) continue;
+            to.mkdirs();
+            File tmp = new File(to, f.getName() + ".tmp");
+            try (InputStream in = new FileInputStream(f); OutputStream out = new FileOutputStream(tmp)) {
+                byte[] b = new byte[65536];
+                for (int n; (n = in.read(b)) > 0; ) out.write(b, 0, n);
+            } catch (IOException e) { bad.append(e).append('\n'); tmp.delete(); continue; }
+            if (!tmp.renameTo(new File(to, f.getName()))) { bad.append("cannot rename ").append(tmp).append('\n'); tmp.delete(); }
+        }
+        return bad.toString();
+    }
+
+    /** In a mod's folder: the app brought it. The native side looks for it too (android_jni.c). */
+    static final String MARK = ".isaacduo-version";
+    /** The mods TboiDroid Duo is made to work with: they only show things, the game plays the same with them, so they do
+     *  not hold achievements back, whoever put them there (the same names as in android_jni.c). */
+    static final String EID = "external item descriptions_836319872", BARS = "enhanced boss bars_2635267643";
+    static boolean trusted(File mod) {
+        return new File(mod, MARK).exists() || mod.getName().equalsIgnoreCase(EID) || mod.getName().equalsIgnoreCase(BARS);
+    }
+
+    static final class Mod { File dir; String name; boolean on, ours, trusted; }
+
+    static List<Mod> mods(File root) {
+        List<Mod> out = new ArrayList<>();
+        File[] in = new File(root, "mods").listFiles();
+        if (in != null) for (File d : in) {
+            File meta = new File(d, "metadata.xml");
+            if (d.getName().startsWith(".") || !meta.isFile()) continue;
+            Mod m = new Mod();
+            m.dir = d;
+            m.name = d.getName().replaceFirst("_\\d+$", "");
+            try {
+                java.util.regex.Matcher x = java.util.regex.Pattern.compile("<name>\\s*([^<]+?)\\s*</name>").matcher(read(meta));
+                if (x.find()) m.name = x.group(1).replace("&amp;", "&").replace("&apos;", "'").replace("&quot;", "\"");
+            } catch (IOException ignored) { }
+            // authors put signs in front ("!!~", "'") to choose where the game's list shows them: not part of the name
+            String clean = m.name.replaceFirst("^[^\\p{L}\\p{N}\\[(]+", "");
+            if (!clean.isEmpty()) m.name = clean;
+            m.on = !new File(d, "disable.it").exists();
+            m.ours = new File(d, MARK).exists();
+            m.trusted = trusted(d);
+            out.add(m);
+        }
+        out.sort((a, b) -> a.ours != b.ours ? (a.ours ? -1 : 1) : a.name.compareToIgnoreCase(b.name));
+        return out;
+    }
+
+    /** The way the game itself turns a mod off: a disable.it file in its folder. */
+    static void turn(Mod m, boolean on) throws IOException {
+        File f = new File(m.dir, "disable.it");
+        if (on) { if (f.exists() && !f.delete()) throw new IOException(f.getName()); }
+        else write(f, "");
+        m.on = on;
+    }
+
+    /** One the player added, folder and all. First out of the way in one move, so that a mod is never left by halves. */
+    static boolean remove(File root, Mod m) {
+        File mods = new File(root, "mods"), gone = new File(root, ".mod-gone");
+        deleteAll(gone);
+        if (m.ours || !mods.equals(m.dir.getParentFile()) || !m.dir.renameTo(gone)) return false;
+        deleteAll(gone);
+        return true;
+    }
+}

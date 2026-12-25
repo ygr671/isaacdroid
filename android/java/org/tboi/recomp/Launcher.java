@@ -353,9 +353,9 @@ public final class Launcher extends Activity {
         p.addView(line());
         p.addView(tag(row(getString(R.string.row_steam), getString(SteamAccount.in(this) ? R.string.row_steam_in : R.string.row_steam_help), SteamAccount.in(this) ? value(SteamAccount.name(this)) : arrow(0), v -> show(STEAM)), STEAM));
         p.addView(line());
-        List<Files.Mod> mods = Files.mods(this);
+        List<GameFiles.Mod> mods = Files.mods(this);
         int on = 0;
-        for (Files.Mod m : mods) if (m.on) on++;
+        for (GameFiles.Mod m : mods) if (m.on) on++;
         p.addView(tag(row(getString(R.string.row_mods), mods.isEmpty() ? getString(R.string.mods_none) : getString(R.string.mods_count, on, mods.size()),
                 arrow(0), v -> show(MODS)), MODS));
         p.addView(line());
@@ -573,26 +573,26 @@ public final class Launcher extends Activity {
 
     private LinearLayout modsPage() {
         LinearLayout p = subPage(R.string.row_mods);
-        List<Files.Mod> mods = Files.mods(this);
+        List<GameFiles.Mod> mods = Files.mods(this);
         TextView achievements = note("");
         Runnable tell = () -> {
             boolean foreign = false;
-            for (Files.Mod m : mods) foreign |= m.on && !m.trusted;
+            for (GameFiles.Mod m : mods) foreign |= m.on && !m.trusted;
             achievements.setText(foreign ? R.string.mods_ach_no : R.string.mods_ach_ok);
             achievements.setTextColor(foreign ? ALERT : DUST);
         };
         if (mods.isEmpty()) p.addView(note(getString(R.string.mods_none)));
-        for (Files.Mod m : mods)
+        for (GameFiles.Mod m : mods)
             p.addView(toggle(m.name, getString(m.ours ? R.string.mods_ours : ModZip.needsMore(m.dir) ? R.string.mods_windows : R.string.mods_own), m.on, true, on -> {
-                try { Files.turn(m, on); } catch (IOException e) { say(getString(R.string.imp_failed, m.name), true); }
+                try { GameFiles.turn(m, on); } catch (IOException e) { say(getString(R.string.imp_failed, m.name), true); }
                 tell.run();
             }));
         if (!mods.isEmpty()) { tell.run(); p.addView(achievements); p.addView(note(getString(R.string.mods_run))); }
-        List<Files.Mod> own = new java.util.ArrayList<>();
-        for (Files.Mod m : mods) if (!m.ours) own.add(m);
+        List<GameFiles.Mod> own = new java.util.ArrayList<>();
+        for (GameFiles.Mod m : mods) if (!m.ours) own.add(m);
         if (!own.isEmpty()) p.addView(row(getString(R.string.mods_remove), getString(R.string.mods_remove_help), arrow(0), v -> askRemove(own)));
         boolean eid = false, bars = false;
-        for (Files.Mod m : mods) { eid |= m.dir.getName().equalsIgnoreCase(BundledMods.EID); bars |= m.dir.getName().equalsIgnoreCase(BundledMods.BARS); }
+        for (GameFiles.Mod m : mods) { eid |= m.dir.getName().equalsIgnoreCase(GameFiles.EID); bars |= m.dir.getName().equalsIgnoreCase(GameFiles.BARS); }
         if (!bars && Files.installed(this))
             p.addView(row(getString(R.string.mods_bars), getString(R.string.mods_bars_help), arrow(0), v -> work(x -> Files.downloadBars(this, x))));
         if (!eid) p.addView(note(getString(R.string.mods_eid)));
@@ -603,7 +603,7 @@ public final class Launcher extends Activity {
         return p;
     }
 
-    private void askRemove(List<Files.Mod> own) {
+    private void askRemove(List<GameFiles.Mod> own) {
         if (busy) return;
         String[] names = new String[own.size()];
         for (int i = 0; i < names.length; i++) names[i] = own.get(i).name;
@@ -642,7 +642,7 @@ public final class Launcher extends Activity {
 
     private void fill(LinearLayout in, List<ModLibrary.Item> items) {
         java.util.Set<String> have = new java.util.HashSet<>();
-        for (Files.Mod m : Files.mods(this)) have.add(m.dir.getName().replaceFirst("^.*_", ""));
+        for (GameFiles.Mod m : Files.mods(this)) have.add(m.dir.getName().replaceFirst("^.*_", ""));
         for (ModLibrary.Item x : items) {
             boolean mine = have.contains("gb" + x.id);
             LinearLayout r = row(x.name, x.author.isEmpty() ? null : getString(R.string.lib_by, x.author), mine ? value(getString(R.string.lib_have)) : arrow(0), v -> askMod(x, mine));

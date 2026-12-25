@@ -38,7 +38,7 @@ final class GameLanguage {
     }
 
     private static boolean has(Context c, String[] l) {
-        return l[2].isEmpty() || new File(DuoPanel.packedDir(c), "repentance_" + l[2] + ".a").isFile();
+        return l[2].isEmpty() || new File(Files.packedDir(c), "repentance_" + l[2] + ".a").isFile();
     }
 
     /** The languages this copy of the game has, as the game's own codes. */

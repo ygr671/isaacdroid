@@ -57,7 +57,7 @@ final class TouchSkin {
 
     TouchSkin(View host) {
         this.host = host;
-        packed = DuoPanel.packedDir(host.getContext());
+        packed = Files.packedDir(host.getContext());
         num.setTextAlign(Paint.Align.CENTER);
         Typeface f = Typeface.DEFAULT_BOLD;
         try { f = Typeface.createFromAsset(host.getContext().getAssets(), "fonts/NationalPark-Bold.ttf"); } catch (RuntimeException ignored) { }
