@@ -3,19 +3,26 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # package_duo.sh [--local] [--debug] [--id <application id>] <out.apk>
 #
-# TboiDroid Duo's APK, from android/build-jit/libisaac.so (build_android.py --jit --skip-java --skip-apk), the Java, the resources
+# IsaacDroid's APK (TboiDroid Duo's, before), from android/build-jit/libisaac.so and libopenal.so, the Java, the resources
 # and the panel. Needs a JDK and the Android SDK:
 #   ANDROID_HOME        the SDK, with platforms/android-35 and build-tools/35.0.0
 #   KEYSTORE, KEYPASS   the signing key, and a file with its password (left out: a key made for the occasion)
-#   VERSION, CODE       0.3.0 and 4 if left out
+#   VERSION, CODE       1.0.0 and 1 if left out
+#   NATIVE              official (if left out): the libraries of the official TboiDroid Duo 0.3.0 APK, fetched and checked
+#                       by fetch_official.sh (R-03); own: those already in android/build-jit (build_android.py --jit)
 # --local  also brings what is in android/assets-local: mods that may not be shared
 # --debug  android:debuggable, and with it files/dev.lua (DuoPanel.devScript)
 set -euo pipefail
-A=$(cd "$(dirname "$0")" && pwd); LOCAL=; DEBUG=; ID=io.github.espi0207.tboidroidduo
+A=$(cd "$(dirname "$0")" && pwd); LOCAL=; DEBUG=; ID=io.github.ygr671.isaacdroid
 while [ $# -gt 1 ]; do case $1 in --local) LOCAL=1;; --debug) DEBUG=1;; --id) ID=$2; shift;; *) echo "what is $1?" >&2; exit 2;; esac; shift; done
-OUT=$(realpath -m "$1"); V=${VERSION:-0.3.0}; C=${CODE:-4}
+OUT=$(realpath -m "$1"); V=${VERSION:-1.0.0}; C=${CODE:-1}
 J=$ANDROID_HOME/platforms/android-35/android.jar; B=$ANDROID_HOME/build-tools/35.0.0
-AL=${OPENAL:-$A/vendor/openal-soft-1.24.3/build-android/libopenal.so}
+case ${NATIVE:-official} in
+  official) "$A/fetch_official.sh" "$A/build-jit";;
+  own) ;;
+  *) echo "NATIVE is official or own, not $NATIVE" >&2; exit 2;;
+esac
+AL=${OPENAL:-$A/build-jit/libopenal.so}
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT; cd "$T"; mkdir cls dex gen
 cp -r "$A/assets" assets; cp "$A/AndroidManifest.xml" m.xml
 if [ -n "$LOCAL" ] && [ -d "$A/assets-local/mods" ]; then
