@@ -95,6 +95,10 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging out/check.apk | tee out/badging.txt | sed -n 1p
           grep -q "^package: name='io.github.ygr671.isaacdroid'" out/badging.txt
           grep -q "^application-label:'IsaacDroid'" out/badging.txt
+      - name: INTERNET is the only permission, whatever the others are called (R-05)
+        run: |
+          grep "^uses-permission" out/badging.txt > out/permissions.txt
+          echo "uses-permission: name='android.permission.INTERNET'" | diff - out/permissions.txt
       - uses: actions/upload-artifact@v7
         with:
           name: apk-contents

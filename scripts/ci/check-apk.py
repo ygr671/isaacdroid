@@ -24,7 +24,7 @@ REMOVED_FOLDERS = {"assets/panel/": "R-04"}
 REMOVED_IN_DEX = {b"android/app/Presentation": "R-04", b"android.app.Presentation": "R-04",
                   b"android/hardware/display/": "R-04", b"android.hardware.display.": "R-04",
                   b"setLaunchDisplayId": "R-04", b"createDisplayContext": "R-04", b"createWindowContext": "R-04",
-                  b"workers.dev": "R-05", b"stun.": "R-05", b"android/net/wifi/": "R-05",
+                  b"workers.dev": "R-05", b"stun.": "R-05", b"android/net/wifi/": "R-05", b"android.net.wifi.": "R-05",
                   b"netSetup": "R-05", b"netStatus": "R-05", b"netStun": "R-05", b"netFar": "R-05", b"netPunch": "R-05"}
 REMOVED_IN_MANIFEST = {"PanelBack": "R-04"}
 PERMISSIONS = {"android.permission.INTERNET"}
