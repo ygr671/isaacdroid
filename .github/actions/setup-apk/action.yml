@@ -1,0 +1,23 @@
+# IsaacDroid, based on TboiDroid Duo by espi0207, https://github.com/espi0207/tboidroid-duo
+# SPDX-License-Identifier: GPL-3.0-only
+name: Set up the APK build
+description: >
+  What android/package_duo.sh needs: a JDK, the SDK's android-35 platform and build-tools 35.0.0, and the official
+  TboiDroid Duo 0.3.0 APK (R-03), kept in a cache keyed on fetch_official.sh, which holds its SHA-256. The cache only
+  saves a download: fetch_official.sh checks the sums again on every build.
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@v6
+      with:
+        distribution: temurin
+        java-version: "21"
+    - name: Android SDK (android-35, build-tools 35.0.0)
+      shell: bash
+      run: |
+        "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-35" "build-tools;35.0.0" > /dev/null
+        echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+    - uses: actions/cache@v6
+      with:
+        path: android/build-jit/official
+        key: official-duo-${{ hashFiles('android/fetch_official.sh') }}

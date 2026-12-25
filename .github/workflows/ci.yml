@@ -1,0 +1,89 @@
+# IsaacDroid, based on TboiDroid Duo by espi0207, https://github.com/espi0207/tboidroid-duo
+# SPDX-License-Identifier: GPL-3.0-only
+#
+# R-10: the checks of every change. release.yml calls this same workflow before it signs anything (R-11).
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, "features/**", "hotfix/**"]
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_call' && github.ref != 'refs/heads/main' }}
+
+jobs:
+  forbidden:
+    name: Forbidden files
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - run: scripts/ci/forbidden-files.sh
+
+  java-tests:
+    name: Java unit tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - run: android/test/ci.sh java
+
+  c-tests:
+    name: C unit tests (without the lift)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo apt-get install -y --no-install-recommends zlib1g-dev > /dev/null
+      - run: android/test/ci.sh c 20
+
+  translator:
+    name: Translator build and tests
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: translator
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            translator/target
+          key: cargo-${{ runner.os }}-${{ hashFiles('translator/Cargo.lock') }}
+      - run: rustup target add aarch64-linux-android
+      - name: Build (this computer)
+        run: cargo build --locked --release
+      - name: Tests
+        run: cargo test --locked --release
+      - name: Build (device, aarch64-linux-android)
+        run: cargo build --locked --release --lib --target aarch64-linux-android
+
+  apk:
+    name: Java compilation and check APK
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-apk
+      - name: Build (official native libraries, a key made for the occasion)
+        run: android/package_duo.sh out/check.apk
+      - name: What the APK holds
+        run: python3 -I scripts/ci/check-apk.py out/check.apk out/apk-contents.txt
+      - name: Identity (R-01)
+        run: |
+          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging out/check.apk | tee out/badging.txt | sed -n 1p
+          grep -q "^package: name='io.github.ygr671.isaacdroid'" out/badging.txt
+          grep -q "^application-label:'IsaacDroid'" out/badging.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: apk-contents
+          path: out/apk-contents.txt
