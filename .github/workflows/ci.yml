@@ -28,11 +28,13 @@ jobs:
       - run: scripts/ci/forbidden-files.sh
 
   checks:
-    name: Tests of the checks
+    name: The app's texts, and tests of the checks
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
       - run: python3 -B -m unittest discover -v -s scripts/ci/test
+      - name: The app's texts, in every language
+        run: python3 -I scripts/ci/check-strings.py
 
   java-tests:
     name: Java unit tests
