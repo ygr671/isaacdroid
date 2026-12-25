@@ -30,7 +30,6 @@ public class IsaacActivity extends Activity {
     private ControlsView controls;
     private TypeBox typing;
     private boolean started;
-    private boolean over;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -95,7 +94,6 @@ public class IsaacActivity extends Activity {
                             runOnUiThread(new Runnable() {
                                 @Override
                                 public void run() {
-                                    over = true;
                                     finish();
                                 }
                             });
@@ -156,7 +154,8 @@ public class IsaacActivity extends Activity {
     protected void onDestroy() {
         super.onDestroy();
         // The game keeps its state for as long as its process lives: the next time has to start in a new one.
-        if (over) new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> android.os.Process.killProcess(android.os.Process.myPid()), 300);
+        // Also when it is the icon's shortcut that closes it: the run was saved on the way out (onPause).
+        if (started && isFinishing()) new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> android.os.Process.killProcess(android.os.Process.myPid()), 300);
     }
 
     @Override
