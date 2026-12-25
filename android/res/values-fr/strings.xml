@@ -12,7 +12,7 @@
     <string name="mods_ach_ok">Avec ces mods, les succès se débloquent.</string>
     <string name="mods_ach_no">Avec un mod autre qu’Enhanced Boss Bars ou External Item Descriptions, le jeu bloque les succès jusqu’à ce que tu battes Maman.</string>
     <string name="mods_run">Une partie en cours ne continue qu’avec les mods du début.</string>
-    <string name="mods_eid">Pour lire sur le jeu ce que fait chaque objet, ajoute « External Item Descriptions » du Workshop Steam : il est dans le dossier mods du jeu.</string>
+    <string name="mods_eid">Pour lire sur le jeu ce que fait chaque objet, ajoute « External Item Descriptions » du Workshop Steam : une fois abonné, il est dans le dossier mods du jeu sur ton ordinateur. Copie son dossier sur cet appareil, puis ajoute-le ici.</string>
     <string name="mods_windows">A besoin de REPENTOGON, qui n’existe que pour Windows : ici, il ne fait presque rien.</string>
     <string name="btn_add_mod">Ajouter un dossier</string>
     <string name="mod_added">Ajouté : %1$s</string>
