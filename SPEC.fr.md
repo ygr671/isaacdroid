@@ -49,11 +49,18 @@ Chaque exigence a un critère d'acceptation (**CA**) vérifiable.
   répond encore au menu *Online* du jeu lui-même. Il n'est pas pris en charge en v1.0.x et part avec R-21.
   *CA :* `INTERNET` est la seule permission de l'APK ; le menu de démarrage n'a plus d'entrée *Jouer ensemble* ;
   `classes.dex` ne contient ni `workers.dev` ni `stun.` ; le README énonce la limite du menu *Online*.
-- **R-06 Plus de bibliothèque de mods.** `ModLibrary`, `ModZip`, `BundledMods`, leurs entrées de menu et leurs tests sont
-  retirés.
-  *CA :* le menu de démarrage n'a plus d'entrée de mods, et l'appli n'envoie aucune requête à GameBanana.
+- **R-06 Plus de bibliothèque de mods.** `ModLibrary`, `ModZip`, `BundledMods` et leurs tests sont retirés, ainsi que
+  tout téléchargement de mod et l'ajout d'un ZIP. La page *Mods* reste pour les mods du joueur : lister, activer ou
+  désactiver, supprimer, ajouter depuis un dossier. L'import Steam ne copie que le jeu, aucun mod. L'appli n'active plus
+  les barres de charge du jeu. Les mods et les options déjà sur l'appareil ne sont pas modifiés. Ce dont le reste de
+  l'appli a besoin dans ces classes (trouver le jeu, lire et écrire des fichiers, les copies des parties en cours,
+  savoir quels mods bloquent les succès) passe d'abord dans `GameFiles`, une classe sans import Android.
+  *CA :* `classes.dex` ne contient ni `gamebanana` ni `codeload.github.com` ; sur la Thor, un mod ajouté depuis un
+  dossier apparaît dans le jeu, se désactive et se supprime, un mod installé avant la mise à jour est toujours listé, et
+  un import Steam n'ajoute rien dans `mods/`.
 - **R-07 Ce qui reste fonctionne.** Import depuis le dossier Steam, sauvegardes, sauvegarde en quittant puis Continue,
-  contrôles tactiles, manette, langue, connexion à Steam et succès.
+  contrôles tactiles, manette, langue, connexion à Steam, succès, mods du joueur, copies de la progression et
+  des parties en cours.
   *CA :* la liste de tests sur l'appareil (plus bas) passe.
 - **R-08 Compteur de temps de jeu.** Le menu de démarrage affiche le temps de jeu total et celui de la dernière session. Le
   compteur ne tourne que lorsque le jeu est au premier plan. Le temps est enregistré au moins toutes les 60 s et à chaque

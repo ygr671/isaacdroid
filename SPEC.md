@@ -47,10 +47,18 @@ Each requirement has an acceptance criterion (**AC**) that can be checked.
   answered by the official library. It is unsupported in v1.0.x and goes with R-21.
   *AC:* `INTERNET` is the only permission of the APK; the start menu has no *Play together* entry; `classes.dex`
   contains neither `workers.dev` nor `stun.`; the README states the limit on the *Online* menu.
-- **R-06 No mod library.** `ModLibrary`, `ModZip`, `BundledMods`, their menu entries and their tests are removed.
-  *AC:* the start menu has no mod entry, and the app makes no request to GameBanana.
+- **R-06 No mod library.** `ModLibrary`, `ModZip`, `BundledMods` and their tests are removed, with every download of a
+  mod and adding a ZIP. The *Mods* page stays for the player's own mods: list, turn on or off, remove, add from a
+  folder. The Steam import copies the game only, no mod. The app no longer turns on the game's charge bars. Mods and
+  options already on the device are left as they are. What the rest of the app needs from these classes (finding the
+  game, reading and writing files, the copies of the runs in progress, which mods hold achievements back) moves first to
+  `GameFiles`, a class with no Android import.
+  *AC:* `classes.dex` contains neither `gamebanana` nor `codeload.github.com`; on the Thor, a mod added from a folder
+  appears in the game and can be turned off and removed, a mod installed before the update is still listed, and a Steam
+  import adds nothing to `mods/`.
 - **R-07 What stays works.** Import from the Steam folder, saves, saving on leaving and Continue, touch controls,
-  controller, language, Steam sign-in and achievements.
+  controller, language, Steam sign-in, achievements, the player's own mods,
+  the copies of the progress and those of the runs in progress.
   *AC:* the device test list (below) passes.
 - **R-08 Play-time counter.** The start menu shows the total play time and the last session's. The counter runs only
   while the game is in the foreground. Time is saved at least every 60 s and on pause, so a forced stop loses at most
