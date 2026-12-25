@@ -1,0 +1,94 @@
+# IsaacDroid: specification
+
+*French translation: [SPEC.fr.md](SPEC.fr.md). This English version is authoritative.*
+
+## What it is
+IsaacDroid is a personal, unofficial Android (arm64) port of **The Binding of Isaac: Repentance+**, a modified version of
+[TboiDroid Duo](https://github.com/espi0207/tboidroid-duo) v0.3.0 by espi0207. The main target is the AYN Thor (Android 13).
+The player brings their own copy of the game from Steam (v1.9.7.20).
+
+## What it is not
+- It distributes **no code and no files of the game**. The game's program is translated on the player's device, from the
+  player's own `isaac-ng.exe`.
+- It is not TboiDroid Duo, and neither espi0207 nor the game's owners (Nicalis, Edmund McMillen) endorse it.
+- It keeps none of these Duo features: second screen, playing together, mod library.
+
+## Constraints
+- **C-1** GPL-3.0. Credits are kept, including NOTICE 7(b): "Based on TboiDroid Duo by espi0207,
+  https://github.com/espi0207/tboidroid-duo" appears in the README and in the app's About text.
+- **C-2** It is marked as a modified version, with the date (NOTICE 7(c)). Its own name, icon and application id are used, never "TboiDroid Duo" (7(e)).
+- **C-3** Android 11 (API 30) or later, arm64-v8a only.
+- **C-4** No game file, `isaac-ng.exe`, translated or lifted game code, save file or signing key in git, in CI
+  artifacts or in an APK.
+- **C-5** It can be installed beside TboiDroid Duo without sharing or touching Duo's data.
+
+## Requirements
+
+Each requirement has an acceptance criterion (**AC**) that can be checked.
+
+### v1.0.0: IsaacDroid on the official native library
+- **R-01 Identity.** App label "IsaacDroid" in every language. Application id `io.github.ygr671.isaacdroid`. No
+  `io.github.espi0207` id left in the manifest or the Java code.
+  *AC:* `aapt2 dump badging` shows the id and the label, and `grep -r io.github.espi0207 android/AndroidManifest.xml android/java` finds nothing.
+- **R-02 Game category.** `android:appCategory="game"` on the application.
+  *AC:* present in `aapt2 dump xmltree` of the APK manifest.
+- **R-03 Package without rebuilding the native code.** The APK is built from the `libisaac.so` and `libopenal.so` of
+  the official TboiDroid Duo 0.3.0 APK, whose SHA-256 is checked against the release's `SHA256SUMS.txt`.
+  *AC:* the build fails if the checksum differs, and the APK starts a run on the Thor.
+- **R-04 No second screen.** `DuoPanel`, `PanelBack`, `android/assets/panel/` and their manifest entries are removed. The
+  game never calls `setPanelShown(true)`.
+  *AC:* on the Thor, the game runs on the top screen, nothing is shown on the bottom screen, and logcat shows no crash.
+- **R-05 No playing together.** `Together`, its menu entries, `meet/`, `pc-link/` and the Wi-Fi/multicast permissions
+  are removed. The app never calls the `net*` natives.
+  *AC:* the APK manifest has no `CHANGE_WIFI_MULTICAST_STATE` permission, and the start menu has no *Play together* entry.
+- **R-06 No mod library.** `ModLibrary`, `ModZip`, `BundledMods`, their menu entries and their tests are removed.
+  *AC:* the start menu has no mod entry, and the app makes no request to GameBanana.
+- **R-07 What stays works.** Import from the Steam folder, saves, saving on leaving and Continue, touch controls,
+  controller, language, Steam sign-in and achievements.
+  *AC:* the device test list (below) passes.
+- **R-08 Play-time counter.** The start menu shows the total play time and the last session's. The counter runs only
+  while the game is in the foreground. Time is saved at least every 60 s and on pause, so a forced stop loses at most
+  60 s.
+  *AC:* unit tests cover the counting logic (foreground and background, pause and resume, a stop with no pause); on the
+  Thor, `am force-stop` during a game then reopening keeps the time to within 60 s.
+- **R-09 Launcher detection.** A launcher such as Cocoon can count play time.
+  *AC:* the game activity is the resumed foreground activity while playing (`dumpsys activity activities`), and nothing
+  else in the app comes to the foreground during a game.
+- **R-10 CI.** On pull requests to `main` and on pushes to `main`, `features/**` and `hotfix/**`, a GitHub Actions
+  workflow runs these checks: forbidden files, Java compilation and unit tests, the C unit tests that do not need the
+  lifted headers, translator build and tests, and a check APK whose contents are listed and limited to `classes.dex`,
+  `AndroidManifest.xml`, `resources.arsc`, `res/`, `assets/`, `META-INF/`, `lib/arm64-v8a/libisaac.so` and
+  `lib/arm64-v8a/libopenal.so`.
+  *AC:* the workflow passes on `main`, and a commit that adds a `.exe` or a `.dat` makes it fail.
+- **R-11 Release.** Only on a tag `vX.Y.Z` with X ≥ 1, the same checks run, then the APK is signed with the project key
+  (a repository secret) and `IsaacDroid-X.Y.Z.apk` is published with `SHA256SUMS.txt` in a GitHub release of this fork.
+  *AC:* tags v0.x do not trigger it, and the APK published by the release verifies with `apksigner verify`.
+- **R-12 Documentation.** README (English and French) with what it is, how to install and build it, what was removed,
+  the credits (C-1) and a section on how AI was used.
+  *AC:* every credit listed in NOTICE.md appears in the README.
+
+### v1.1.0: building the native library
+- **R-20 Identical native build.** `translator/` and `libisaac.so` are built from source with the documented inputs and
+  versions, and the APK behaves like v1.0.0.
+  *AC:* the device test list passes with the rebuilt library.
+- **R-21 Native removal.** The native code of the removed features (`duo_net.c`, `duo_secure.c` if Steam does not need it,
+  the panel part of `native_lua_state_duo.c`, unused `NativeBridge` natives and their tests) is removed.
+  *AC:* it builds without warnings that it did not have before, and the device test list passes.
+
+### v1.2.0: controller
+- **R-30 Stick dead zone.** For the controller, the extra dead zone added by Duo (`dz()`, 8000/32767 per axis, in
+  `android/android_input.c`) is removed. The game's own dead zone stays.
+  *AC:* with the stick at rest, Isaac does not move; a gentle push moves him slowly.
+- **R-31 Vibration.** To be specified before work starts.
+
+### Later, only on request
+- Optional zoom like on the Switch (852x480 view, `ISAAC_NATIVE_FULLSCREEN_VIEW`), off by default.
+- Internal rendering at 1920x1080 instead of 960x540.
+
+## Device test list (each APK)
+1. Launch from the launcher icon.
+2. Play a run of a few rooms, with the controller and with touch.
+3. Check the bottom screen of the Thor: it stays black or off, with no crash.
+4. Save and quit, reopen, then Continue.
+5. Put the device to sleep during a run, wake it and play on.
+6. No crash, ANR or fatal error in `adb logcat`.

@@ -40,3 +40,10 @@ android/assets-local/
 android/out/
 meet/.wrangler/
 meet/node_modules/
+
+# IsaacDroid: signing keys, APKs, save files and native libraries never go into git
+*.jks
+*.keystore
+*.apk
+*.dat
+*.so
