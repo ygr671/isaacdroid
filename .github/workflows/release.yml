@@ -7,8 +7,9 @@
 # Repository secrets:
 #   SIGNING_KEYSTORE_BASE64    the keystore (one key), as base64 -w0 isaacdroid.jks gives it
 #   SIGNING_KEYSTORE_PASSWORD  its password (the key's too)
-# Repository variable, optional:
-#   SIGNING_CERT_SHA256        the certificate's SHA-256 (apksigner verify --print-certs): a different key fails
+# Repository variable:
+#   SIGNING_CERT_SHA256        the certificate's SHA-256 (apksigner verify --print-certs), colons or not: a release signed
+#                              with any other key fails, as it would not install over the APK already on the device
 name: Release
 
 on:
@@ -79,10 +80,9 @@ jobs:
         run: |
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "dist/IsaacDroid-$VERSION.apk" \
             | tee signature.txt | grep -E "^Verified|certificate SHA-256"
-          if [ -n "$WANT" ]; then
-            grep -qi "certificate SHA-256 digest: ${WANT//:/}" signature.txt \
-              || { echo "signed with another key than SIGNING_CERT_SHA256" >&2; exit 1; }
-          fi
+          [ -n "$WANT" ] || { echo "the SIGNING_CERT_SHA256 variable is not set" >&2; exit 1; }
+          grep -qi "certificate SHA-256 digest: ${WANT//:/}\$" signature.txt \
+            || { echo "signed with another key than SIGNING_CERT_SHA256" >&2; exit 1; }
       - name: What the APK holds
         run: python3 -I scripts/ci/check-apk.py "dist/IsaacDroid-$VERSION.apk" > /dev/null
       - name: SHA256SUMS.txt
