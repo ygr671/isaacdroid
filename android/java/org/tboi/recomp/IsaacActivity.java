@@ -154,7 +154,7 @@ public class IsaacActivity extends Activity {
     protected void onDestroy() {
         super.onDestroy();
         // The game keeps its state for as long as its process lives: the next time has to start in a new one.
-        // Also when it is the icon's shortcut that closes it: the run was saved on the way out (onPause).
+        // Also when it is the icon's shortcut that closes it: onPause has saved the run, if "Save when leaving the app" is on.
         if (started && isFinishing()) new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> android.os.Process.killProcess(android.os.Process.myPid()), 300);
     }
 
