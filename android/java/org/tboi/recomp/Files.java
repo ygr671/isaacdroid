@@ -279,7 +279,7 @@ final class Files {
     private static final String BARS_ZIP = "https://codeload.github.com/wofsauge/Enhanced-Boss-Bars/zip/e04d51992c03cc436b32e6827a5326595cf4614c";
     static Result downloadBars(Context c, Progress p) {
         File dest = new File(root(c), "mods/" + BundledMods.BARS), tmp = new File(root(c), ".mod-copy");
-        BundledMods.deleteAll(tmp);
+        GameFiles.deleteAll(tmp);
         try {
             java.net.HttpURLConnection web = (java.net.HttpURLConnection) new java.net.URL(BARS_ZIP).openConnection();
             web.setConnectTimeout(15000);
@@ -307,7 +307,7 @@ final class Files {
             return new Result(true, c.getString(R.string.mod_added, "Enhanced Boss Bars"));
         } catch (IOException e) {
             android.util.Log.w("IsaacDuo", "download", e);
-            BundledMods.deleteAll(tmp);
+            GameFiles.deleteAll(tmp);
             return new Result(false, c.getString(R.string.mod_no_net));
         }
     }
@@ -326,7 +326,7 @@ final class Files {
             m.dir = d;
             m.name = d.getName().replaceFirst("_\\d+$", "");
             try {
-                java.util.regex.Matcher x = java.util.regex.Pattern.compile("<name>\\s*([^<]+?)\\s*</name>").matcher(BundledMods.read(meta));
+                java.util.regex.Matcher x = java.util.regex.Pattern.compile("<name>\\s*([^<]+?)\\s*</name>").matcher(GameFiles.read(meta));
                 if (x.find()) m.name = x.group(1).replace("&amp;", "&").replace("&apos;", "'").replace("&quot;", "\"");
             } catch (IOException ignored) { }
             // authors put signs in front ("!!~", "'") to choose where the game's list shows them: not part of the name
@@ -345,7 +345,7 @@ final class Files {
     static void turn(Mod m, boolean on) throws IOException {
         File f = new File(m.dir, "disable.it");
         if (on) { if (f.exists() && !f.delete()) throw new IOException(f.getName()); }
-        else BundledMods.write(f, "");
+        else GameFiles.write(f, "");
         m.on = on;
     }
 
@@ -555,7 +555,7 @@ final class Files {
         for (Mod m : mods(c)) s.append(' ').append(m.dir.getName()).append(m.on ? "" : " (off)").append(';');
         File crash = crashFile(c);
         if (crash.isFile() && crash.length() > 0) try {
-            String t = BundledMods.read(crash);
+            String t = GameFiles.read(crash);
             s.append("\n\n=== crash.txt, ").append(when(c, crash)).append(" ===\n").append(t.substring(Math.max(0, t.length() - 60_000)));
         } catch (IOException ignored) { }
         s.append("\n\n=== log ===\n");

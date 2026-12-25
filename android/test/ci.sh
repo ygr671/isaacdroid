@@ -4,7 +4,7 @@
 # ci.sh java|c [seconds]
 #
 # R-10: the unit tests that need neither the lift's headers (run.sh needs them) nor a file of the game.
-#   java  ThumbStickTest and TypedTest, with a JDK
+#   java  ThumbStickTest, TypedTest and GameFilesTest, with a JDK
 #   c     duo_secure_test, duo_board_test and steam_split_fuzz (for [seconds], 10 by default), with gcc, the address and
 #         undefined behaviour sanitizers, and zlib
 # Left out: duo_lua_gc_test (Lua from src/upstream), duo_net_fuzz (the lift), steam_link_test and steam_stats_test (the
@@ -14,9 +14,10 @@ cd "$(dirname "$0")"; O=$(mktemp -d); trap 'rm -rf "$O"' EXIT
 case ${1:-} in
   java)
     javac -encoding UTF-8 -d "$O" ../java/org/tboi/recomp/ThumbStick.java ../java/org/tboi/recomp/Typed.java \
-      ThumbStickTest.java TypedTest.java
+      ../java/org/tboi/recomp/GameFiles.java ThumbStickTest.java TypedTest.java GameFilesTest.java
     java -cp "$O" org.tboi.recomp.ThumbStickTest
-    java -cp "$O" org.tboi.recomp.TypedTest;;
+    java -cp "$O" org.tboi.recomp.TypedTest
+    java -cp "$O" org.tboi.recomp.GameFilesTest;;
   c)
     S="-g -O1 -fsanitize=address,undefined -fno-sanitize-recover=undefined -Wall -Wextra"
     gcc $S -I.. duo_secure_test.c ../duo_secure.c ../monocypher/monocypher.c -o "$O/secure"; "$O/secure"

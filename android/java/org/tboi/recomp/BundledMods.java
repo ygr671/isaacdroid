@@ -94,7 +94,7 @@ final class BundledMods {
         File mods = new File(root, "mods");
         mods.mkdirs();
         File record = new File(root, "isaacduo-mods.txt");      // every mod we have ever put there
-        String seen = record.exists() ? read(record) : "";
+        String seen = record.exists() ? GameFiles.read(record) : "";
         StringBuilder add = new StringBuilder();
         for (String[] m : list) {
             String folder = m[0], version = m[1];
@@ -102,19 +102,19 @@ final class BundledMods {
             boolean ours = mark.exists(), known = ("\n" + seen).contains("\n" + folder + "\n");
             if (dest.exists() && !ours) { Log.i(TAG, "mod " + folder + ": the player's own copy, left alone"); continue; }
             if (!dest.exists() && known) { Log.i(TAG, "mod " + folder + ": deleted by the player, not put back"); continue; }
-            if (ours && version.equals(read(mark).trim())) continue;
+            if (ours && version.equals(GameFiles.read(mark).trim())) continue;
             boolean off = new File(dest, "disable.it").exists();
             File tmp = new File(root, ".mod-copy");
-            deleteAll(tmp);
+            GameFiles.deleteAll(tmp);
             copyAssets(am, "mods/" + folder, tmp);
-            write(new File(tmp, MARK), version);
-            if (off) write(new File(tmp, "disable.it"), "");
-            deleteAll(dest);
+            GameFiles.write(new File(tmp, MARK), version);
+            if (off) GameFiles.write(new File(tmp, "disable.it"), "");
+            GameFiles.deleteAll(dest);
             if (!tmp.renameTo(dest)) throw new IOException("cannot move " + tmp + " to " + dest);
             if (!known) add.append(folder).append('\n');
             Log.i(TAG, "mod " + folder + " " + version + (ours ? " updated" : " installed") + (off ? " (kept off)" : ""));
         }
-        if (add.length() > 0) write(record, seen + add);
+        if (add.length() > 0) GameFiles.write(record, seen + add);
     }
 
     private static void copyAssets(AssetManager am, String from, File to) throws IOException {
@@ -138,37 +138,16 @@ final class BundledMods {
         if (done.exists()) return;
         File ini = new File(root, OPTIONS);
         if (ini.exists()) {
-            String s = read(ini);
+            String s = GameFiles.read(ini);
             String t = s.contains("ChargeBars=") ? s.replaceAll("ChargeBars=\\d+", "ChargeBars=1")
                                                  : s.replace("[Options]", "[Options]\nChargeBars=1");
-            if (!t.equals(s)) write(ini, t);
+            if (!t.equals(s)) GameFiles.write(ini, t);
         } else {
             // no options yet: the game fills in the rest with its defaults on its first run
             ini.getParentFile().mkdirs();
-            write(ini, "[Options]\nChargeBars=1\n");
+            GameFiles.write(ini, "[Options]\nChargeBars=1\n");
         }
-        write(done, "");
+        GameFiles.write(done, "");
         Log.i(TAG, "charge bars on");
-    }
-
-    /* ---- files ---------------------------------------------------------------------------------------------- */
-
-    static String read(File f) throws IOException {
-        try (InputStream in = new FileInputStream(f)) {
-            byte[] b = new byte[(int) f.length()];
-            int off = 0;
-            for (int n; off < b.length && (n = in.read(b, off, b.length - off)) > 0; ) off += n;
-            return new String(b, 0, off, StandardCharsets.UTF_8);
-        }
-    }
-
-    static void write(File f, String s) throws IOException {
-        try (OutputStream out = new FileOutputStream(f)) { out.write(s.getBytes(StandardCharsets.UTF_8)); }
-    }
-
-    static void deleteAll(File f) {
-        File[] in = f.listFiles();
-        if (in != null) for (File c : in) deleteAll(c);
-        f.delete();
     }
 }
