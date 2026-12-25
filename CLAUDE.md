@@ -16,6 +16,8 @@ Gardé : traducteur, couche Windows, rendu, son, contrôles, import, sauvegardes
   ouvrir sa PR, un pour fusionner. Ne jamais créer de release à la main : c'est la CI qui les fait.
 - Issues et PR uniquement sur `ygr671/isaacdroid`. Ne jamais rien envoyer vers `upstream` (espi0207), dont l'URL de push est
   `DISABLED`. Toujours passer `--repo ygr671/isaacdroid` à `gh`, qui peut sinon viser le dépôt parent du fork.
+- Sur GitHub, tout est en anglais : commits, titres et descriptions des issues et des PR. Le titre d'une PR suit Conventional
+  Commits, car il peut devenir celui du commit sur `main`.
 - **Tests** : tout changement de code apporte ou adapte ses tests, dans le même commit. La logique va dans des classes sans
   import `android.*`, testables sans appareil. Essayer chaque nouveau test sur un cas faux : il doit pouvoir échouer.
 - Jamais dans git : fichiers du jeu, `isaac-ng.exe`, code traduit ou « lifté », sauvegardes (`*.dat`), clé de signature.
