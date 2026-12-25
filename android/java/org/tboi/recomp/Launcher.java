@@ -73,7 +73,7 @@ public final class Launcher extends Activity {
     static final String ACTION_OPTIONS = "io.github.ygr671.isaacdroid.OPTIONS";
 
     private static final int PICK_GAME = 1, PICK_MOD = 2, PICK_SAVE_IN = 3, PICK_SAVE_OUT = 4, PICK_LOG = 5, PICK_MOD_ZIP = 6;
-    private static final int MAIN = 0, LANGUAGE = 1, MODS = 2, MORE = 3, TOGETHER = 4, STEAM = 5, LIBRARY = 6, COPIES = 7, LICENSES = 8;
+    private static final int MAIN = 0, LANGUAGE = 1, MODS = 2, MORE = 3, STEAM = 4, LIBRARY = 5, COPIES = 6, LICENSES = 7;
 
     // the console's case, its screens, its coral shell, the light of its eyes and its tears
     private static final int CASE = 0xFF33283A, DROP = 0xFF3D3146, SCREEN_TOP = 0xFF231829, SCREEN_LOW = 0xFF150D1A,
@@ -332,7 +332,7 @@ public final class Launcher extends Activity {
         int from = page;
         page = which;
         if (which != STEAM) stopAsking();
-        LinearLayout p = which == LANGUAGE ? languagePage() : which == MODS ? modsPage() : which == MORE ? morePage() : which == TOGETHER ? togetherPage() : which == STEAM ? steamPage() : which == LIBRARY ? libraryPage() : which == COPIES ? copiesPage() : which == LICENSES ? licensesPage() : mainPage();
+        LinearLayout p = which == LANGUAGE ? languagePage() : which == MODS ? modsPage() : which == MORE ? morePage() : which == STEAM ? steamPage() : which == LIBRARY ? libraryPage() : which == COPIES ? copiesPage() : which == LICENSES ? licensesPage() : mainPage();
         pages.removeAllViews();
         pages.addView(p);
         pages.scrollTo(0, 0);
@@ -344,8 +344,6 @@ public final class Launcher extends Activity {
         LinearLayout p = column();
         p.setGravity(Gravity.CENTER_VERTICAL);
         p.addView(tag(row(getString(R.string.row_language), null, value(GameLanguage.name(GameLanguage.current(this))), v -> show(LANGUAGE)), LANGUAGE));
-        p.addView(line());
-        p.addView(tag(row(getString(R.string.row_together), getString(R.string.row_together_help), arrow(0), v -> show(TOGETHER)), TOGETHER));
         p.addView(line());
         p.addView(tag(row(getString(R.string.row_steam), getString(SteamAccount.in(this) ? R.string.row_steam_in : R.string.row_steam_help), SteamAccount.in(this) ? value(SteamAccount.name(this)) : arrow(0), v -> show(STEAM)), STEAM));
         p.addView(line());
@@ -383,83 +381,12 @@ public final class Launcher extends Activity {
         return p;
     }
 
-    private LinearLayout togetherPage() {
-        LinearLayout p = subPage(R.string.row_together);
-        p.addView(row(getString(R.string.tog_name), null, value(Together.name(this)), v -> askName()));
-        p.addView(note(getString(R.string.tog_near)));
-        p.addView(note(getString(R.string.tog_same)));
-        p.addView(heading(R.string.tog_far));
-        boolean far = Together.far(this);
-        p.addView(toggle(getString(R.string.tog_far_on), getString(R.string.tog_far_help), far, true, on -> { Together.far(this, on); show(TOGETHER); }));
-        if (!far) return p;
-        p.addView(row(getString(R.string.tog_code), getString(R.string.tog_code_help), value(Together.code(this)), v -> shareCode()));
-        java.util.Map<String, String> friends = Together.friends(this);
-        for (java.util.Map.Entry<String, String> f : friends.entrySet())
-            p.addView(row(f.getValue(), f.getKey(), arrow(0), v -> askForget(f.getKey(), f.getValue())));
-        if (friends.size() < Together.FRIENDS_MAX) p.addView(buttons(button(R.string.tog_add, v -> askFriend())));
-        p.addView(note(getString(R.string.tog_refresh)));
-        p.addView(note(getString(R.string.tog_private)));
-        return p;
-    }
-
-    private android.widget.EditText field(String hint, String now, int type, int max) {
-        android.widget.EditText e = new android.widget.EditText(this);
-        e.setHint(hint);
-        e.setTypeface(plain);
-        e.setTextColor(CHALK);
-        e.setHintTextColor(DUST);
-        e.setBackgroundTintList(ColorStateList.valueOf(DUST));
-        e.setSingleLine(true);
-        e.setInputType(type);
-        e.setFilters(new android.text.InputFilter[] { new android.text.InputFilter.LengthFilter(max) });
-        if (now != null) { e.setText(now); e.setSelection(e.length()); }
-        return e;
-    }
-
     /** A question, dressed like the rest of the menu. */
     private AlertDialog ask(AlertDialog.Builder b) {
         Dress.Look k = new Dress.Look();
         k.title = k.strong = bold; k.body = plain; k.round = 14;
         k.back = SCREEN_TOP; k.line = BEZEL; k.words = CHALK; k.soft = DUST; k.call = SHELL; k.onCall = INK;
         return Dress.on(b.show(), k);
-    }
-
-    private AlertDialog.Builder ask(int title, android.widget.EditText... fields) {
-        LinearLayout l = column();
-        l.setPadding(dp(22), dp(8), dp(22), 0);
-        for (android.widget.EditText e : fields) l.addView(e);
-        return new AlertDialog.Builder(this).setTitle(title).setView(l).setNegativeButton(R.string.cancel, null);
-    }
-
-    private static final int WORDS = android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_CAP_WORDS | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS,
-            CODES = android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS | android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD;
-
-    private void askName() {
-        android.widget.EditText e = field(getString(R.string.tog_name), Together.name(this), WORDS, 16);
-        ask(ask(R.string.tog_name, e).setPositiveButton(R.string.save, (d, i) -> { Together.name(this, e.getText().toString()); show(TOGETHER); }));
-    }
-
-    private void askFriend() {
-        android.widget.EditText code = field(getString(R.string.tog_friend_code), null, CODES, 12), name = field(getString(R.string.tog_friend_name), null, WORDS, 24);
-        AlertDialog d = ask(ask(R.string.tog_add, code, name).setPositiveButton(R.string.save, null));
-        d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {         // it stays open until the code is good
-            String c = Together.readCode(code.getText().toString());
-            if (c == null || c.equals(Together.code(this))) { code.setError(getString(c == null ? R.string.tog_code_bad : R.string.tog_code_own)); code.requestFocus(); return; }
-            String n = name.getText().toString().trim();
-            Together.friend(this, c, n.isEmpty() ? c : n);
-            d.dismiss();
-            show(TOGETHER);
-        });
-    }
-
-    private void askForget(String code, String name) {
-        ask(new AlertDialog.Builder(this).setTitle(name).setMessage(getString(R.string.tog_forget_sure, code)).setNegativeButton(R.string.cancel, null)
-                .setPositiveButton(R.string.tog_forget, (d, i) -> { Together.friend(this, code, null); show(TOGETHER); }));
-    }
-
-    private void shareCode() {
-        Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, getString(R.string.tog_share, Together.code(this)));
-        startActivity(Intent.createChooser(i, getString(R.string.tog_code)));
     }
 
     // ---- the Steam account ---------------------------------------------------------------------------------------------

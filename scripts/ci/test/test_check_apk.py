@@ -51,17 +51,26 @@ class Apk(unittest.TestCase):
                 self.assertEqual(code, 1, err)
                 self.assertIn(f"{n}: taken out (R-04)", err)
         for x in ("Landroid/app/Presentation;", "android.app.Presentation", "Landroid/hardware/display/DisplayManager;",
-                  "android.hardware.display.DisplayManager", "setLaunchDisplayId", "createDisplayContext", "createWindowContext"):
+                  "android.hardware.display.DisplayManager", "setLaunchDisplayId", "createDisplayContext", "createWindowContext",
+                  "https://a.workers.dev", "stun.l.google.com:19302", "Landroid/net/wifi/WifiManager;",
+                  "netSetup", "netStatus", "netStun", "netFar", "netPunch"):
             with self.subTest(x):
                 code, err, _ = self.run_check(GOOD, classes=b"dex\n035\0..." + x.encode() + b"\0")
                 self.assertEqual(code, 1, err)
                 self.assertIn("classes.dex: has ", err)
-        for x in ("org.tboi.recomp.PanelBack", "android.permission.REORDER_TASKS"):
+        for x in ("org.tboi.recomp.PanelBack", "android.permission.REORDER_TASKS", "android.permission.ACCESS_WIFI_STATE",
+                  "android.permission.CHANGE_WIFI_MULTICAST_STATE", "android.permission.WAKE_LOCK", "com.example.permission.OTHER"):
             for how in ("utf-8", "utf-16-le"):
                 with self.subTest(x, how=how):
                     code, err, _ = self.run_check(GOOD, AndroidManifest=b"\3\0" + x.encode(how) + b"\0\0")
                     self.assertEqual(code, 1, err)
                     self.assertIn("AndroidManifest.xml: has ", err)
+
+    def test_the_only_permission(self):
+        for how in ("utf-8", "utf-16-le"):
+            with self.subTest(how):
+                code, err, _ = self.run_check(GOOD, AndroidManifest=b"\3\0" + "android.permission.INTERNET".encode(how) + b"\0\0")
+                self.assertEqual(code, 0, err)
 
 
 if __name__ == "__main__":
