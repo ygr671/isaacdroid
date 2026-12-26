@@ -128,7 +128,7 @@
     <string name="tc_done">Hecho</string>
     <string name="row_steam">Cuenta de Steam</string>
     <string name="row_steam_help">Solo si tienes el juego en Steam: tus logros, en tu cuenta.</string>
-    <string name="row_steam_in">Tus logros van a tu cuenta.</string>
+    <string name="row_steam_in">Tus logros y tu tiempo de juego van a tu cuenta.</string>
     <string name="steam_what">Inicia sesión solo si esta cuenta de Steam tiene el juego: los logros que te dé aquí llegarán a la cuenta.</string>
     <string name="steam_without">No lo necesitas para jugar. Sin cuenta basta con la carpeta del juego y todo funciona igual; solo te quedas sin los logros en Steam.</string>
     <string name="steam_no_game">Esta cuenta de Steam no tiene el juego, así que se ha cerrado la sesión y no se ha guardado nada. Puedes jugar igual.</string>
@@ -141,7 +141,7 @@
     <string name="steam_no_net">Steam no contesta. Comprueba la conexión e inténtalo otra vez.</string>
     <string name="steam_done">Sesión iniciada en Steam.</string>
     <string name="steam_cannot_keep">Este aparato no ha podido guardar la sesión de forma segura, así que no se ha guardado.</string>
-    <string name="steam_on">Los logros se envían solos, y se guardan mientras no haya conexión.</string>
+    <string name="steam_on">Los logros se envían solos, y se guardan mientras no haya conexión. El tiempo que juegas cuenta en Steam mientras el juego está en primer plano y hay conexión.</string>
     <string name="steam_again">Steam ya no acepta esta sesión. Ciérrala y vuelve a entrar; no se pierde nada de lo que has conseguido.</string>
     <string name="steam_not_owned">Esta cuenta no tiene el juego, así que no se envía nada.</string>
     <string name="steam_rules">Como en el PC, con mods que no sean Enhanced Boss Bars o External Item Descriptions el juego bloquea los logros hasta que venzas a Mamá. Desde aquí nunca se quita nada de tu cuenta.</string>

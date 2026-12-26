@@ -144,6 +144,7 @@ public class IsaacActivity extends Activity {
         super.onResume();
         ControlsView.readPadLayout(this);
         NativeBridge.setPaused(0);
+        SteamAccount.front(true);
         if (typing != null) typing.resume();
     }
 
@@ -160,6 +161,7 @@ public class IsaacActivity extends Activity {
         super.onPause();
         NativeBridge.setPaused(1);
         if (typing != null) typing.pause();
+        SteamAccount.front(false);
         SteamAccount.pause(this);
         controls.releaseAll();
     }
