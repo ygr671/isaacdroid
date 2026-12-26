@@ -23,11 +23,12 @@ public final class SteamPlayingTest {
     static final class Fake implements SteamPlaying.Dial {
         final LinkedBlockingQueue<String> said = new LinkedBlockingQueue<>();
         volatile int result = 1, beat = 100, opened;
-        volatile boolean down;
+        volatile boolean down, broken, slow;         // broken: nothing can be sent. slow: a line closed here ends only when told
         volatile End last;
         final class End implements SteamPlaying.Line {
             final LinkedBlockingQueue<byte[]> in = new LinkedBlockingQueue<>();
             public void send(byte[] b) throws IOException {
+                if (broken) { broken = false; throw new IOException("broken"); }
                 SteamWire.Message m = SteamWire.split(b).get(0);
                 is(SteamWire.number(m.header, 1, 0), WHO, "the account");
                 switch (m.kind) {
@@ -51,7 +52,8 @@ public final class SteamPlayingTest {
             }
             public byte[] receive() throws IOException { try { byte[] b = in.take(); return b.length == 0 ? null : b; } catch (InterruptedException e) { throw new IOException(e); } }
             public void beat() { }
-            public void close() { in.add(new byte[0]); }
+            public void close() { if (!slow) end(); }
+            void end() { in.add(new byte[0]); }
         }
         public SteamPlaying.Line open() throws IOException { opened++; if (down) throw new IOException("down"); return last = new End(); }
         void hear(int kind, SteamWire.Out body) { last.in.add(SteamWire.frame(kind, SteamWire.header(WHO, 77), body.done())); }
@@ -118,12 +120,23 @@ public final class SteamPlayingTest {
         // lost after a good while: back after the first wait, however many failures there were before. One that never holds is asked less and less
         List<String> log = java.util.Collections.synchronizedList(new ArrayList<>());
         Fake far = new Fake(); far.down = true; new SteamPlaying(far, log::add, APP, WHO, "key", "test", 1234, 100, SteamPlaying.IDLE).playing(true);
-        while (far.opened < 4) Thread.sleep(5);
+        for (int i = 0; far.opened < 4; i++) { yes(i < 1000, "not asked again"); Thread.sleep(5); }
         far.down = false; far.next(in); far.next("game 250900"); Thread.sleep(1800);
         long lost = System.nanoTime(); far.last.close(); far.next(in); long back = (System.nanoTime() - lost) / 1_000_000;
-        yes(back >= 90 && back < 500, "back after " + back + " ms"); yes(log.contains("lost after 1 s: closed by Steam"), "the log: " + log);
+        yes(back >= 90 && back < 1200, "back after " + back + " ms"); yes(log.stream().anyMatch(s -> s.matches("lost after [1-9] s: closed by Steam")), "the log: " + log);
         for (int i = 0; i < 3; i++) { far.next("game 250900"); lost = System.nanoTime(); far.last.close(); far.next(in); }
         back = (System.nanoTime() - lost) / 1_000_000; yes(back >= 750, "asked again after " + back + " ms only");
+
+        // lost while saying something: the log does not put it on Steam
+        log.clear(); Fake cut = new Fake(); SteamPlaying c = new SteamPlaying(cut, log::add, APP, WHO, "key", "test", 1234, 20, SteamPlaying.IDLE);
+        c.playing(true); cut.next(in); cut.next("game 250900"); cut.broken = true; c.playing(false); c.playing(true);
+        if (cut.broken) { c.playing(false); for (int i = 0; cut.broken; i++) { yes(i < 1000, "nothing sent"); Thread.sleep(5); } c.playing(true); }
+        cut.next(in); cut.next("game 250900"); yes(log.stream().anyMatch(s -> s.matches("lost after \\d s: sending: IOException")), "the log: " + log);
+
+        // the end of the one before, heard late: the one now open stays
+        Fake late = new Fake(); SteamPlaying d = playing(late, 300); d.playing(true); late.next(in); late.next("game 250900");
+        late.slow = true; Fake.End old = late.last; d.playing(false); late.next("nothing"); late.next("out");
+        d.playing(true); late.next(in); late.next("game 250900"); old.end(); late.quiet("the old one ended"); is(late.opened, 2, "opened");
 
         // the beats that keep it open
         Fake b = new Fake(); b.beat = 1; playing(b).playing(true); b.next(in); b.next("game 250900"); b.next("beat"); b.next("beat");

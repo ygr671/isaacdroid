@@ -98,7 +98,12 @@ final class SteamPlaying {
             Thread t = new Thread(() -> listen(line), "steam-listening");
             t.setDaemon(true);
             t.start();
-            return keep(line, header, beat);
+            try { return keep(line, header, beat); }
+            catch (IOException | RuntimeException e) {
+                // before the line is closed here, which its listener would take for Steam's doing
+                synchronized (this) { if (!ended) { why = "sending: " + e.getClass().getSimpleName(); open = null; } }
+                throw e;
+            }
         } finally { line.close(); }
     }
 
