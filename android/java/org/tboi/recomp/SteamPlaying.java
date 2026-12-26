@@ -28,6 +28,9 @@ final class SteamPlaying {
     private boolean want, told, running, over;       // over: Steam will not have it, asking again would change nothing
     private boolean ended, blocked, stale;           // of the connection now open. blocked: the account plays elsewhere
     private long since;                              // when the game left the front
+    private Line open;                               // the connection now open: one that ends late says nothing about the next
+    private long signed;                             // when the connection now open was signed in, 0 before that
+    private String why;                              // how it ended
 
     SteamPlaying(Dial dial, Log log, int app, long account, String token, String device, int process, long retry, long idle) {
         this.dial = dial; this.log = log; this.app = app; this.account = account; this.token = token; this.device = device; this.process = process; this.retry = retry; this.idle = idle;
@@ -51,9 +54,20 @@ final class SteamPlaying {
         int fails = 0;
         while (true) {
             synchronized (this) { if (!want || over) { running = false; return; } }
-            try { if (talk()) fails = 0; } catch (IOException | RuntimeException e) { log.say("no connection: " + e.getClass().getSimpleName()); if (fails < 5) fails++; }
+            long rest = 0;
+            synchronized (this) { signed = 0; why = null; open = null; }
+            try { if (talk()) fails = 0; }
+            catch (IOException | RuntimeException e) {
+                synchronized (this) {
+                    long held = signed == 0 ? 0 : System.currentTimeMillis() - signed;
+                    log.say(why == null ? "no connection: " + e.getClass().getSimpleName() : "lost after " + held / 1000 + " s: " + why);
+                    if (held > retry << fails) fails = 0;               // it was a good one: a long game does not wait longer each time
+                }
+                rest = retry << fails;
+                if (fails < 5) fails++;
+            }
             synchronized (this) {
-                long until = System.currentTimeMillis() + (fails == 0 ? 0 : retry << fails), left;
+                long until = System.currentTimeMillis() + rest, left;
                 while (want && !over && (left = until - System.currentTimeMillis()) > 0) pause(left);
             }
         }
@@ -80,7 +94,7 @@ final class SteamPlaying {
             }
             byte[] header = SteamWire.header(account, SteamWire.number(in.header, 2, 0));
             long beat = Math.max(1, SteamWire.number(in.body, 3, 9)) * 1000;
-            synchronized (this) { ended = blocked = told = stale = false; }
+            synchronized (this) { ended = blocked = told = stale = false; signed = System.currentTimeMillis(); open = line; }
             Thread t = new Thread(() -> listen(line), "steam-listening");
             t.setDaemon(true);
             t.start();
@@ -125,10 +139,11 @@ final class SteamPlaying {
     }
 
     private void listen(Line line) {
+        String how = "closed by Steam";
         try {
             for (byte[] b; (b = line.receive()) != null; ) for (SteamWire.Message m : SteamWire.split(b)) heard(m);
-        } catch (IOException | RuntimeException e) { /* closed here, or lost: the same */ }
-        synchronized (this) { ended = true; notifyAll(); }
+        } catch (IOException | RuntimeException e) { how = e.getClass().getSimpleName(); }
+        synchronized (this) { if (open == line) { ended = true; why = how; notifyAll(); } }
     }
 
     private synchronized void heard(SteamWire.Message m) throws IOException {

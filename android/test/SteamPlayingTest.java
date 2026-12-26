@@ -115,6 +115,16 @@ public final class SteamPlayingTest {
         // no network when the game starts, then there is
         Fake off = new Fake(); off.down = true; playing(off).playing(true); off.quiet("no network"); off.down = false; off.next(in); off.next("game 250900");
 
+        // lost after a good while: back after the first wait, however many failures there were before. One that never holds is asked less and less
+        List<String> log = java.util.Collections.synchronizedList(new ArrayList<>());
+        Fake far = new Fake(); far.down = true; new SteamPlaying(far, log::add, APP, WHO, "key", "test", 1234, 100, SteamPlaying.IDLE).playing(true);
+        while (far.opened < 4) Thread.sleep(5);
+        far.down = false; far.next(in); far.next("game 250900"); Thread.sleep(1800);
+        long lost = System.nanoTime(); far.last.close(); far.next(in); long back = (System.nanoTime() - lost) / 1_000_000;
+        yes(back >= 90 && back < 500, "back after " + back + " ms"); yes(log.contains("lost after 1 s: closed by Steam"), "the log: " + log);
+        for (int i = 0; i < 3; i++) { far.next("game 250900"); lost = System.nanoTime(); far.last.close(); far.next(in); }
+        back = (System.nanoTime() - lost) / 1_000_000; yes(back >= 750, "asked again after " + back + " ms only");
+
         // the beats that keep it open
         Fake b = new Fake(); b.beat = 1; playing(b).playing(true); b.next(in); b.next("game 250900"); b.next("beat"); b.next("beat");
     }
