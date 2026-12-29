@@ -158,6 +158,7 @@ final class Files {
             }
             List<Doc> packs = languages(here);
             if (packs.isEmpty()) return new Result(false, c.getString(R.string.imp_nothing));
+            if (outdated(c)) return new Result(false, c.getString(R.string.imp_version, GameImage.VERSION));
             if (!installed(c)) return new Result(false, c.getString(R.string.imp_whole_folder));
             long total = 0;
             for (Doc d : packs) total += d.size;
