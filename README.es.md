@@ -22,7 +22,7 @@ el juego a Android. Sin ese trabajo, y los proyectos que hay detrás, este no ex
 - **Tu tiempo de juego cuenta en Steam** con esa cuenta, mientras el juego está en primer plano y hay conexión.
 - **Tus propios mods**, añadidos desde una carpeta en el menú de inicio, donde también se pueden desactivar y quitar. La app no descarga ninguno.
 - **Los logros siguen activos** con los dos mods con los que se entiende: Enhanced Boss Bars y External Item Descriptions.
-- **La partida se guarda al salir de la app**, no solo al empezar cada piso.
+- **La partida se guarda al salir de la app**, no solo al empezar cada piso (un ajuste, activado al principio).
 - **Cinco idiomas:** español, inglés, francés, alemán y ruso, en el menú de inicio. El juego pone su propia traducción, y también la japonesa, la coreana y la china.
 - **Un menú de inicio** con el idioma, los mods, las partidas, la imagen y los botones táctiles.
 
@@ -64,8 +64,8 @@ Conviene saber:
   encontrar aparatos en la misma red: le responde la biblioteca nativa, que sigue siendo la de TboiDroid Duo. Se irá en una versión posterior, cuando se recompile.
 - Con mods que no sean Enhanced Boss Bars o External Item Descriptions, el juego bloquea los logros hasta que venzas a Mamá, como en PC.
 - Los mods que necesitan REPENTOGON, que se añade al juego de Windows, aquí hacen poco o nada. El menú te dice cuáles son.
-- Muchos mods a la vez lo hacen más lento: con unos treinta, unos 45 fps en una sala corriente en una AYN Thor.
-- En otros idiomas, parte del menú principal sigue en inglés.
+- Muchos mods a la vez lo hacen más lento: con unos treinta, unos 45 fps en una sala corriente en una AYN Thor, medidos con TboiDroid Duo.
+- En otros idiomas, parte del menú principal del propio juego sigue en inglés.
 
 ## Instalar y jugar
 
@@ -77,9 +77,9 @@ Conviene saber:
 4. Toca **Jugar**. La primera vez prepara el juego a partir de tu copia (con una barra de progreso; unos 12 segundos en una AYN
    Thor).
 
-Para traer tu progreso, copia `rep+persistentgamedata1.dat` de *Steam\userdata\\<un número>\250900\remote* (o, si no usas la nube
-de Steam, de *Documentos\My Games\Binding of Isaac Repentance+*) e impórtalo en **Más opciones**. También vale una partida de
-Rebirth, Afterbirth, Afterbirth+ o Repentance: el juego la convierte. La aplicación guarda copias de tu progreso mientras juegas; **Progreso anterior**, ahí mismo, recupera una.
+Para traer tu progreso, copia `rep+persistentgamedata1.dat` de `Steam\userdata\<un número>\250900\remote` (o, si no usas la nube
+de Steam, de `Documentos\My Games\Binding of Isaac Repentance+`) e impórtalo en **Más opciones**. También vale una partida de
+Rebirth, Afterbirth, Afterbirth+ o Repentance: el juego la convierte. La aplicación guarda una copia de tu progreso al abrirse el juego, si hay algo nuevo; **Progreso anterior**, ahí mismo, recupera una.
 Activa **Abrir el juego directamente** para saltarte el menú de inicio; toca la pantalla o pulsa un botón mientras
 se abre para volver a él.
 

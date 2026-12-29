@@ -22,7 +22,7 @@ Android. Without that work, and the projects behind it, this one would not exist
 - **Your play time counts on Steam** with that account, while the game is in front and there is a connection.
 - **Your own mods**, added from a folder in the start menu, where they can be turned off and removed too. The app downloads none.
 - **Achievements stay on** with the two mods it gets along with: Enhanced Boss Bars and External Item Descriptions.
-- **Your run is saved when you leave the app**, not only at the start of each floor.
+- **Your run is saved when you leave the app**, not only at the start of each floor (a setting, on at first).
 - **Five languages:** English, Spanish, French, German and Russian, in the start menu. The game brings its own translation, and the Japanese, Korean and Chinese ones too.
 - **A start menu** with the language, mods, save files, picture and touch buttons.
 
@@ -64,8 +64,8 @@ Good to know:
   find devices on the same network: the native library, still TboiDroid Duo's, answers it. It goes in a later version, when that library is rebuilt.
 - With mods other than Enhanced Boss Bars and External Item Descriptions, the game holds achievements back until you beat Mom, as it does on PC.
 - Mods that need REPENTOGON, which adds itself to the Windows game, do little or nothing here. The menu tells you which ones.
-- Many mods at once make it slower: with some thirty, about 45 fps in an ordinary room on an AYN Thor.
-- With a language other than English, part of the main menu stays in English.
+- Many mods at once make it slower: with some thirty, about 45 fps in an ordinary room on an AYN Thor, measured with TboiDroid Duo.
+- With a language other than English, part of the game's own main menu stays in English.
 
 ## Install and play
 
@@ -76,9 +76,9 @@ Good to know:
 3. Open IsaacDroid, tap **Import files** and pick the folder. You can delete the copy afterwards.
 4. Tap **Play**. The first time it prepares the game from your copy (a progress bar; about 12 seconds on an AYN Thor).
 
-To bring your progress, copy `rep+persistentgamedata1.dat` from *Steam\userdata\\<a number>\250900\remote* (or, if you do not use
-Steam Cloud, from *Documents\My Games\Binding of Isaac Repentance+*) and import it in **More options**. A save of Rebirth,
-Afterbirth, Afterbirth+ or Repentance works too: the game converts it. The app keeps copies of your progress as you play; **Earlier progress**, there too, puts one back.
+To bring your progress, copy `rep+persistentgamedata1.dat` from `Steam\userdata\<a number>\250900\remote` (or, if you do not use
+Steam Cloud, from `Documents\My Games\Binding of Isaac Repentance+`) and import it in **More options**. A save of Rebirth,
+Afterbirth, Afterbirth+ or Repentance works too: the game converts it. The app keeps a copy of your progress when the game opens, if there is something new; **Earlier progress**, there too, puts one back.
 Turn on **Open the game directly** to skip the start menu; tap the screen or press a button while it
 opens to get it back.
 
@@ -108,7 +108,7 @@ The native libraries are not built here: the script downloads the official TboiD
 from it untouched. Their source is [that version's](https://github.com/espi0207/tboidroid-duo/tree/v0.3.0). Building them from this
 repository is planned for v1.1.0.
 
-The tests: `android/test/ci.sh java`, `android/test/ci.sh c`, and `cargo test` in `translator/`.
+The tests: `android/test/ci.sh java` and `android/test/ci.sh c`.
 
 ## How it works
 

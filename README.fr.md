@@ -23,7 +23,7 @@ Android. Sans ce travail, et les projets dont il part, celui-ci n'existerait pas
 - **Tes propres mods**, ajoutés depuis un dossier dans le menu de démarrage, où tu peux aussi les désactiver et les retirer. L'appli
   n'en télécharge aucun.
 - **Les succès restent actifs** avec les deux mods avec lesquels elle s'entend : Enhanced Boss Bars et External Item Descriptions.
-- **Ta partie est sauvegardée quand tu quittes l'appli**, pas seulement au début de chaque étage.
+- **Ta partie est sauvegardée quand tu quittes l'appli**, pas seulement au début de chaque étage (un réglage, activé au départ).
 - **Cinq langues** dans le menu de démarrage : français, anglais, espagnol, allemand et russe. Le jeu apporte sa propre
   traduction, et aussi celles en japonais, en coréen et en chinois.
 - **Un menu de démarrage** avec la langue, les mods, les sauvegardes, l'image et les commandes tactiles.
@@ -68,8 +68,9 @@ Bon à savoir :
 - Avec un mod autre qu'Enhanced Boss Bars ou External Item Descriptions, le jeu bloque les succès jusqu'à ce que tu battes Maman,
   comme sur PC.
 - Les mods qui ont besoin de REPENTOGON, qui s'ajoute au jeu Windows, ne font ici presque rien. Le menu te dit lesquels.
-- Beaucoup de mods à la fois ralentissent le jeu : avec une trentaine, environ 45 i/s dans une salle ordinaire sur une AYN Thor.
-- Dans une autre langue que l'anglais, une partie du menu principal reste en anglais.
+- Beaucoup de mods à la fois ralentissent le jeu : avec une trentaine, environ 45 i/s dans une salle ordinaire sur une AYN Thor, mesurés
+  avec TboiDroid Duo.
+- Dans une autre langue que l'anglais, une partie du menu principal du jeu lui-même reste en anglais.
 
 ## Installer et jouer
 
@@ -81,10 +82,10 @@ Bon à savoir :
 4. Touche **Jouer**. La première fois, l'appli prépare le jeu à partir de ta copie (avec une barre de progression ; environ
    12 secondes sur une AYN Thor).
 
-Pour apporter ta progression, copie `rep+persistentgamedata1.dat` depuis *Steam\userdata\\<un nombre>\250900\remote* (ou, sans Steam
-Cloud, depuis *Documents\My Games\Binding of Isaac Repentance+*) et importe-le dans **Plus d'options**. Une sauvegarde de Rebirth,
-Afterbirth, Afterbirth+ ou Repentance marche aussi : le jeu la convertit. L'appli garde des copies de ta progression au fil de tes
-parties ; **Progression d'avant**, au même endroit, en remet une.
+Pour apporter ta progression, copie `rep+persistentgamedata1.dat` depuis `Steam\userdata\<un nombre>\250900\remote` (ou, sans Steam
+Cloud, depuis `Documents\My Games\Binding of Isaac Repentance+`) et importe-le dans **Plus d'options**. Une sauvegarde de Rebirth,
+Afterbirth, Afterbirth+ ou Repentance marche aussi : le jeu la convertit. L'appli garde une copie de ta progression à l'ouverture
+du jeu, s'il y a du nouveau ; **Progression d'avant**, au même endroit, en remet une.
 Active **Ouvrir le jeu directement** pour sauter le menu de démarrage ; touche l'écran ou appuie sur un bouton pendant l'ouverture
 pour le retrouver.
 
@@ -115,7 +116,7 @@ SHA-256 et les en extrait sans y toucher. Leur code source est
 [celui de cette version](https://github.com/espi0207/tboidroid-duo/tree/v0.3.0). Leur compilation depuis ce dépôt est prévue pour la
 v1.1.0.
 
-Les tests : `android/test/ci.sh java`, `android/test/ci.sh c`, et `cargo test` dans `translator/`.
+Les tests : `android/test/ci.sh java` et `android/test/ci.sh c`.
 
 ## Comment ça marche
 
