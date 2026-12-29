@@ -31,6 +31,19 @@ final class GameFiles {
         try (OutputStream out = new FileOutputStream(f)) { out.write(s.getBytes(StandardCharsets.UTF_8)); }
     }
 
+    /** The file is replaced once all of it is copied: until then, and if that fails, the one that was there stays. */
+    static void copy(InputStream in, File to) throws IOException {
+        to.getParentFile().mkdirs();
+        File part = new File(to.getPath() + ".part");
+        try {
+            try (OutputStream o = new FileOutputStream(part)) {
+                byte[] b = new byte[1 << 18];
+                for (int n; (n = in.read(b)) > 0; ) o.write(b, 0, n);
+            }
+            if (!part.renameTo(to)) throw new IOException(to.getName());
+        } finally { part.delete(); }
+    }
+
     /** With everything in it. A link goes, and what it points to stays. */
     static void deleteAll(File f) {
         File[] in = java.nio.file.Files.isSymbolicLink(f.toPath()) ? null : f.listFiles();

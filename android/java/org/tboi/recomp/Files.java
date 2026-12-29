@@ -23,13 +23,18 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
+import org.tboi.recomp.GameImport.Copier;
+import org.tboi.recomp.GameImport.Doc;
+import static org.tboi.recomp.GameImport.child;
+import static org.tboi.recomp.GameImport.treeSize;
+
 /** Isaac Duo: what the start menu does with files: the game's, the languages', the mods' and the saves. */
 final class Files {
     static final class Result {
         final boolean ok; final String message;
         Result(boolean ok, String message) { this.ok = ok; this.message = message; }
     }
-    interface Progress { void at(String file, int percent); }
+    interface Progress extends GameImport.Step { }
 
     private Files() { }
 
@@ -62,15 +67,7 @@ final class Files {
         return n;
     }
 
-    static void copy(InputStream in, File to) throws IOException {
-        to.getParentFile().mkdirs();
-        File part = new File(to.getPath() + ".part");
-        try (OutputStream o = new FileOutputStream(part)) {
-            byte[] b = new byte[1 << 18];
-            for (int n; (n = in.read(b)) > 0; ) o.write(b, 0, n);
-        }
-        if (!part.renameTo(to)) { part.delete(); throw new IOException(to.getName()); }
-    }
+    static void copy(InputStream in, File to) throws IOException { GameFiles.copy(in, to); }
 
     static String name(ContentResolver cr, Uri u) {
         try (Cursor c = cr.query(u, new String[] { OpenableColumns.DISPLAY_NAME }, null, null, null)) {
@@ -81,21 +78,19 @@ final class Files {
 
     // ---- a picked folder ---------------------------------------------------------------------------------
 
-    static final class Doc {
-        String id, name; long size; boolean dir;
-    }
-
     private static List<Doc> list(ContentResolver cr, Uri tree, String id) {
         List<Doc> out = new ArrayList<>();
         try (Cursor c = cr.query(DocumentsContract.buildChildDocumentsUriUsingTree(tree, id), new String[] {
                 DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME,
-                DocumentsContract.Document.COLUMN_MIME_TYPE, DocumentsContract.Document.COLUMN_SIZE }, null, null, null)) {
+                DocumentsContract.Document.COLUMN_MIME_TYPE, DocumentsContract.Document.COLUMN_SIZE,
+                DocumentsContract.Document.COLUMN_LAST_MODIFIED }, null, null, null)) {
             while (c != null && c.moveToNext()) {
                 Doc d = new Doc();
                 d.id = c.getString(0);
                 d.name = c.getString(1);
                 d.dir = DocumentsContract.Document.MIME_TYPE_DIR.equals(c.getString(2));
                 d.size = c.isNull(3) ? 0 : c.getLong(3);
+                d.modified = c.isNull(4) ? 0 : c.getLong(4);
                 // a name is one name: nothing that climbs out of the folder it is copied to
                 if (d.name == null || d.name.isEmpty() || d.name.contains("/") || d.name.equals("..") || d.name.equals(".")) continue;
                 out.add(d);
@@ -104,38 +99,11 @@ final class Files {
         return out;
     }
 
-    private static Doc child(List<Doc> in, String name) {
-        for (Doc d : in) if (d.name.equalsIgnoreCase(name)) return d;
-        return null;
-    }
-
-    private static long treeSize(ContentResolver cr, Uri tree, Doc d) {
-        if (!d.dir) return d.size;
-        long n = 0;
-        for (Doc x : list(cr, tree, d.id)) n += treeSize(cr, tree, x);
-        return n;
-    }
-
-    private static final class Copier {
-        final ContentResolver cr; final Uri tree; final Progress p; final long total; long done;
-        Copier(ContentResolver cr, Uri tree, long total, Progress p) { this.cr = cr; this.tree = tree; this.total = Math.max(1, total); this.p = p; }
-        void copy(Doc d, File to) throws IOException {
-            if (d.dir) {
-                to.mkdirs();
-                for (Doc x : list(cr, tree, d.id)) copy(x, new File(to, x.name));
-                return;
-            }
-            p.at(d.name, (int) (done * 100 / total));
-            // a file already there with the same size stays: an import that was cut short goes on where it stopped
-            if (!(to.isFile() && to.length() == d.size && d.size > 0)) {
-                try (InputStream in = cr.openInputStream(DocumentsContract.buildDocumentUriUsingTree(tree, d.id))) {
-                    if (in == null) throw new IOException(d.name);
-                    Files.copy(in, to);
-                }
-            }
-            done += d.size;
-            p.at(d.name, (int) (done * 100 / total));
-        }
+    private static GameImport.Source source(ContentResolver cr, Uri tree) {
+        return new GameImport.Source() {
+            @Override public List<Doc> list(String id) { return Files.list(cr, tree, id); }
+            @Override public InputStream open(String id) throws IOException { return cr.openInputStream(DocumentsContract.buildDocumentUriUsingTree(tree, id)); }
+        };
     }
 
     // What the game reads from its folder. The rest of a Steam copy (repentance.a, Windows' libraries...) it never opens.
@@ -173,12 +141,14 @@ final class Files {
             List<Doc> ready = find(cr, tree, top, 1, "isaac.segs.bin", "guest");
             if (ready != null) {
                 Doc segs = child(ready, "isaac.segs.bin"), guest = child(ready, "guest");
-                long total = segs.size + treeSize(cr, tree, guest);
+                long total = segs.size + treeSize(source(cr, tree), guest);
                 Result no = space(c, dest, total + (90L << 20));      // and the translated program
                 if (no != null) return no;
-                Copier k = new Copier(cr, tree, total, p);
+                GameImport.Done done = new GameImport.Done(dest, GameImage.LIBRARY);
+                Copier k = new Copier(source(cr, tree), done, total, p);
                 k.copy(guest, new File(dest, "guest"));
                 k.copy(segs, new File(dest, "isaac.segs.bin"));          // last: with it in place the game counts as there
+                done.end();
                 return ready(c, p);
             }
             List<Doc> steam = find(cr, tree, top, 2, "isaac-ng.exe", "resources");
@@ -195,7 +165,7 @@ final class Files {
             if (!installed(c)) return new Result(false, c.getString(R.string.imp_whole_folder));
             long total = 0;
             for (Doc d : packs) total += d.size;
-            Copier k = new Copier(cr, tree, total, p);
+            Copier k = new Copier(source(cr, tree), null, total, p);
             StringBuilder names = new StringBuilder();
             for (Doc d : packs) {
                 k.copy(d, new File(dest, "guest/resources/packed/" + d.name.toLowerCase(Locale.ROOT)));
@@ -252,18 +222,20 @@ final class Files {
             take.add(d);
         }
         take.addAll(languages(packed));
-        long total = treeSize(cr, tree, scripts);
+        long total = treeSize(source(cr, tree), scripts);
         for (Doc d : take) total += d.size;
         Result no = space(c, dest, total + (90L << 20));      // and the translated program
         if (no != null) return no;
 
         File guest = new File(dest, "guest"), segs = new File(dest, "isaac.segs.bin");
-        Copier k = new Copier(cr, tree, total, p);
+        GameImport.Done done = new GameImport.Done(dest, GameImage.LIBRARY);
+        Copier k = new Copier(source(cr, tree), done, total, p);
         k.copy(scripts, new File(guest, "resources/scripts"));
         for (Doc d : take) k.copy(d, new File(guest, "resources/packed/" + d.name.toLowerCase(Locale.ROOT)));
         Doc path = child(steam, "savedatapath.txt");                     // only informative, but the game looks at it
         if (path != null) k.copy(path, new File(guest, path.name));
         copy(new java.io.ByteArrayInputStream(GameImage.segments(program)), segs);       // last: with it the game counts as there
+        done.end();
         return ready(c, p);
     }
 
@@ -286,8 +258,8 @@ final class Files {
             } else for (Doc d : top) if (d.dir && child(list(cr, tree, d.id), "metadata.xml") != null) found.add(d);
             if (found.isEmpty()) return new Result(false, c.getString(R.string.mod_bad));
             long total = 0;
-            for (Doc d : found) total += treeSize(cr, tree, d);
-            Copier k = new Copier(cr, tree, total, p);
+            for (Doc d : found) total += treeSize(source(cr, tree), d);
+            Copier k = new Copier(source(cr, tree), null, total, p);
             StringBuilder names = new StringBuilder();
             for (Doc d : found) {
                 k.copy(d, new File(root(c), "mods/" + d.name));
