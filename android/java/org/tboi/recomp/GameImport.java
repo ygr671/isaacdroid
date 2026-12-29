@@ -9,9 +9,11 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.LongPredicate;
 
 /** Copying the game out of a picked folder. No android.* import: android/test/GameImportTest.java runs it on folders of
  *  the computer; the folders Android gives are read by Files. */
@@ -97,6 +99,32 @@ final class GameImport {
             }
             done += d.size;
             p.at(d.name, (int) (done * 100 / total));
+        }
+    }
+
+    enum End { COPIED, OTHER_VERSION, NO_ROOM }
+
+    /** A folder already prepared, with its isaac.segs.bin and its guest folder. Its version and the room for it (`room`, from
+     *  its size) are looked at before anything is written: the game that is there stays as it was if this one is refused. */
+    static End prepared(Source s, Doc segs, Doc guest, File dest, LongPredicate room, Step p) throws IOException {
+        if (!GameImage.current(start(s, segs))) return End.OTHER_VERSION;
+        long total = segs.size + treeSize(s, guest);
+        if (!room.test(total)) return End.NO_ROOM;
+        Done done = new Done(dest, GameImage.LIBRARY);
+        Copier k = new Copier(s, done, total, p);
+        k.copy(guest, new File(dest, "guest"));
+        k.copy(segs, new File(dest, "isaac.segs.bin"));          // last: with it in place the game counts as there
+        done.end();
+        return End.COPIED;
+    }
+
+    private static byte[] start(Source s, Doc d) throws IOException {
+        try (InputStream in = s.open(d.id)) {
+            if (in == null) throw new IOException(d.name);
+            byte[] b = new byte[GameImage.START];
+            int have = 0;
+            for (int n; have < b.length && (n = in.read(b, have, b.length - have)) > 0; ) have += n;
+            return Arrays.copyOf(b, have);
         }
     }
 }

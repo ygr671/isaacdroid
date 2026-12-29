@@ -32,6 +32,7 @@ final class GameImage {
     static final int MADE = 0x6b2e00d5;
     static final String LIBRARY = "isaac-" + VERSION;
     private static final int ZERO_RUN = 256;
+    static final int START = 1 << 16;                    // the program's headers are the first segments
 
     private GameImage() { }
 
@@ -46,13 +47,20 @@ final class GameImage {
     /** Whether an isaac.segs.bin was made from that version: one from before an update of the app may be there still. */
     static boolean current(File segs) {
         try (java.io.RandomAccessFile f = new java.io.RandomAccessFile(segs, "r")) {
-            byte[] b = new byte[(int) Math.min(f.length(), 1 << 16)];            // the program's headers are the first segments
+            byte[] b = new byte[(int) Math.min(f.length(), START)];
             f.readFully(b);
+            return current(b);
+        } catch (IOException none) { return false; }
+    }
+
+    /** The same, from its first START bytes, or all of it if it has less. */
+    static boolean current(byte[] b) {
+        try {
             ByteBuffer d = ByteBuffer.wrap(b).order(ByteOrder.LITTLE_ENDIAN);
             if (d.getInt(0) != 0x474d5349) return false;                         // "ISMG"
             int base = d.getInt(12);
             return at(d, base + at(d, base + 0x3c) + 8) == MADE;
-        } catch (IOException | RuntimeException none) { return false; }
+        } catch (RuntimeException none) { return false; }
     }
 
     /** Four bytes of the program's memory; those that are not stored are zeros. */

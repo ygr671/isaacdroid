@@ -140,15 +140,11 @@ final class Files {
             File dest = root(c);
             List<Doc> ready = find(cr, tree, top, 1, "isaac.segs.bin", "guest");
             if (ready != null) {
-                Doc segs = child(ready, "isaac.segs.bin"), guest = child(ready, "guest");
-                long total = segs.size + treeSize(source(cr, tree), guest);
-                Result no = space(c, dest, total + (90L << 20));      // and the translated program
-                if (no != null) return no;
-                GameImport.Done done = new GameImport.Done(dest, GameImage.LIBRARY);
-                Copier k = new Copier(source(cr, tree), done, total, p);
-                k.copy(guest, new File(dest, "guest"));
-                k.copy(segs, new File(dest, "isaac.segs.bin"));          // last: with it in place the game counts as there
-                done.end();
+                Result[] no = { null };
+                GameImport.End end = GameImport.prepared(source(cr, tree), child(ready, "isaac.segs.bin"), child(ready, "guest"), dest,
+                        total -> (no[0] = space(c, dest, total + (90L << 20))) == null, p);      // and the translated program
+                if (end == GameImport.End.OTHER_VERSION) return new Result(false, c.getString(R.string.imp_version, GameImage.VERSION));
+                if (end == GameImport.End.NO_ROOM) return no[0];
                 return ready(c, p);
             }
             List<Doc> steam = find(cr, tree, top, 2, "isaac-ng.exe", "resources");

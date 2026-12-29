@@ -68,7 +68,7 @@ public final class GameImportTest {
 
     public static void main(String[] x) throws Exception {
         top = java.nio.file.Files.createTempDirectory("gameimport").toFile();
-        try { sameSize(); cutShort(); } finally { GameFiles.deleteAll(top); }
+        try { sameSize(); cutShort(); prepared(); } finally { GameFiles.deleteAll(top); }
         System.out.println("GameImportTest: ok");
     }
 
@@ -106,5 +106,39 @@ public final class GameImportTest {
         run(old, to, "1", "c");
         File list = new File(to, ".importing"); String s = GameFiles.read(list); GameFiles.write(list, s.substring(0, s.length() - 1));
         is(run(old, to, "1", "c"), Arrays.asList("b", "c")); is(run(old, to, "1", ""), Arrays.asList("c", "d"));
+    }
+
+    static final int BEFORE = 0x6b0775bf;                // when the program of v1.9.7.20 was made
+
+    /** A folder already prepared, with the program made at that time (GameImageTest makes it: nothing of the game). */
+    static File folder(String name, String text, int made) throws IOException {
+        File d = dir(name);
+        put(d, "guest/resources/packed/afterbirthp.a", text);
+        java.nio.file.Files.write(new File(d, "isaac.segs.bin").toPath(), GameImage.segments(GameImageTest.exe(made)));
+        return d;
+    }
+
+    static GameImport.End prepared(File from, File to, boolean room) throws IOException {
+        return GameImport.prepared(new Folder(), Folder.doc(new File(from, "isaac.segs.bin")), Folder.doc(new File(from, "guest")), to, total -> {
+            yes(total > new File(from, "isaac.segs.bin").length(), "the size: " + total); return room; }, (f, percent) -> { });
+    }
+
+    static void prepared() throws Exception {
+        File good = folder("good", "good", GameImage.MADE), other = folder("other", "other", BEFORE), to = folder("to", "mine", GameImage.MADE);
+        put(to, "saves/keep", "x");
+        String before = all(to);
+        is(prepared(other, to, true), GameImport.End.OTHER_VERSION); is(all(to), before);
+        java.nio.file.Files.write(new File(other, "isaac.segs.bin").toPath(), new byte[0]);
+        is(prepared(other, to, true), GameImport.End.OTHER_VERSION); is(all(to), before);
+        is(prepared(good, to, false), GameImport.End.NO_ROOM); is(all(to), before);
+        File none = new File(top, "none");
+        is(prepared(folder("other", "other", BEFORE), none, true), GameImport.End.OTHER_VERSION); yes(!none.exists(), "a folder for nothing");
+
+        // the right one, over a game of the version before, and with no game there
+        to = folder("to", "past", BEFORE); put(to, "saves/keep", "x");
+        is(prepared(good, to, true), GameImport.End.COPIED); is(all(new File(to, "guest")), all(new File(good, "guest")));
+        yes(GameImage.current(new File(to, "isaac.segs.bin")), "still the version before"); is(GameFiles.read(new File(to, "saves/keep")), "x");
+        yes(!new File(to, ".importing").exists(), "the list is still there");
+        is(prepared(good, none, true), GameImport.End.COPIED); is(all(none), all(good));
     }
 }
