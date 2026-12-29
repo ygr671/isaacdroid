@@ -1,5 +1,6 @@
 /* TboiDroid Duo, Copyright (C) 2026 espi0207 <https://github.com/espi0207/tboidroid-duo>
- * SPDX-License-Identifier: GPL-3.0-only */
+ * SPDX-License-Identifier: GPL-3.0-only
+ * Changed for IsaacDroid: putting other progress back sets the run aside (Runs.change). */
 package org.tboi.recomp;
 
 import android.content.Context;
