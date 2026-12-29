@@ -313,7 +313,7 @@ public final class Launcher extends Activity {
         play.setAlpha(ok && !busy ? 1f : 0.4f);
         importBtn.setVisibility(ok || busy ? View.GONE : View.VISIBLE);
         mark.setVisibility(importBtn.getVisibility() == View.VISIBLE && low() ? View.GONE : View.VISIBLE);       // that button matters more
-        if (!ok) { say(getString(R.string.no_data), true); return; }
+        if (!ok) { say(Files.outdated(this) ? getString(R.string.imp_version, GameImage.VERSION) : getString(R.string.no_data), true); return; }
         // crash.txt is written when the game falls over; newer than the last start, it is news
         long at = prefs().getLong(PREF_PLAYED, 0);
         File crash = Files.crashFile(this);
@@ -557,7 +557,7 @@ public final class Launcher extends Activity {
 
         p.addView(heading(R.string.hdr_saves));
         p.addView(toggle(getString(R.string.save_leave), getString(R.string.save_leave_help), prefs().getBoolean(PREF_SAVE_LEAVE, true), true, x -> keep(PREF_SAVE_LEAVE, x)));
-        if (Files.installed(this)) {
+        if (Files.there(this)) {                              // of another version too: the saves can go out before importing the new one
             p.addView(note(Files.describe(this, 1) + "\n" + Files.describe(this, 2) + "\n" + Files.describe(this, 3)));
             p.addView(buttons(button(R.string.btn_import_save, v -> pickFile()), button(R.string.btn_export_save, v -> askExport())));
             p.addView(buttons(button(R.string.btn_restore_run, v -> askRestore())));
@@ -571,7 +571,7 @@ public final class Launcher extends Activity {
             for (String c : GameLanguage.available(this)) l.append(l.length() > 0 ? ", " : "").append(GameLanguage.name(c));
             p.addView(note(getString(R.string.files_ok, android.text.format.Formatter.formatShortFileSize(this, Files.size(new File(Files.root(this), "guest"))))
                     + "\n" + getString(R.string.files_langs, l)));
-        } else p.addView(note(getString(R.string.no_data)));
+        } else p.addView(note(Files.outdated(this) ? getString(R.string.imp_version, GameImage.VERSION) : getString(R.string.no_data)));
         p.addView(buttons(button(R.string.btn_import, v -> pickFolder(PICK_GAME))));
         p.addView(note(getString(R.string.files_help)));
 

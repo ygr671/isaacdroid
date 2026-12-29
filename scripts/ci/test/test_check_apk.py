@@ -10,7 +10,7 @@ import zipfile
 
 CHECK = pathlib.Path(__file__).parent.parent / "check-apk.py"
 GOOD = ("classes.dex", "AndroidManifest.xml", "resources.arsc", "res/a.xml", "assets/licenses.txt", "META-INF/K.RSA",
-        "lib/arm64-v8a/libisaac.so", "lib/arm64-v8a/libopenal.so")
+        "lib/arm64-v8a/libisaac-1.9.7.22.so", "lib/arm64-v8a/libopenal.so")
 
 
 class Apk(unittest.TestCase):
@@ -30,7 +30,7 @@ class Apk(unittest.TestCase):
             self.assertIn(n, listing)
 
     def test_what_may_not_be_there(self):
-        for n in ("classes2.dex", "isaac-ng.exe", "lib/x86_64/libisaac.so", "lib/arm64-v8a/libother.so", "assets/save.dat",
+        for n in ("classes2.dex", "isaac-ng.exe", "lib/x86_64/libisaac-1.9.7.22.so", "lib/arm64-v8a/libisaac.so", "lib/arm64-v8a/libother.so", "assets/save.dat",
                   "assets/isaac-ng.txt", "res/raw/x.SO", "assets/../k.txt", "assets/key.jks", "game/a.txt"):
             with self.subTest(n):
                 code, err, _ = self.run_check((*GOOD, n))
@@ -38,7 +38,7 @@ class Apk(unittest.TestCase):
                 self.assertIn(n, err)
 
     def test_what_must_be_there(self):
-        for n in ("classes.dex", "AndroidManifest.xml", "lib/arm64-v8a/libisaac.so", "lib/arm64-v8a/libopenal.so"):
+        for n in ("classes.dex", "AndroidManifest.xml", "lib/arm64-v8a/libisaac-1.9.7.22.so", "lib/arm64-v8a/libopenal.so"):
             with self.subTest(n):
                 code, err, _ = self.run_check([g for g in GOOD if g != n])
                 self.assertEqual(code, 1, err)

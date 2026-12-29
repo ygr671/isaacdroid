@@ -47,7 +47,7 @@ después, está en [`SPEC.md`](SPEC.md) (en inglés).
 Se puede jugar. Está hecho para la AYN Thor, el único aparato en el que se ha probado IsaacDroid como tal: jugar, los logros y el tiempo
 de juego que llegan a Steam, y un lanzador que cuenta el tiempo jugado.
 
-Las cifras de abajo se midieron con TboiDroid Duo 0.3.0, cuya biblioteca nativa usa IsaacDroid tal cual:
+Las cifras de abajo se midieron con TboiDroid Duo 0.3.0; IsaacDroid usa la biblioteca nativa de la 0.3.1, la misma, hecha para la nueva versión del juego:
 
 | Aparato | GPU | Resultado |
 |---|---|---|
@@ -56,7 +56,7 @@ Las cifras de abajo se midieron con TboiDroid Duo 0.3.0, cuya biblioteca nativa 
 
 Si juegas en otro aparato, cuenta cómo ha ido en un aviso: *Más opciones*, *Exportar el registro*.
 
-Requisitos: cualquier aparato arm64 con Android 11 o posterior, 1,2 GB libres y Repentance+ **v1.9.7.20** de Steam.
+Requisitos: cualquier aparato arm64 con Android 11 o posterior, 1,2 GB libres y Repentance+ **v1.9.7.22** de Steam.
 
 Conviene saber:
 

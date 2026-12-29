@@ -3,7 +3,7 @@
 name: Set up the APK build
 description: >
   What android/package_duo.sh needs: a JDK, the SDK's android-35 platform and build-tools 35.0.0, and the official
-  TboiDroid Duo 0.3.0 APK (R-03), kept in a cache keyed on fetch_official.sh, which holds its SHA-256. The cache only
+  TboiDroid Duo 0.3.1 APK (R-03), kept in a cache keyed on fetch_official.sh, which holds its SHA-256. The cache only
   saves a download: fetch_official.sh checks the sums again on every build.
 runs:
   using: composite

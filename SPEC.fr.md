@@ -5,7 +5,7 @@
 ## Ce que c'est
 IsaacDroid est un portage personnel et non officiel pour Android (arm64) de **The Binding of Isaac: Repentance+**. C'est
 une version modifiée de [TboiDroid Duo](https://github.com/espi0207/tboidroid-duo) v0.3.0, d'espi0207. La cible
-principale est l'AYN Thor (Android 13). Le joueur apporte sa propre copie du jeu, achetée sur Steam (v1.9.7.20).
+principale est l'AYN Thor (Android 13). Le joueur apporte sa propre copie du jeu, achetée sur Steam (v1.9.7.22, seule version prise en charge).
 
 ## Ce que ce n'est pas
 - Ce projet ne distribue **aucun code ni aucun fichier du jeu**. Le programme du jeu est traduit sur l'appareil, à partir
@@ -33,9 +33,12 @@ Chaque exigence a un critère d'acceptation (**CA**) vérifiable.
   *CA :* `aapt2 dump badging` montre l'identifiant et le nom, et `grep -r io.github.espi0207 android/AndroidManifest.xml android/java` ne trouve rien.
 - **R-02 Catégorie jeu.** `android:appCategory="game"` est déclaré sur l'application.
   *CA :* l'attribut figure dans `aapt2 dump xmltree` du manifeste de l'APK.
-- **R-03 Empaqueter sans recompiler le natif.** L'APK est construit à partir des `libisaac.so` et `libopenal.so` de l'APK
-  officiel TboiDroid Duo 0.3.0, dont le SHA-256 est vérifié avec le `SHA256SUMS.txt` de la release.
-  *CA :* la construction échoue si la somme diffère, et l'APK lance une partie sur la Thor.
+- **R-03 Empaqueter sans recompiler le natif.** L'APK est construit à partir des `libisaac-1.9.7.22.so` et `libopenal.so`
+  de l'APK officiel TboiDroid Duo 0.3.1, dont le SHA-256 est vérifié avec le `SHA256SUMS.txt` de la release.
+  Un jeu d'une autre version, déjà importé ou en cours d'import, est refusé en disant laquelle il faut ; importer la
+  bonne par-dessus garde les sauvegardes.
+  *CA :* la construction échoue si la somme diffère, et l'APK lance une partie sur la Thor. Après la mise à jour de
+  l'appli sur un jeu de la version d'avant, *Jouer* est désactivé jusqu'à l'import de la v1.9.7.22, et les sauvegardes sont toujours là.
 - **R-04 Plus de second écran.** `DuoPanel`, `PanelBack`, `android/assets/panel/`, `android/texts/`, leurs entrées dans
   le manifeste et la permission `REORDER_TASKS` sont retirés. L'appli n'ouvre ni fenêtre ni activité sur un autre
   écran : ce que montre l'écran du bas dépend de l'appareil.
@@ -76,8 +79,8 @@ Chaque exigence a un critère d'acceptation (**CA**) vérifiable.
   GitHub Actions fait ces vérifications : fichiers interdits, compilation Java et tests unitaires, tests unitaires C qui
   n'ont pas besoin des en-têtes « liftés », compilation et tests du traducteur, et APK de contrôle. Le contenu de cet APK
   est listé et limité à `classes.dex`, `AndroidManifest.xml`, `resources.arsc`, `res/`, `assets/`, `META-INF/`,
-  `lib/arm64-v8a/libisaac.so` et `lib/arm64-v8a/libopenal.so`.
-  Il vérifie aussi que chaque méthode native déclarée en Java est dans le `libisaac.so` officiel et que les classes et
+  `lib/arm64-v8a/libisaac-1.9.7.22.so` et `lib/arm64-v8a/libopenal.so`.
+  Il vérifie aussi que chaque méthode native déclarée en Java est dans la bibliothèque officielle et que les classes et
   méthodes Java cherchées par le code natif existent, et que chaque texte de l'appli est utilisé et présent dans les 5 langues avec les
   mêmes valeurs. L'APK de contrôle n'a pas de `assets/panel/`, ni rien dans `classes.dex` qui ouvre
   quelque chose sur un autre écran, qui joue à plusieurs ou qui télécharge des mods, ni d'autre permission qu'`INTERNET`. Ces contrôles ont leurs propres tests, sur des cas faux.

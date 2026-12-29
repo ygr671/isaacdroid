@@ -13,9 +13,9 @@ import sys
 import zipfile
 
 FILES = {"classes.dex", "AndroidManifest.xml", "resources.arsc",
-         "lib/arm64-v8a/libisaac.so", "lib/arm64-v8a/libopenal.so"}
+         "lib/arm64-v8a/libisaac-1.9.7.22.so", "lib/arm64-v8a/libopenal.so"}
 FOLDERS = ("res/", "assets/", "META-INF/")
-NEEDED = {"classes.dex", "AndroidManifest.xml", "lib/arm64-v8a/libisaac.so", "lib/arm64-v8a/libopenal.so"}
+NEEDED = {"classes.dex", "AndroidManifest.xml", "lib/arm64-v8a/libisaac-1.9.7.22.so", "lib/arm64-v8a/libopenal.so"}
 BAD_ENDS = (".exe", ".dll", ".iso", ".dat", ".so", ".a", ".apk", ".aab", ".jks", ".keystore", ".p12", ".pfx", ".pem",
             ".key", ".pass", ".password", ".pwd", ".bin", ".anm2")
 

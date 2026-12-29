@@ -69,7 +69,7 @@ final class GameLanguage {
 
     /** The menu's: the game's language or, before there is a game, the device's. */
     static Locale menu(Context c) {
-        return Files.installed(c) || choiceFile(c).isFile() ? locale(current(c)) : Locale.getDefault();
+        return Files.there(c) || choiceFile(c).isFile() ? locale(current(c)) : Locale.getDefault();
     }
 
     static int id(String code) {

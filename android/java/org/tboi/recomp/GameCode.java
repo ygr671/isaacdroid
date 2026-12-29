@@ -25,7 +25,7 @@ final class GameCode {
     static synchronized void load() {
         if (loaded) return;
         System.loadLibrary("openal");
-        System.loadLibrary("isaac");
+        System.loadLibrary(GameImage.LIBRARY);
         loaded = true;
     }
 

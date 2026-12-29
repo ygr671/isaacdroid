@@ -3,23 +3,25 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # package_duo.sh [--debug] [--id <application id>] <out.apk>
 #
-# IsaacDroid's APK (TboiDroid Duo's, before), from android/build-jit/libisaac.so and libopenal.so, the Java, and the
-# resources. Needs a JDK and the Android SDK:
+# IsaacDroid's APK (TboiDroid Duo's, before), from libisaac-<game version>.so (the version of GameImage.java) and libopenal.so,
+# the Java, and the resources. Needs a JDK and the Android SDK:
 #   ANDROID_HOME        the SDK, with platforms/android-35 and build-tools/35.0.0
 #   KEYSTORE, KEYPASS   the signing key, and a file with its password (left out: a key made for the occasion)
 #   VERSION, CODE       1.0.0 and 1 if left out
-#   NATIVE              official (if left out): the libraries of the official TboiDroid Duo 0.3.0 APK, fetched and checked
-#                       by fetch_official.sh (R-03), put in the APK as they are (OPENAL is not read); own: those built in
-#                       android/build-jit (build_android.py --jit), libisaac.so stripped, OPENAL for another libopenal.so
+#   NATIVE              official (if left out): the libraries of the official TboiDroid Duo 0.3.1 APK, fetched and checked
+#                       by fetch_official.sh (R-03), put in the APK as they are (OPENAL is not read); own: the one built in
+#                       android/build-jit-<game version> (build_android.py --jit --game <game version>), stripped, and
+#                       android/build-jit/libopenal.so, or OPENAL for another one
 # --debug  android:debuggable
 set -euo pipefail
 A=$(cd "$(dirname "$0")" && pwd); DEBUG=; ID=io.github.ygr671.isaacdroid
 while [ $# -gt 1 ]; do case $1 in --debug) DEBUG=1;; --id) ID=$2; shift;; *) echo "what is $1?" >&2; exit 2;; esac; shift; done
 OUT=$(realpath -m "$1"); V=${VERSION:-1.0.0}; C=${CODE:-1}
 J=$ANDROID_HOME/platforms/android-35/android.jar; B=$ANDROID_HOME/build-tools/35.0.0
+G=$(sed -n 's/.*String VERSION = "\([0-9.]*\)".*/\1/p' "$A/java/org/tboi/recomp/GameImage.java"); L=libisaac-$G.so
 case ${NATIVE:-official} in
   official) "$A/fetch_official.sh" "$A/build-jit"; SO=$A/build-jit/official/lib; AL=$SO/libopenal.so;;
-  own) SO=$A/build-jit; AL=${OPENAL:-$SO/libopenal.so};;
+  own) SO=$A/build-jit-$G; AL=${OPENAL:-$A/build-jit/libopenal.so};;
   *) echo "NATIVE is official or own, not $NATIVE" >&2; exit 2;;
 esac
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT; cd "$T"; mkdir cls dex gen
@@ -33,8 +35,8 @@ javac -encoding UTF-8 -nowarn --release 8 -Xlint:-options -classpath "$J" -d cls
 find cls -name '*.class' > cls.txt
 "$B/d8" --release --min-api 30 --lib "$J" --output dex @cls.txt
 mkdir -p lib/arm64-v8a; cp "$AL" lib/arm64-v8a/libopenal.so; cp dex/classes.dex .
-if [ "${NATIVE:-official}" = official ]; then cp "$SO/libisaac.so" lib/arm64-v8a/      # as it is: not rebuilt, not stripped
-else "$(ls "$ANDROID_HOME"/ndk/*/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip | tail -1)" --strip-unneeded -o lib/arm64-v8a/libisaac.so "$SO/libisaac.so"; fi
+if [ "${NATIVE:-official}" = official ]; then cp "$SO/$L" lib/arm64-v8a/      # as it is: not rebuilt, not stripped
+else "$(ls "$ANDROID_HOME"/ndk/*/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip | tail -1)" --strip-unneeded -o "lib/arm64-v8a/$L" "$SO/$L"; fi
 python3 - <<'PY'
 import glob, zipfile
 with zipfile.ZipFile('base.apk', 'a') as z:
