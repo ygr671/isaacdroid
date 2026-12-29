@@ -84,7 +84,7 @@ final class RunsTest {
 
         // cut at each step of that: no run is lost, and none is with the progress of another
         int most = 0;
-        for (int how = 0; how < 5; how++) for (int k = 0; ; k++) {
+        for (int how = 0; how < 5; how++) for (int again = -1; again < 8; again++) for (int k = 0; ; k++) {      // again: and where what finishes it is cut too
             boolean aside = how == 0 || how == 2, there = how != 2;                     // 0: each takes the other's place; 1: one goes aside; 2: one comes back; 3: a run is imported; 4: one goes aside, over an older one
             set(null, there ? B : null, null); progress("pB"); Runs.keep(saves, copies);
             if (aside || how == 4) { write(new File(copies, "gamestate1.antes.dat"), A); write(new File(copies, "gamestate1.antes.progreso.dat"), "pA"); }
@@ -92,14 +92,20 @@ final class RunsTest {
             Runs.step = () -> { if (left[0]-- == 0) throw new Cut(); };
             boolean cut = false;
             try { if (how == 3) Runs.setAside(saves, copies, 1); else change(how == 1 || how == 4 ? "pC" : "pA"); } catch (Cut c) { cut = true; }
+            left[0] = again;
+            if (cut && again >= 0) try { Runs.finish(saves, copies); } catch (Cut c) { }
             Runs.step = () -> { };
             Runs.finish(saves, copies);
-            String w = "cut " + how + "." + k + ": ", now = run(1) + progress(), set = copy(".antes") + copy(".antes.progreso");
+            String w = "cut " + how + "." + k + "." + again + ": ", now = run(1) + progress(), set = copy(".antes") + copy(".antes.progreso");
             if (there) is(w + "the one that was there", now.equals(B + "pB") || set.equals(B + "pB"), true);
             if (aside) is(w + "the one set aside", now.equals(A + "pA") || set.equals(A + "pA"), true);
             is(w + "each with its own", now.equals(B + "pB") || now.equals(A + "pA") || now.equals("nonepC") || !there && now.equals("nonepB"), true);
             is(w + "and aside too", (set.startsWith(A) || set.startsWith(B)) && !set.endsWith("none") && !set.equals(A + "pA") && !set.equals(B + "pB"), false);
             is(w + "nothing left at half", new File(saves, "par1").exists() || new File(saves, "gamestate1.dat.tmp").exists() || !copy(".otra").equals("none"), false);
+            is(w + "not in both places", run(1).equals(copy(".antes")) && !run(1).equals("none"), false);
+            if (run(1).equals(A)) {                                                     // it ends, and its progress is put back
+                new File(saves, "gamestate1.dat").delete(); progress("pA, later"); change("pA"); is(w + "once ended it is over", run(1).equals(A), false);
+            }
             if (!cut) { most = Math.max(most, k); break; }
         }
         is("steps to cut at", most > 8, true);

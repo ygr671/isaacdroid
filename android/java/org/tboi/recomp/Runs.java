@@ -132,6 +132,7 @@ final class Runs {
         File now = now(saves, slot), progress = progress(saves, slot), aside = aside(copies, slot), other = other(copies, slot);
         if (paired(other) && !(now.isFile() && same(other, now))) pair(other, with(other), aside);
         unpair(other);
+        if (inProgress(now) && aside.isFile() && same(now, aside)) unpair(aside);          // it is back: aside too, it would come back once ended
         if (!inProgress(now) && paired(aside) && progress.isFile() && same(with(aside), progress)) { put(aside, now); changed(copies, slot); unpair(aside); }
     }
 
