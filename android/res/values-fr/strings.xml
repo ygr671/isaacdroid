@@ -29,13 +29,6 @@
     <string name="pic_soft_help">Lisse les bords quand l’image est agrandie.</string>
     <string name="pic_sharp">Nette</string>
     <string name="pic_sharp_help">Chaque pixel avec ses bords. Idéal sur un écran 1080p.</string>
-    <string name="pad_accept">Bouton pour valider</string>
-    <string name="pad_letter">Selon la lettre</string>
-    <string name="pad_letter_help">A valide et B revient en arrière.</string>
-    <string name="pad_right">Droite</string>
-    <string name="pad_right_help">Seulement dans les menus. Celui du bas revient en arrière.</string>
-    <string name="pad_bottom">Bas</string>
-    <string name="pad_bottom_help">Seulement dans les menus. Celui de droite revient en arrière.</string>
     <string name="hdr_touch">Commandes tactiles</string>
     <string name="touch_auto">Automatique</string>
     <string name="touch_auto_help">Cachés quand tu joues à la manette ; un toucher les ramène.</string>

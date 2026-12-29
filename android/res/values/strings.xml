@@ -29,13 +29,6 @@
     <string name="pic_soft_help">Smooths the edges when the picture is enlarged.</string>
     <string name="pic_sharp">Sharp</string>
     <string name="pic_sharp_help">Every pixel with its edges. Best on 1080p screens.</string>
-    <string name="pad_accept">Accept button</string>
-    <string name="pad_letter">By its letter</string>
-    <string name="pad_letter_help">A accepts and B goes back.</string>
-    <string name="pad_right">Right</string>
-    <string name="pad_right_help">Only in the menus. The bottom one goes back.</string>
-    <string name="pad_bottom">Bottom</string>
-    <string name="pad_bottom_help">Only in the menus. The right one goes back.</string>
     <string name="hdr_touch">Touch controls</string>
     <string name="touch_auto">Automatic</string>
     <string name="touch_auto_help">Hidden while you play with a controller; a touch brings them back.</string>

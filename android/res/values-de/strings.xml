@@ -29,13 +29,6 @@
     <string name="pic_soft_help">Glättet die Kanten beim Vergrößern.</string>
     <string name="pic_sharp">Scharf</string>
     <string name="pic_sharp_help">Jedes Pixel mit klaren Kanten. Am besten auf 1080p-Bildschirmen.</string>
-    <string name="pad_accept">Bestätigen-Taste</string>
-    <string name="pad_letter">Nach dem Buchstaben</string>
-    <string name="pad_letter_help">A bestätigt, B geht zurück.</string>
-    <string name="pad_right">Rechts</string>
-    <string name="pad_right_help">Nur in den Menüs. Die untere geht zurück.</string>
-    <string name="pad_bottom">Unten</string>
-    <string name="pad_bottom_help">Nur in den Menüs. Die rechte geht zurück.</string>
     <string name="hdr_touch">Touch-Steuerung</string>
     <string name="touch_auto">Automatisch</string>
     <string name="touch_auto_help">Versteckt, solange du mit Controller spielst; eine Berührung holt sie zurück.</string>

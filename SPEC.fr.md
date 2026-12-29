@@ -97,15 +97,14 @@ Chaque exigence a un critère d'acceptation (**CA**) vérifiable.
   été retiré, les crédits (C-1) et une section sur l'usage de l'IA.
   *CA :* chaque crédit listé dans NOTICE.md figure dans le README.
 
-- **R-13 Bouton pour valider.** À la manette, A valide et B revient en arrière dans les menus de l'appli et dans ceux du
-  jeu, selon la lettre du bouton, y compris sur les consoles aux boutons placés comme chez Nintendo. Un réglage permet de
-  choisir plutôt le bouton de droite ou celui du bas ; l'autre revient en arrière. Pendant une partie, chaque bouton tire
-  de son côté, quel que soit le réglage. Chaque manette a sa propre disposition : celles de Nintendo ont A à droite, celles
-  d'Xbox l'ont en bas, et la croix de PlayStation compte comme un A en bas. Le réglage d'une console AYN ne vaut que pour sa
-  propre manette. Limite connue : une manette qui se présente comme une Xbox (celles de 8BitDo en mode X-input) est prise
-  pour une Xbox ; le réglage est là pour ce cas.
-  *CA :* des tests unitaires couvrent la disposition de chaque manette et les trois choix avec les deux dispositions, dans les menus et pendant une partie ;
-  sur la Thor, le réglage change les deux menus, et le tir est le même qu'avant dans les quatre directions.
+- **R-13 A valide, B revient en arrière.** À la manette, dans les menus de l'appli et dans ceux du jeu, selon la lettre du
+  bouton, où qu'il soit. Pendant une partie, chaque bouton tire de son côté. Chaque manette a sa propre disposition, sans
+  réglage : celles de Nintendo ont A à droite, celles d'Xbox l'ont en bas, et la croix de PlayStation compte comme un A en
+  bas. Le réglage d'une console AYN ne vaut que pour sa propre manette. Limite connue : une manette qui se présente comme
+  une Xbox (celles de 8BitDo en mode X-input) est prise pour une Xbox, et valide avec le bouton du bas.
+  *CA :* des tests unitaires couvrent la disposition de chaque manette, dans les menus et pendant une partie ; sur la
+  Thor, avec sa propre manette dans les deux dispositions, A valide et B revient en arrière dans les deux menus, et le tir
+  est le même qu'avant dans les quatre directions.
 
 ### v1.1.0 : compiler la bibliothèque native
 - **R-20 Compilation native à l'identique.** `translator/` et `libisaac.so` sont compilés depuis les sources, avec les

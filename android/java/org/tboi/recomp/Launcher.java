@@ -550,9 +550,6 @@ public final class Launcher extends Activity {
         p.addView(heading(R.string.hdr_picture));
         choice(p, new int[] { R.string.pic_soft, R.string.pic_sharp }, new int[] { R.string.pic_soft_help, R.string.pic_sharp_help },
                 prefs().getBoolean(PREF_SHARP, false) ? 1 : 0, i -> keep(PREF_SHARP, i == 1));
-        p.addView(heading(R.string.pad_accept));
-        choice(p, new int[] { R.string.pad_letter, R.string.pad_right, R.string.pad_bottom },        // in the order of PadButtons
-                new int[] { R.string.pad_letter_help, R.string.pad_right_help, R.string.pad_bottom_help }, MenuPad.choice(), i -> MenuPad.choose(this, i));
         p.addView(heading(R.string.hdr_touch));
         choice(p, new int[] { R.string.touch_auto, R.string.touch_always, R.string.touch_never },
                 new int[] { R.string.touch_auto_help, R.string.touch_always_help, R.string.touch_never_help },
