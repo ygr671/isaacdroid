@@ -41,8 +41,14 @@ public final class TouchEditor extends Activity {
     private int dp(float v) { return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, getResources().getDisplayMetrics())); }
     private SharedPreferences prefs() { return getSharedPreferences(Launcher.PREFS, MODE_PRIVATE); }
 
+    @Override public boolean dispatchKeyEvent(android.view.KeyEvent e) {
+        android.view.KeyEvent t = MenuPad.turned(e);
+        return super.dispatchKeyEvent(t != null ? t : e);
+    }
+
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        MenuPad.read(this);
         plain = Typeface.createFromAsset(getAssets(), "fonts/NationalPark-Regular.ttf");
         bold = Typeface.createFromAsset(getAssets(), "fonts/NationalPark-Bold.ttf");
         WindowManager.LayoutParams wide = getWindow().getAttributes();

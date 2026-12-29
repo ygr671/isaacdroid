@@ -142,7 +142,7 @@ public class IsaacActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        ControlsView.readPadLayout(this);
+        MenuPad.read(this);
         NativeBridge.setPaused(0);
         SteamAccount.front(true);
         if (typing != null) typing.resume();

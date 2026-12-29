@@ -94,6 +94,14 @@ Each requirement has an acceptance criterion (**AC**) that can be checked.
   the credits (C-1) and a section on how AI was used.
   *AC:* every credit listed in NOTICE.md appears in the README.
 
+- **R-13 A accepts, B goes back.** With a controller, in the app's menus and in the game's, by the letter on the button,
+  wherever the pad has it. During a run each button shoots towards its own side. The layout is each pad's own, and there
+  is no setting for it: Nintendo's pads have their A on the right, Xbox's have it at the bottom, and PlayStation's cross
+  counts as an A at the bottom. An AYN console's setting is for its own pad only. Known limit: a pad that says it is an
+  Xbox one (8BitDo's in X-input mode) is taken for one, and accepts with the button at the bottom.
+  *AC:* unit tests cover which pad has which layout, in the menus and during a run; on the Thor, with its own pad in
+  either layout, A accepts and B goes back in both menus, and shooting is the same as before in the four directions.
+
 ### v1.1.0: building the native library
 - **R-20 Identical native build.** `translator/` and `libisaac.so` are built from source with the documented inputs and
   versions, and the APK behaves like v1.0.0.

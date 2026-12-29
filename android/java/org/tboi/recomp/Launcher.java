@@ -167,6 +167,7 @@ public final class Launcher extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
+        MenuPad.read(this);
         if (play != null && !busy) refresh();
     }
 
@@ -215,6 +216,8 @@ public final class Launcher extends Activity {
     @Override public boolean dispatchKeyEvent(android.view.KeyEvent e) {
         // a new press only: the button that opened the app may still be going up
         if (opening) { if (e.getAction() == android.view.KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) toMenu(); return true; }
+        android.view.KeyEvent t = MenuPad.turned(e);
+        if (t != null) return super.dispatchKeyEvent(t);
         // where Y does something, it does nothing beside it: Android would take it for "back"
         return super.dispatchKeyEvent(e) || page == MODS && e.getKeyCode() == android.view.KeyEvent.KEYCODE_BUTTON_Y;
     }
