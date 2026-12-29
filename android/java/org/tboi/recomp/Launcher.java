@@ -168,10 +168,10 @@ public final class Launcher extends Activity {
     @Override protected void onResume() {
         super.onResume();
         MenuPad.read(this);
-        if (play != null && !busy) refresh();
+        if (play != null && !busy) { refresh(); sendSaves(); }
     }
 
-    @Override protected void onDestroy() { stopAsking(); web.shutdownNow(); super.onDestroy(); }
+    @Override protected void onDestroy() { stopAsking(); stopSaves(); web.shutdownNow(); super.onDestroy(); }
 
     @Override public void onBackPressed() {
         if (page != MAIN) show(page == COPIES || page == LICENSES ? MORE : MAIN); else super.onBackPressed();
@@ -180,11 +180,14 @@ public final class Launcher extends Activity {
     // ---- opening straight into the game: a moment to change your mind -----------------------------------------------
 
     private boolean opening;
-    private final Runnable go = () -> { opening = false; startGame(); finish(); };
+    private long openedAt;
+    private TextView openingText;
+    private final Runnable go = this::launch;
 
     /** With "Open the game directly" on, the mark shows for a moment, and a touch or a button brings the menu back. */
     private void opening() {
         opening = true;
+        openedAt = android.os.SystemClock.uptimeMillis();
         plain = Typeface.createFromAsset(getAssets(), "fonts/NationalPark-Regular.ttf");
         bold = Typeface.createFromAsset(getAssets(), "fonts/NationalPark-Bold.ttf");
         LinearLayout l = column();
@@ -199,15 +202,17 @@ public final class Launcher extends Activity {
         h.setGravity(Gravity.CENTER);
         l.addView(t, below(18));
         l.addView(h, below(4));
+        openingText = t;
         setContentView(l);
         l.setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
-        ui.postDelayed(go, 1600);
+        startGame();
     }
 
     private boolean toMenu() {
         if (!opening) return false;
         opening = false;
         ui.removeCallbacks(go);
+        stopSaves();
         getIntent().setAction(ACTION_OPTIONS);
         recreate();
         return true;
@@ -229,7 +234,7 @@ public final class Launcher extends Activity {
 
     @Override protected void onStop() {
         super.onStop();
-        if (opening) { opening = false; ui.removeCallbacks(go); finish(); }       // gone elsewhere meanwhile: no game popping up later
+        if (opening) { opening = false; ui.removeCallbacks(go); stopSaves(); finish(); }       // gone elsewhere meanwhile: no game popping up later
     }
 
     /** For the icon's shortcut: ends the game, if there is one, and shows this menu. */
@@ -324,8 +329,136 @@ public final class Launcher extends Activity {
     }
 
     private void startGame() {
+        if (saves != null) { stopSaves(); launch(); return; }                     // Play again: without waiting for Steam
+        if (!SteamCloud.on(this) || !Online.now() || !gameOpen().isEmpty()) { launch(); return; }
+        if (opening) openingText.setText(R.string.saves_wait); else say(getString(R.string.saves_wait) + " " + getString(R.string.saves_skip), false);
+        ui.postDelayed(enough, 15000);
+        checkSaves(new java.util.HashMap<>(), x -> {
+            if (x.how != SteamCloud.OK || x.what.newer > 0) android.widget.Toast.makeText(getApplicationContext(), told(x), android.widget.Toast.LENGTH_LONG).show();
+            launch();
+        });
+    }
+
+    private void launch() {
+        if (starting) return;
+        long early = opening ? openedAt + 1600 - android.os.SystemClock.uptimeMillis() : 0;
+        if (early > 0) { ui.postDelayed(go, early); return; }                     // time to go back to the menu
+        stopSaves();
+        if (play != null) say("", false);
+        playNow();
+    }
+
+    // ---- the saves in Steam Cloud, before playing ---------------------------------------------------------------------
+
+    private SteamCloud.Turn saves;                              // the one going on; null, none
+    private interface Checked { void done(SteamCloud.Result r); }
+    private final Runnable enough = () -> {
+        if (saves == null) return;
+        stopSaves();
+        android.widget.Toast.makeText(getApplicationContext(), getString(R.string.saves_no_net), android.widget.Toast.LENGTH_LONG).show();
+        launch();
+    };
+
+    private void stopSaves() {
+        starting = false;
+        ui.removeCallbacks(enough);
+        if (saves != null) { saves.stop(); saves = null; }
+    }
+
+    private static final class Question { int slot; SaveSync.Side here, steam; String name() { return slot + here.what + steam.what; } }
+
+    /** Compares the saves with Steam's. What has to be asked is asked with the connection closed, and then it goes again with the
+     *  answers: each is good only for the very two saves that were on the screen. */
+    private void checkSaves(java.util.Map<String, Integer> answers, Checked then) {
+        SteamCloud.Turn t = saves = new SteamCloud.Turn();
+        Context app = getApplicationContext();
+        List<Question> ask = new ArrayList<>();
+        SavesUp.start(app);
+        new Thread(() -> {
+            SteamCloud.Result x;
+            try { x = t.go(app, false, (slot, here, steam) -> {
+                Question q = new Question();
+                q.slot = slot; q.here = here; q.steam = steam;
+                Integer a = answers.get(q.name());
+                if (a != null) return a;
+                ask.add(q);
+                return SaveSync.LATER;
+            }); } finally { SavesUp.done(app); }
+            ui.post(() -> {
+                if (saves != t || isDestroyed()) return;
+                if (x.how != SteamCloud.OK || ask.isEmpty()) { stopSaves(); then.done(x); return; }
+                ui.removeCallbacks(enough);
+                askSave(ask, 0, answers, x, then);
+            });
+        }, "steam-saves").start();
+    }
+
+    private void askSave(List<Question> l, int i, java.util.Map<String, Integer> answers, SteamCloud.Result x, Checked then) {
+        if (i == l.size()) {
+            boolean any = false;
+            for (Question q : l) any |= answers.get(q.name()) != SaveSync.LATER;
+            if (any) checkSaves(answers, then); else { stopSaves(); then.done(x); }
+            return;
+        }
+        Question q = l.get(i);
+        SteamCloud.Turn t = saves;
+        Pick chosen = a -> { if (saves != t || isDestroyed()) return; answers.put(q.name(), a); askSave(l, i + 1, answers, x, then); };
+        ask(new AlertDialog.Builder(this).setTitle(getString(R.string.saves_ask, q.slot))
+                .setMessage(getString(R.string.saves_ask_here, side(q.here)) + "\n\n" + getString(R.string.saves_ask_there, side(q.steam)) + "\n\n" + getString(R.string.saves_ask_more, getString(R.string.copies_title)))
+                .setPositiveButton(R.string.saves_use_here, (d, w) -> chosen.set(SaveSync.HERE)).setNegativeButton(R.string.saves_use_there, (d, w) -> chosen.set(SaveSync.STEAM))
+                .setNeutralButton(R.string.saves_use_later, (d, w) -> chosen.set(SaveSync.LATER)).setOnCancelListener(d -> chosen.set(SaveSync.LATER)));
+    }
+
+    private String side(SaveSync.Side s) {
+        return (s.when > 0 ? date(s.when * 1000) + "\n" : "") + getString(R.string.copy_what, s.secrets, s.deaths) + (s.run ? " · " + getString(R.string.saves_run) : "");
+    }
+
+    private String told(SteamCloud.Result x) {
+        if (x.how == SteamCloud.SIGN_IN_AGAIN) return getString(R.string.steam_again);
+        if (x.how == SteamCloud.NOT_OWNED) return getString(R.string.steam_not_owned);
+        if (x.how != SteamCloud.OK) return getString(R.string.saves_no_net);
+        if (x.what.newer > 0) return getString(R.string.saves_newer);
+        if (x.what.broken > 0) return getString(R.string.saves_broken);
+        if (x.what.unsure > 0) return getString(R.string.saves_unsure);
+        if (x.what.waiting > 0) return getString(R.string.saves_later);
+        return x.what.down + x.what.up == 0 ? getString(R.string.saves_same) : getString(R.string.saves_moved, x.what.down, x.what.up);
+    }
+
+    /** Back from the game: what is new here goes to Steam. */
+    private void sendSaves() {
+        if (saves != null || !SteamCloud.on(this)) return;
+        Context app = getApplicationContext();
+        SavesUp.start(app);                                         // the lid may be closed right now
+        new Thread(() -> {
+            try {
+                for (int i = 0; i < 40 && !gameOpen().isEmpty(); i++) android.os.SystemClock.sleep(250);
+                if (gameOpen().isEmpty()) new SteamCloud.Turn().go(app, true, null);
+            } finally { SavesUp.done(app); }
+        }, "steam-saves-up").start();
+    }
+
+    private static File endingMark(Context c) { return new File(c.getNoBackupFilesDir(), "game-ending"); }
+    /** The game's process, over: it may still be sending a save, and another game does not begin in it. */
+    static void ending(Context c) { try { Files.copy(new java.io.ByteArrayInputStream(new byte[0]), endingMark(c)); } catch (IOException e) { android.util.Log.w("IsaacDuo", "ending: " + e); } }
+
+    private boolean starting;                                   // the one before is still ending
+    private void playNow() { starting = true; playNow(36); }
+    private void playNow(int left) {
+        if (endingMark(this).isFile()) {
+            if (left > 0 && !gameOpen().isEmpty()) {
+                if (play != null && left == 36) say(getString(R.string.saves_wait), false);
+                ui.postDelayed(() -> { if (starting && !isDestroyed()) playNow(left - 1); }, 250);
+                return;
+            }
+            if (play != null) say("", false);
+            if (!endingMark(this).delete()) android.util.Log.w("IsaacDuo", "ending: it stays");
+        }
+        starting = false;
+        boolean direct = opening;
+        opening = false;
         prefs().edit().putLong(PREF_PLAYED, System.currentTimeMillis()).commit();       // the game's process reads them from disk
         startActivity(new Intent(this, IsaacActivity.class));
+        if (direct) finish();
     }
 
     // ---- right: the pages ---------------------------------------------------------------------------------
@@ -347,7 +480,7 @@ public final class Launcher extends Activity {
         p.setGravity(Gravity.CENTER_VERTICAL);
         p.addView(tag(row(getString(R.string.row_language), null, value(GameLanguage.name(GameLanguage.current(this))), v -> show(LANGUAGE)), LANGUAGE));
         p.addView(line());
-        p.addView(tag(row(getString(R.string.row_steam), getString(SteamAccount.in(this) ? R.string.row_steam_in : R.string.row_steam_help), SteamAccount.in(this) ? value(SteamAccount.name(this)) : arrow(0), v -> show(STEAM)), STEAM));
+        p.addView(tag(row(getString(R.string.row_steam), getString(SteamCloud.on(this) ? R.string.state_cloud : SteamAccount.in(this) ? R.string.row_steam_in : R.string.row_steam_help), SteamAccount.in(this) ? value(SteamAccount.name(this)) : arrow(0), v -> show(STEAM)), STEAM));
         p.addView(line());
         List<GameFiles.Mod> mods = Files.mods(this);
         int on = 0;
@@ -404,6 +537,12 @@ public final class Launcher extends Activity {
             p.addView(row(SteamAccount.name(this), getString(last == SteamAccount.SIGN_IN_AGAIN ? R.string.steam_again : last == SteamAccount.NOT_OWNED ? R.string.steam_not_owned : R.string.steam_on), null, null));
             if (n > 0) p.addView(note(getResources().getQuantityString(R.plurals.steam_waiting, n, n)));
             p.addView(note(getString(R.string.steam_rules)));
+            p.addView(toggle(getString(R.string.saves_row), getString(R.string.saves_help), SteamCloud.on(this), true, on -> {
+                prefs().edit().putBoolean(SteamCloud.PREF, on).commit();             // the game's process reads them from disk
+                stopSaves();
+                if (on) checkNow(); else say("", false);
+            }));
+            p.addView(note(getString(R.string.saves_note, getString(R.string.copies_title))));
             p.addView(buttons(button(R.string.steam_out, v -> work(x -> {
                 boolean told = SteamAccount.leave(getApplicationContext());
                 return new Files.Result(told, getString(told ? R.string.steam_out_done : R.string.steam_out_half));
@@ -415,6 +554,13 @@ public final class Launcher extends Activity {
         p.addView(note(getString(R.string.steam_safe)));
         p.addView(buttons(button(R.string.steam_enter, v -> askSteam(p))));
         return p;
+    }
+
+    private void checkNow() {
+        withGameClosed(() -> {
+            say(getString(R.string.saves_wait), false);
+            checkSaves(new java.util.HashMap<>(), x -> say(told(x), x.how != SteamCloud.OK || x.what.broken + x.what.newer > 0));
+        });
     }
 
     private void askSteam(LinearLayout p) {
@@ -636,8 +782,9 @@ public final class Launcher extends Activity {
         return p;
     }
 
-    private String when(Progress.Copy c) {
-        return android.text.format.DateUtils.formatDateTime(this, c.when, android.text.format.DateUtils.FORMAT_SHOW_DATE | android.text.format.DateUtils.FORMAT_SHOW_TIME
+    private String when(Progress.Copy c) { return date(c.when); }
+    private String date(long at) {
+        return android.text.format.DateUtils.formatDateTime(this, at, android.text.format.DateUtils.FORMAT_SHOW_DATE | android.text.format.DateUtils.FORMAT_SHOW_TIME
                 | android.text.format.DateUtils.FORMAT_SHOW_WEEKDAY | android.text.format.DateUtils.FORMAT_ABBREV_ALL);
     }
 
@@ -648,11 +795,17 @@ public final class Launcher extends Activity {
                 .setNegativeButton(R.string.cancel, null).setPositiveButton(R.string.copy_yes, (d, w) -> withGameClosed(() -> done(Progress.restore(this, c)))));
     }
 
-    /** The game keeps its progress in memory and would write it over whatever is put in its place. */
-    private void withGameClosed(Runnable then) {
+    private List<Integer> gameOpen() {
         List<Integer> open = new ArrayList<>();
         List<android.app.ActivityManager.RunningAppProcessInfo> l = getSystemService(android.app.ActivityManager.class).getRunningAppProcesses();
         if (l != null) for (android.app.ActivityManager.RunningAppProcessInfo q : l) if (q.processName.endsWith(":game")) open.add(q.pid);
+        return open;
+    }
+
+    /** The game keeps its progress in memory and would write it over whatever is put in its place. */
+    private void withGameClosed(Runnable then) {
+        stopSaves();                                                // nothing comes from Steam meanwhile
+        List<Integer> open = gameOpen();
         if (open.isEmpty()) { then.run(); return; }
         ask(new AlertDialog.Builder(this).setTitle(R.string.close_game).setMessage(R.string.close_game_more).setNegativeButton(R.string.cancel, null)
                 .setPositiveButton(R.string.close_game_yes, (d, w) -> {
@@ -672,6 +825,7 @@ public final class Launcher extends Activity {
 
     private void work(Work w) {
         if (busy) return;
+        stopSaves();                                                // no save comes, and no game opens, meanwhile
         busy = true;
         refresh();
         say("", false);

@@ -20,6 +20,8 @@ Android. Sans ce travail, et les projets dont il part, celui-ci n'existerait pas
 - **Tes succès, sur ton compte Steam**, si tu le veux et s'il a le jeu : tu approuves un code dans l'application Steam, sans jamais
   taper ton mot de passe. Ce n'est pas nécessaire pour jouer : sans compte, le dossier du jeu suffit.
 - **Ton temps de jeu compte sur Steam** avec ce compte, tant que le jeu est au premier plan et qu'il y a une connexion.
+- **Les mêmes sauvegardes ici et sur ton PC**, par Steam Cloud, si tu l'actives dans *Compte Steam* (c'est désactivé au départ). Elles
+  sont comparées avant de jouer, et la tienne part quand tu quittes. Si les deux ont changé, tu choisis, et l'autre est gardée.
 - **Tes propres mods**, ajoutés depuis un dossier dans le menu de démarrage, où tu peux aussi les désactiver et les retirer. L'appli
   n'en télécharge aucun.
 - **Les succès restent actifs** avec les deux mods avec lesquels elle s'entend : Enhanced Boss Bars et External Item Descriptions.
@@ -82,7 +84,7 @@ Bon à savoir :
 4. Touche **Jouer**. La première fois, l'appli prépare le jeu à partir de ta copie (avec une barre de progression ; environ
    12 secondes sur une AYN Thor).
 
-Pour apporter ta progression, copie `rep+persistentgamedata1.dat` depuis `Steam\userdata\<un nombre>\250900\remote` (ou, sans Steam
+Pour apporter ta progression sans Steam Cloud, copie `rep+persistentgamedata1.dat` depuis `Steam\userdata\<un nombre>\250900\remote` (ou, sans Steam
 Cloud, depuis `Documents\My Games\Binding of Isaac Repentance+`) et importe-le dans **Plus d'options**. Une sauvegarde de Rebirth,
 Afterbirth, Afterbirth+ ou Repentance marche aussi : le jeu la convertit. L'appli garde une copie de ta progression à l'ouverture
 du jeu, s'il y a du nouveau ; **Progression d'avant**, au même endroit, en remet une.
@@ -136,7 +138,7 @@ Ce qui a changé à chaque version : [`CHANGELOG.md`](CHANGELOG.md) (en anglais)
 - [tboi-recomp](https://github.com/caos-obliquo/tboi-recomp), de caos-obliquo, et les projets dont il part :
   [the-browsing-of-isaac](https://github.com/chiikabu/the-browsing-of-isaac) et
   [isaac-repentance-plus-native-aarch64](https://github.com/erofey88/isaac-repentance-plus-native-aarch64).
-- Le client Steam qui envoie les succès : celui d'erofey88, du projet ci-dessus, avec quelques changements.
+- Le client Steam qui envoie les succès et les sauvegardes : celui d'erofey88, du projet ci-dessus, avec quelques changements.
 - Le son : [OpenAL Soft](https://github.com/kcat/openal-soft) (LGPL).
 - Dans le traducteur : [Cranelift](https://cranelift.dev) (Apache 2.0 avec l'exception LLVM) et
   [iced-x86](https://github.com/icedland/iced) (MIT).

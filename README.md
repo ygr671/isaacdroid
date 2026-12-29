@@ -20,6 +20,8 @@ Android. Without that work, and the projects behind it, this one would not exist
 - **Your achievements, on your Steam account**, if you want and it has the game: you approve a code in the Steam app and never type your password.
   You do not need it to play: without an account the game's folder is enough.
 - **Your play time counts on Steam** with that account, while the game is in front and there is a connection.
+- **The same saves here and on your PC**, through Steam Cloud, if you turn it on in *Steam account* (it is off at first). They are compared before you
+  play, and yours goes up when you leave. If both have changed, you choose, and the other one is kept.
 - **Your own mods**, added from a folder in the start menu, where they can be turned off and removed too. The app downloads none.
 - **Achievements stay on** with the two mods it gets along with: Enhanced Boss Bars and External Item Descriptions.
 - **Your run is saved when you leave the app**, not only at the start of each floor (a setting, on at first).
@@ -76,7 +78,7 @@ Good to know:
 3. Open IsaacDroid, tap **Import files** and pick the folder. You can delete the copy afterwards.
 4. Tap **Play**. The first time it prepares the game from your copy (a progress bar; about 12 seconds on an AYN Thor).
 
-To bring your progress, copy `rep+persistentgamedata1.dat` from `Steam\userdata\<a number>\250900\remote` (or, if you do not use
+To bring your progress without Steam Cloud, copy `rep+persistentgamedata1.dat` from `Steam\userdata\<a number>\250900\remote` (or, if you do not use
 Steam Cloud, from `Documents\My Games\Binding of Isaac Repentance+`) and import it in **More options**. A save of Rebirth,
 Afterbirth, Afterbirth+ or Repentance works too: the game converts it. The app keeps a copy of your progress when the game opens, if there is something new; **Earlier progress**, there too, puts one back.
 Turn on **Open the game directly** to skip the start menu; tap the screen or press a button while it
@@ -128,7 +130,7 @@ What changed in each version: [`CHANGELOG.md`](CHANGELOG.md).
 - [tboi-recomp](https://github.com/caos-obliquo/tboi-recomp), by caos-obliquo, and the projects behind it:
   [the-browsing-of-isaac](https://github.com/chiikabu/the-browsing-of-isaac) and
   [isaac-repentance-plus-native-aarch64](https://github.com/erofey88/isaac-repentance-plus-native-aarch64).
-- The Steam client that sends the achievements: erofey88's, from the project above, with some changes.
+- The Steam client that sends the achievements and the saves: erofey88's, from the project above, with some changes.
 - Sound: [OpenAL Soft](https://github.com/kcat/openal-soft) (LGPL).
 - Inside the translator: [Cranelift](https://cranelift.dev) (Apache 2.0 with the LLVM exception) and
   [iced-x86](https://github.com/icedland/iced) (MIT).

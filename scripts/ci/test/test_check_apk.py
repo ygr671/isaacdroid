@@ -60,18 +60,19 @@ class Apk(unittest.TestCase):
                 self.assertEqual(code, 1, err)
                 self.assertIn("classes.dex: has ", err)
         for x in ("org.tboi.recomp.PanelBack", "android.permission.REORDER_TASKS", "android.permission.ACCESS_WIFI_STATE",
-                  "android.permission.CHANGE_WIFI_MULTICAST_STATE", "android.permission.WAKE_LOCK", "com.example.permission.OTHER"):
+                  "android.permission.CHANGE_WIFI_MULTICAST_STATE", "android.permission.ACCESS_NETWORK_STATE", "com.example.permission.OTHER"):
             for how in ("utf-8", "utf-16-le"):
                 with self.subTest(x, how=how):
                     code, err, _ = self.run_check(GOOD, AndroidManifest=b"\3\0" + x.encode(how) + b"\0\0")
                     self.assertEqual(code, 1, err)
                     self.assertIn("AndroidManifest.xml: has ", err)
 
-    def test_the_only_permission(self):
-        for how in ("utf-8", "utf-16-le"):
-            with self.subTest(how):
-                code, err, _ = self.run_check(GOOD, AndroidManifest=b"\3\0" + "android.permission.INTERNET".encode(how) + b"\0\0")
-                self.assertEqual(code, 0, err)
+    def test_the_only_permissions(self):
+        for x in ("android.permission.INTERNET", "android.permission.WAKE_LOCK"):
+            for how in ("utf-8", "utf-16-le"):
+                with self.subTest(x, how=how):
+                    code, err, _ = self.run_check(GOOD, AndroidManifest=b"\3\0" + x.encode(how) + b"\0\0")
+                    self.assertEqual(code, 0, err)
 
 
 if __name__ == "__main__":

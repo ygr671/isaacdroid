@@ -7,7 +7,7 @@ R-10 and C-4: lists what the APK holds (in <listing> too, if given) and fails if
 ship: classes.dex, AndroidManifest.xml, resources.arsc, res/, assets/, META-INF/ and the two arm64 libraries. Inside
 res/ and assets/, a name that git would refuse (forbidden-files.sh) is refused here too. Both libraries must be there.
 And nothing of what was taken out comes back: the panel's files, its screen in the manifest, or, in classes.dex, what
-opens something on another display (R-04) or plays with others (R-05), or brings or downloads mods (R-06). INTERNET is the only permission."""
+opens something on another display (R-04) or plays with others (R-05), or brings or downloads mods (R-06). INTERNET and WAKE_LOCK are the only permissions."""
 import re
 import sys
 import zipfile
@@ -28,7 +28,7 @@ REMOVED_IN_DEX = {b"android/app/Presentation": "R-04", b"android.app.Presentatio
                   b"netSetup": "R-05", b"netStatus": "R-05", b"netStun": "R-05", b"netFar": "R-05", b"netPunch": "R-05",
                   b"gamebanana": "R-06", b"codeload.github.com": "R-06"}
 REMOVED_IN_MANIFEST = {"PanelBack": "R-04"}
-PERMISSIONS = {"android.permission.INTERNET"}
+PERMISSIONS = {"android.permission.INTERNET", "android.permission.WAKE_LOCK"}
 # aapt2 writes a text in UTF-8 or in UTF-16
 PERMISSION = re.compile(rb"[A-Za-z][\w.]*\.permission\.\w+"), re.compile(rb"[A-Za-z]\0(?:[\w.]\0)*\.\0" + "permission.".encode("utf-16-le") + rb"(?:\w\0)+")
 

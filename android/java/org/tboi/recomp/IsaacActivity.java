@@ -92,6 +92,7 @@ public class IsaacActivity extends Activity {
                             runOnUiThread(new Runnable() {
                                 @Override
                                 public void run() {
+                                    over = true;
                                     finish();
                                 }
                             });
@@ -154,21 +155,40 @@ public class IsaacActivity extends Activity {
         super.onDestroy();
         // The game keeps its state for as long as its process lives: the next time has to start in a new one.
         // Also when it is the icon's shortcut that closes it: onPause has saved the run, if "Save when leaving the app" is on.
-        if (started && isFinishing()) new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> android.os.Process.killProcess(android.os.Process.myPid()), 300);
+        if (!started || !isFinishing()) return;
+        final Thread last = sending;
+        if (last != null) Launcher.ending(this);                    // closed from the background, onPause did not know
+        new Thread(() -> {
+            android.os.SystemClock.sleep(300);
+            // a save on its way to Steam has a moment to arrive; what is left open is closed by the menu
+            if (last != null) try { last.join(8000); } catch (InterruptedException e) { /* then it ends now */ }
+            android.os.Process.killProcess(android.os.Process.myPid());
+        }, "the end").start();
     }
 
     private volatile boolean away;
-    /** In the background, once the game has written the run: one that it threw away comes back now, as from here the app may never
-     *  come back. What is at half is left alone: the game may still be writing it. */
-    private void runsBack() {
+    private boolean over;               // the game has ended, and all it had to write is written
+    private Thread sending;             // null: there is nothing to send
+    /** In the background, once the game has written the run, as from here the app may never come back: a run that it threw away is put
+     *  back, and the saves go to Steam, if the player wants (SteamCloud). What is at half is left alone: the game may still be writing it. */
+    private void leaving() {
         away = true;
-        final java.io.File root = Files.root(this);
-        new Thread(() -> {
-            android.os.SystemClock.sleep(2500);
-            if (!away) return;
-            int n = Runs.back(GameFiles.saves(root), GameFiles.copies(root));
-            if (n > 0) android.util.Log.i("IsaacDuo", "runs put back: " + n);
-        }, "runs-back").start();
+        final boolean ended = over, cloud = SteamCloud.on(this);
+        final android.content.Context app = getApplicationContext();
+        final java.io.File root = Files.root(app);
+        if (cloud) SavesUp.start(app);
+        if (cloud && isFinishing()) Launcher.ending(app);
+        Thread t = new Thread(() -> {
+            try {
+                if (!ended) android.os.SystemClock.sleep(2500);
+                if (!away) return;
+                int n = Runs.back(GameFiles.saves(root), GameFiles.copies(root));
+                if (n > 0) android.util.Log.i("IsaacDuo", "runs put back: " + n);
+                if (cloud) new SteamCloud.Turn().go(app, true, null);
+            } finally { if (cloud) SavesUp.done(app); }
+        }, "leaving");
+        sending = cloud ? t : null;
+        t.start();
     }
 
     @Override
@@ -178,7 +198,7 @@ public class IsaacActivity extends Activity {
         if (typing != null) typing.pause();
         SteamAccount.front(false);
         SteamAccount.pause(this);
-        runsBack();
+        leaving();
         controls.releaseAll();
     }
 

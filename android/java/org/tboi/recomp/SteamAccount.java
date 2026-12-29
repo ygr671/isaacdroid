@@ -1,5 +1,6 @@
 /* TboiDroid Duo, Copyright (C) 2026 espi0207 <https://github.com/espi0207/tboidroid-duo>
- * SPDX-License-Identifier: GPL-3.0-only */
+ * SPDX-License-Identifier: GPL-3.0-only
+ * Changed for IsaacDroid: the time played (SteamPlaying). */
 package org.tboi.recomp;
 
 import android.content.Context;
@@ -69,7 +70,7 @@ final class SteamAccount {
     }
 
     /** The account's number and its key, or null. One that cannot be read any more (another device, a wiped Keystore) is dropped. */
-    private static String[] session(Context c) {
+    static String[] session(Context c) {
         File f = file(c);
         if (!f.exists()) return null;
         byte[] clear = null;
@@ -139,7 +140,7 @@ final class SteamAccount {
         boolean told = s != null && revoke(s[0], s[1]) == 0;
         file(c).delete();
         try { KeyStore k = KeyStore.getInstance("AndroidKeyStore"); k.load(null); k.deleteEntry(ALIAS); } catch (GeneralSecurityException | IOException e) { Log.w(TAG, "steam: " + e.getClass().getSimpleName()); }
-        prefs(c).edit().remove(NAME).apply();
+        prefs(c).edit().remove(NAME).remove(SteamCloud.PREF).commit();
         state(c).delete();
         return told;
     }

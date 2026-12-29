@@ -47,10 +47,10 @@ Chaque exigence a un critère d'acceptation (**CA**) vérifiable.
   rien de l'appli sur l'écran du bas, les pièces, les bombes et les clés sont affichées sur l'écran du haut, et logcat
   ne montre aucun plantage.
 - **R-05 Plus de jeu à plusieurs dans l'appli.** `Together`, ses entrées de menu, `meet/`, `pc-link/` et les permissions
-  `ACCESS_WIFI_STATE`, `CHANGE_WIFI_MULTICAST_STATE` et `WAKE_LOCK` sont retirés. L'appli n'appelle jamais les fonctions
+  `ACCESS_WIFI_STATE` et `CHANGE_WIFI_MULTICAST_STATE` sont retirés ; `WAKE_LOCK` ne reste que pour R-14. L'appli n'appelle jamais les fonctions
   natives `net*` et ne contacte ni serveur de rendez-vous ni serveur STUN. Limite connue : la bibliothèque officielle
   répond encore au menu *Online* du jeu lui-même. Il n'est pas pris en charge en v1.0.x et part avec R-21.
-  *CA :* `INTERNET` est la seule permission de l'APK ; le menu de démarrage n'a plus d'entrée *Jouer ensemble* ;
+  *CA :* `INTERNET` et `WAKE_LOCK` sont les seules permissions de l'APK ; le menu de démarrage n'a plus d'entrée *Jouer ensemble* ;
   `classes.dex` ne contient ni `workers.dev` ni `stun.` ; le README énonce la limite du menu *Online*.
 - **R-06 Plus de bibliothèque de mods.** `ModLibrary`, `ModZip`, `BundledMods` et leurs tests sont retirés, ainsi que
   tout téléchargement de mod et l'ajout d'un ZIP. La page *Mods* reste pour les mods du joueur : lister, activer ou
@@ -83,7 +83,7 @@ Chaque exigence a un critère d'acceptation (**CA**) vérifiable.
   Il vérifie aussi que chaque méthode native déclarée en Java est dans la bibliothèque officielle et que les classes et
   méthodes Java cherchées par le code natif existent, et que chaque texte de l'appli est utilisé et présent dans les 5 langues avec les
   mêmes valeurs. L'APK de contrôle n'a pas de `assets/panel/`, ni rien dans `classes.dex` qui ouvre
-  quelque chose sur un autre écran, qui joue à plusieurs ou qui télécharge des mods, ni d'autre permission qu'`INTERNET`. Ces contrôles ont leurs propres tests, sur des cas faux.
+  quelque chose sur un autre écran, qui joue à plusieurs ou qui télécharge des mods, ni d'autre permission qu'`INTERNET` et `WAKE_LOCK`. Ces contrôles ont leurs propres tests, sur des cas faux.
   *CA :* le workflow passe sur `main`, et un commit qui ajoute un `.exe` ou un `.dat`, une méthode native absente de la
   bibliothèque ou un texte dans une seule langue le fait échouer.
 - **R-11 Release.** Uniquement sur un tag `vX.Y.Z` avec X ≥ 1 : les mêmes vérifications sont lancées, puis l'APK est signé
@@ -105,6 +105,19 @@ Chaque exigence a un critère d'acceptation (**CA**) vérifiable.
   *CA :* des tests unitaires couvrent la disposition de chaque manette, dans les menus et pendant une partie ; sur la
   Thor, avec sa propre manette dans les deux dispositions, A valide et B revient en arrière dans les deux menus, et le tir
   est le même qu'avant dans les quatre directions.
+- **R-14 Sauvegardes sur Steam Cloud.** Si le joueur l'active dans *Compte Steam* (c'est désactivé au départ), les trois
+  sauvegardes sont les mêmes sur l'appareil et sur son Steam Cloud. Elles sont comparées avant de jouer, pendant 15
+  secondes au plus, et *Jouer* une seconde fois commence sans attendre ; ce qui est nouveau sur l'appareil part en quittant
+  le jeu. La progression d'une sauvegarde et sa partie en cours voyagent toujours ensemble. Si un seul côté a changé, il va
+  vers l'autre. Si les deux ont changé, la première fois, ou si des secrets seraient perdus, le joueur choisit, et rien ne
+  bouge d'ici là. Ce qui est remplacé est d'abord gardé. Une sauvegarde abîmée, ou qui n'est pas telle que le jeu l'a
+  écrite, ne part pas, et une partie d'une version plus récente du jeu reste où elle est. Ce qu'une coupure laisse ouvert
+  dans Steam est fermé la fois suivante. L'appareil n'est gardé éveillé que pendant le trajet d'une sauvegarde, 45 secondes
+  au plus (`WAKE_LOCK`), et la présence d'un réseau se lit sans permission.
+  *CA :* des tests unitaires couvrent chacun de ces cas, un envoi coupé à chaque étape et une sauvegarde qui change pendant
+  l'envoi, et le client natif est essayé contre un Steam à nous. Avec un vrai compte, une sauvegarde va dans les deux sens
+  entre la Thor et un PC, un conflit pose la question, et aucun envoi ne reste ouvert. Option désactivée, sans compte ou
+  sans réseau, rien n'est envoyé et les sauvegardes ne changent pas.
 - **R-15 Une partie coupée n'est pas perdue.** Le jeu ne continue une partie qu'avec la progression enregistrée avec elle.
   La bibliothèque native met les deux en place ensemble, et ce qu'une coupure laisse à moitié est terminé avant l'ouverture
   du jeu, et avant tout import ou retour en arrière. Une partie que le jeu ne sait pas lire revient de sa copie ; une partie
