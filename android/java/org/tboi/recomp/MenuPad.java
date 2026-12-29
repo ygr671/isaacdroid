@@ -1,6 +1,6 @@
 /* TboiDroid Duo, Copyright (C) 2026 espi0207 <https://github.com/espi0207/tboidroid-duo>
  * SPDX-License-Identifier: GPL-3.0-only
- * Changed for IsaacDroid: the setting has three choices. */
+ * Changed for IsaacDroid: the setting has three choices, and each pad has its own layout. */
 package org.tboi.recomp;
 
 import android.content.Context;
@@ -8,6 +8,9 @@ import android.provider.Settings;
 import android.util.Log;
 import android.view.InputDevice;
 import android.view.KeyEvent;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /** The pads of this device, for PadButtons: read on opening a screen, in the menu's process and in the game's. */
 final class MenuPad {
@@ -22,12 +25,16 @@ final class MenuPad {
         try { v = Settings.System.getString(c.getContentResolver(), "temp_abxy_layout_mode"); } catch (RuntimeException ignored) { }
         setting = "1".equals(v);
         ownHere = false;
+        List<InputDevice> pads = new ArrayList<>();
         for (int id : InputDevice.getDeviceIds()) {
             InputDevice d = InputDevice.getDevice(id);
-            if (d != null && PadButtons.own(d.getName()) && (d.getSources() & InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD) ownHere = true;
+            if (d == null || (d.getSources() & InputDevice.SOURCE_GAMEPAD) != InputDevice.SOURCE_GAMEPAD) continue;
+            pads.add(d);
+            ownHere |= PadButtons.own(d.getName());
         }
         choice = c.getSharedPreferences(Launcher.PREFS, Context.MODE_MULTI_PROCESS).getInt(PadButtons.PREF, PadButtons.BY_NAME);
-        Log.i("IsaacRecomp", "[pad] temp_abxy_layout_mode=" + v + " own=" + ownHere + " accept=" + choice);
+        Log.i("IsaacRecomp", "[pad] temp_abxy_layout_mode=" + v + " accept=" + choice);
+        for (InputDevice d : pads) Log.i("IsaacRecomp", String.format(java.util.Locale.ROOT, "[pad] %s %04x:%04x, A %s", d.getName(), d.getVendorId(), d.getProductId(), aOnRight(d) ? "on the right" : "at the bottom"));
     }
 
     static int choice() { return choice; }
@@ -37,18 +44,26 @@ final class MenuPad {
         choice = which;
     }
 
-    private static boolean aOnRight(KeyEvent e) { InputDevice d = e.getDevice(); return PadButtons.aOnRight(setting, d == null ? null : d.getName(), ownHere); }
+    private static boolean aOnRight(InputDevice d) { return PadButtons.aOnRight(setting, ownHere, d == null ? 0 : d.getVendorId(), d == null ? null : d.getName()); }
+    /** The button as it is marked. */
+    private static int letter(KeyEvent e) {
+        InputDevice d = e.getDevice();
+        return PadButtons.letter(d != null && PadButtons.nintendo(d.getVendorId(), d.getName()), e.getKeyCode(), e.getScanCode());
+    }
 
     /** What a key counts as for the game. */
-    static int key(KeyEvent e, boolean playing) { return playing ? PadButtons.play(aOnRight(e), e.getKeyCode()) : PadButtons.menu(choice, aOnRight(e), e.getKeyCode()); }
-    static int says(KeyEvent e) { return PadButtons.says(choice, aOnRight(e), e.getKeyCode()); }
+    static int key(KeyEvent e, boolean playing) {
+        boolean right = aOnRight(e.getDevice());
+        return playing ? PadButtons.play(right, letter(e)) : PadButtons.menu(choice, right, letter(e));
+    }
+    static int says(KeyEvent e) { return PadButtons.says(choice, aOnRight(e.getDevice()), letter(e)); }
 
     /** For the app's own screens: the key that Android would make of it, or null if it is as Android has it already. */
     static KeyEvent turned(KeyEvent e) {
-        int code = e.getKeyCode(), k = PadButtons.app(choice, aOnRight(e), code);
+        int code = e.getKeyCode(), k = PadButtons.app(choice, aOnRight(e.getDevice()), code, letter(e));
         if (k == code) return null;
         return new KeyEvent(e.getDownTime(), e.getEventTime(), e.getAction(), k,
-                e.getRepeatCount(), e.getMetaState(), e.getDeviceId(), e.getScanCode(), e.getFlags(), e.getSource());
+                e.getRepeatCount(), e.getMetaState(), e.getDeviceId(), 0, e.getFlags(), e.getSource());        // no place: it is not a pad's button any more
     }
 
     private MenuPad() { }

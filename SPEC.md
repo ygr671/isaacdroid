@@ -97,8 +97,10 @@ Each requirement has an acceptance criterion (**AC**) that can be checked.
 - **R-13 Accept button.** With a controller, A accepts and B goes back in the app's menus and in the game's, by the letter
   on the button, also on consoles with the buttons in Nintendo's places. A setting chooses the button on the right or the
   one at the bottom instead; the other one goes back. During a run each button shoots towards its own side, whatever the
-  setting. The layout of an AYN console is for its own pad, not for one that is plugged into it.
-  *AC:* unit tests cover the three choices with both layouts, in the menus and during a run; on the Thor, the setting
+  setting. The layout is each pad's own: Nintendo's pads have their A on the right, Xbox's have it at the bottom, and
+  PlayStation's cross counts as an A at the bottom. An AYN console's setting is for its own pad only. Known limit: a pad
+  that says it is an Xbox one (8BitDo's in X-input mode) is taken for one; the setting is there for it.
+  *AC:* unit tests cover which pad has which layout, and the three choices with both layouts, in the menus and during a run; on the Thor, the setting
   changes both menus, and shooting is the same as before in the four directions.
 
 ### v1.1.0: building the native library
