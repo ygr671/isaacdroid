@@ -19,6 +19,7 @@ el juego a Android. Sin ese trabajo, y los proyectos que hay detrás, este no ex
 
 - **Tus logros, en tu cuenta de Steam**, si quieres y tiene el juego: apruebas un código en la app de Steam y nunca escribes tu contraseña.
   No hace falta para jugar: sin cuenta basta con la carpeta del juego.
+- **Tu tiempo de juego cuenta en Steam** con esa cuenta, mientras el juego está en primer plano y hay conexión.
 - **Tus propios mods**, añadidos desde una carpeta en el menú de inicio, donde también se pueden desactivar y quitar. La app no descarga ninguno.
 - **Los logros siguen activos** con los dos mods con los que se entiende: Enhanced Boss Bars y External Item Descriptions.
 - **La partida se guarda al salir de la app**, no solo al empezar cada piso.

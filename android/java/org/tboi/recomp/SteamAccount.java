@@ -146,12 +146,18 @@ final class SteamAccount {
 
     // ---- while the game runs ---------------------------------------------------------------------------------------
 
-    private static boolean on;
+    private static boolean on, front;
+    private static SteamPlaying playing;
     /** Before the game starts. */
     static void play(Context c) {
         String[] s = session(c);
         on = s != null && start(APP, s[0], s[1], device(), list(c).getPath());
+        if (s == null) return;
+        SteamPlaying p = new SteamPlaying(SteamLine::open, what -> Log.i(TAG, "steam time: " + what), APP, Long.parseLong(s[0]), s[1], device(), android.os.Process.myPid(), 15_000, SteamPlaying.IDLE);
+        synchronized (SteamAccount.class) { playing = p; p.playing(front); }
     }
+    /** The game is in front, or not: the time counts on Steam only while it is. */
+    static synchronized void front(boolean is) { front = is; if (playing != null) playing.playing(is); }
     /** The game goes to the background: what is waiting goes now. */
     static void pause(Context c) {
         if (!on) return;

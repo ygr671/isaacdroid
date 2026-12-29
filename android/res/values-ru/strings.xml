@@ -128,7 +128,7 @@
     <string name="tc_done">Готово</string>
     <string name="row_steam">Аккаунт Steam</string>
     <string name="row_steam_help">Только если игра есть у тебя в Steam: достижения — в твоём аккаунте.</string>
-    <string name="row_steam_in">Твои достижения идут в твой аккаунт.</string>
+    <string name="row_steam_in">Твои достижения и время в игре идут в твой аккаунт.</string>
     <string name="steam_what">Входи, только если на этом аккаунте Steam есть игра: полученные здесь достижения появятся в нём.</string>
     <string name="steam_without">Чтобы играть, это не нужно. Без аккаунта хватает папки с игрой, и всё работает так же; только достижения не попадут в Steam.</string>
     <string name="steam_no_game">На этом аккаунте Steam нет игры, поэтому выполнен выход и ничего не сохранено. Играть можно так же.</string>
@@ -141,7 +141,7 @@
     <string name="steam_no_net">Steam не отвечает. Проверь соединение и попробуй ещё раз.</string>
     <string name="steam_done">Вход в Steam выполнен.</string>
     <string name="steam_cannot_keep">Устройство не смогло надёжно сохранить сеанс, поэтому он не сохранён.</string>
-    <string name="steam_on">Достижения отправляются сами, а без сети ждут на устройстве.</string>
+    <string name="steam_on">Достижения отправляются сами, а без сети ждут на устройстве. Время в игре засчитывается в Steam, пока игра на экране и есть сеть.</string>
     <string name="steam_again">Steam больше не принимает этот сеанс. Выйди и войди снова: полученное не пропадёт.</string>
     <string name="steam_not_owned">На этом аккаунте нет игры, поэтому ничего не отправляется.</string>
     <string name="steam_rules">Как и на ПК, если включён мод, кроме Enhanced Boss Bars и External Item Descriptions, игра не даёт достижения, пока не победишь Маму. Отсюда из твоего аккаунта никогда ничего не удаляется.</string>

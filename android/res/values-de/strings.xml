@@ -128,7 +128,7 @@
     <string name="tc_done">Fertig</string>
     <string name="row_steam">Steam-Konto</string>
     <string name="row_steam_help">Nur wenn du das Spiel auf Steam hast: deine Erfolge, auf deinem Konto.</string>
-    <string name="row_steam_in">Deine Erfolge gehen auf dein Konto.</string>
+    <string name="row_steam_in">Deine Erfolge und deine Spielzeit gehen auf dein Konto.</string>
     <string name="steam_what">Melde dich nur an, wenn dieses Steam-Konto das Spiel hat: Die Erfolge, die es dir hier gibt, landen auf dem Konto.</string>
     <string name="steam_without">Zum Spielen brauchst du das nicht. Ohne Konto reicht der Ordner des Spiels, und alles funktioniert genauso; nur die Erfolge kommen nicht zu Steam.</string>
     <string name="steam_no_game">Dieses Steam-Konto hat das Spiel nicht. Es wurde abgemeldet und nichts gespeichert. Du kannst genauso spielen.</string>
@@ -141,7 +141,7 @@
     <string name="steam_no_net">Steam antwortet nicht. Prüfe die Verbindung und versuche es noch einmal.</string>
     <string name="steam_done">Bei Steam angemeldet.</string>
     <string name="steam_cannot_keep">Dieses Gerät konnte die Sitzung nicht sicher speichern, deshalb wurde sie nicht behalten.</string>
-    <string name="steam_on">Erfolge werden von selbst gesendet und ohne Verbindung aufgehoben.</string>
+    <string name="steam_on">Erfolge werden von selbst gesendet und ohne Verbindung aufgehoben. Deine Spielzeit zählt auf Steam, solange das Spiel im Vordergrund ist und eine Verbindung besteht.</string>
     <string name="steam_again">Steam nimmt diese Sitzung nicht mehr an. Melde dich ab und wieder an; nichts Erreichtes geht verloren.</string>
     <string name="steam_not_owned">Dieses Konto hat das Spiel nicht, deshalb wird nichts gesendet.</string>
     <string name="steam_rules">Wie am PC sperrt das Spiel mit anderen Mods als Enhanced Boss Bars oder External Item Descriptions die Erfolge, bis du Mom besiegst. Von hier wird nie etwas aus deinem Konto entfernt.</string>

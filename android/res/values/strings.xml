@@ -128,7 +128,7 @@
     <string name="tc_done">Done</string>
     <string name="row_steam">Steam account</string>
     <string name="row_steam_help">Only if you have the game on Steam: your achievements, on your account.</string>
-    <string name="row_steam_in">Your achievements go to your account.</string>
+    <string name="row_steam_in">Your achievements and your play time go to your account.</string>
     <string name="steam_what">Sign in only if this Steam account has the game: the achievements it gives you here will reach the account.</string>
     <string name="steam_without">You do not need this to play. Without it, the game’s folder is enough and everything works the same; only the achievements stay off Steam.</string>
     <string name="steam_no_game">This Steam account does not have the game, so it has been signed out and nothing has been kept. You can play just the same.</string>
@@ -141,7 +141,7 @@
     <string name="steam_no_net">Steam does not answer. Check the connection and try again.</string>
     <string name="steam_done">Signed in to Steam.</string>
     <string name="steam_cannot_keep">This device could not keep the session safely, so it has not been kept.</string>
-    <string name="steam_on">Achievements are sent on their own, and kept while there is no connection.</string>
+    <string name="steam_on">Achievements are sent on their own, and kept while there is no connection. The time you play counts on Steam while the game is in front and there is a connection.</string>
     <string name="steam_again">Steam no longer accepts this session. Sign out and in again; nothing you have earned is lost.</string>
     <string name="steam_not_owned">This account does not have the game, so nothing is sent.</string>
     <string name="steam_rules">As on the PC, with mods other than Enhanced Boss Bars or External Item Descriptions the game blocks achievements until you beat Mom. Nothing on your account is ever removed from here.</string>
