@@ -669,35 +669,9 @@ public class ControlsView extends View {
 
     /* ---------------- physical gamepad + keyboard ---------------- */
 
-    /* Isaac Duo: AYN handhelds (Thor, Odin) in their Nintendo-style ABXY mode
-     * (system setting temp_abxy_layout_mode = 1) send A from the right button,
-     * B from the bottom, X from the top and Y from the left. Isaac fires by
-     * button position (XInput Y up, A down, X left, B right), so read them by
-     * position. Measured on an AYN Thor: before this, top fired left, right
-     * fired down, bottom fired right and left fired up. */
-    private static boolean abxyByPosition;
-
-    static void readPadLayout(Context ctx) {
-        String v = null;
-        try {
-            v = android.provider.Settings.System.getString(ctx.getContentResolver(), "temp_abxy_layout_mode");
-        } catch (RuntimeException ignored) { }
-        abxyByPosition = "1".equals(v);
-        Log.i("IsaacRecomp", "[pad] temp_abxy_layout_mode=" + v + " abxyByPosition=" + abxyByPosition);
-    }
-
-    /** 1 for the pad's button that says yes in the game, -1 for the one that goes back, 0 for the rest. */
-    static int padSays(int code) { int b = padKeyBit(code); return b == BTN_A || b == BTN_START ? 1 : b == BTN_B ? -1 : 0; }
-
+    /* Isaac fires by button position (XInput Y up, A down, X left, B right), and in its menus A accepts and B goes back: which
+     * of the pad's is which, and when, is in PadButtons. */
     private static int padKeyBit(int code) {
-        if (abxyByPosition) {
-            switch (code) {
-                case KeyEvent.KEYCODE_BUTTON_A: return BTN_B;   /* right  -> fire right */
-                case KeyEvent.KEYCODE_BUTTON_B: return BTN_A;   /* bottom -> fire down, confirm */
-                case KeyEvent.KEYCODE_BUTTON_X: return BTN_Y;   /* top    -> fire up */
-                case KeyEvent.KEYCODE_BUTTON_Y: return BTN_X;   /* left   -> fire left */
-            }
-        }
         switch (code) {
             case KeyEvent.KEYCODE_BUTTON_A: return BTN_A;
             case KeyEvent.KEYCODE_BUTTON_B: return BTN_B;
@@ -744,7 +718,8 @@ public class ControlsView extends View {
         if (code == KeyEvent.KEYCODE_VOLUME_UP || code == KeyEvent.KEYCODE_VOLUME_DOWN)
             return false;
         boolean down = action == KeyEvent.ACTION_DOWN;
-        int b = padKeyBit(code);
+        if (down && KeyEvent.isGamepadButton(code) && e.getRepeatCount() == 0) pollState();     /* playing or in a menu: as of now */
+        int b = padKeyBit(MenuPad.key(e, playing()));
         if (down && (e.getSource() & InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD) usePad();
         if (down) keyboard = b == 0 && e.getDevice() != null && !e.getDevice().isVirtual() && e.getDevice().getKeyboardType() == InputDevice.KEYBOARD_TYPE_ALPHABETIC;
         if (b != 0) {

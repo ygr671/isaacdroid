@@ -94,6 +94,13 @@ Each requirement has an acceptance criterion (**AC**) that can be checked.
   the credits (C-1) and a section on how AI was used.
   *AC:* every credit listed in NOTICE.md appears in the README.
 
+- **R-13 Accept button.** With a controller, A accepts and B goes back in the app's menus and in the game's, by the letter
+  on the button, also on consoles with the buttons in Nintendo's places. A setting chooses the button on the right or the
+  one at the bottom instead; the other one goes back. During a run each button shoots towards its own side, whatever the
+  setting. The layout of an AYN console is for its own pad, not for one that is plugged into it.
+  *AC:* unit tests cover the three choices with both layouts, in the menus and during a run; on the Thor, the setting
+  changes both menus, and shooting is the same as before in the four directions.
+
 ### v1.1.0: building the native library
 - **R-20 Identical native build.** `translator/` and `libisaac.so` are built from source with the documented inputs and
   versions, and the APK behaves like v1.0.0.

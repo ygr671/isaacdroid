@@ -4,7 +4,7 @@
 # ci.sh java|c [seconds]
 #
 # R-10: the unit tests that need neither the lift's headers (run.sh needs them) nor a file of the game.
-#   java  ThumbStickTest, TypedTest, GameFilesTest, GameImageTest, GameImportTest and SteamPlayingTest, with a JDK
+#   java  ThumbStickTest, TypedTest, PadButtonsTest, GameFilesTest, GameImageTest, GameImportTest and SteamPlayingTest, with a JDK
 #   c     duo_secure_test, duo_board_test and steam_split_fuzz (for [seconds], 10 by default), with gcc, the address and
 #         undefined behaviour sanitizers, and zlib
 # Left out: duo_lua_gc_test (Lua from src/upstream), duo_net_fuzz (the lift), steam_link_test and steam_stats_test (the
@@ -13,12 +13,13 @@ set -euo pipefail
 cd "$(dirname "$0")"; O=$(mktemp -d); trap 'rm -rf "$O"' EXIT
 case ${1:-} in
   java)
-    javac -encoding UTF-8 -d "$O" ../java/org/tboi/recomp/ThumbStick.java ../java/org/tboi/recomp/Typed.java \
+    javac -encoding UTF-8 -d "$O" ../java/org/tboi/recomp/ThumbStick.java ../java/org/tboi/recomp/{Typed,PadButtons}.java \
       ../java/org/tboi/recomp/Game{Files,Image,Import}.java ../java/org/tboi/recomp/Steam{Wire,Playing,Line}.java \
-      ThumbStickTest.java TypedTest.java GameFilesTest.java GameImageTest.java GameImportTest.java \
+      ThumbStickTest.java TypedTest.java PadButtonsTest.java GameFilesTest.java GameImageTest.java GameImportTest.java \
       SteamPlayingTest.java
     java -cp "$O" org.tboi.recomp.ThumbStickTest
     java -cp "$O" org.tboi.recomp.TypedTest
+    java -cp "$O" org.tboi.recomp.PadButtonsTest
     java -cp "$O" org.tboi.recomp.GameFilesTest
     java -cp "$O" org.tboi.recomp.GameImageTest
     java -cp "$O" org.tboi.recomp.GameImportTest

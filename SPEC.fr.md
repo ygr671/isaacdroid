@@ -97,6 +97,14 @@ Chaque exigence a un critère d'acceptation (**CA**) vérifiable.
   été retiré, les crédits (C-1) et une section sur l'usage de l'IA.
   *CA :* chaque crédit listé dans NOTICE.md figure dans le README.
 
+- **R-13 Bouton pour valider.** À la manette, A valide et B revient en arrière dans les menus de l'appli et dans ceux du
+  jeu, selon la lettre du bouton, y compris sur les consoles aux boutons placés comme chez Nintendo. Un réglage permet de
+  choisir plutôt le bouton de droite ou celui du bas ; l'autre revient en arrière. Pendant une partie, chaque bouton tire
+  de son côté, quel que soit le réglage. La disposition d'une console AYN vaut pour sa propre manette, pas pour une autre
+  qu'on y branche.
+  *CA :* des tests unitaires couvrent les trois choix avec les deux dispositions, dans les menus et pendant une partie ;
+  sur la Thor, le réglage change les deux menus, et le tir est le même qu'avant dans les quatre directions.
+
 ### v1.1.0 : compiler la bibliothèque native
 - **R-20 Compilation native à l'identique.** `translator/` et `libisaac.so` sont compilés depuis les sources, avec les
   entrées et les versions documentées, et l'APK se comporte comme en v1.0.0.
