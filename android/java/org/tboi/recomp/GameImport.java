@@ -12,6 +12,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.LongPredicate;
 
@@ -115,6 +117,23 @@ final class GameImport {
         k.copy(guest, new File(dest, "guest"));
         k.copy(segs, new File(dest, "isaac.segs.bin"));          // last: with it in place the game counts as there
         done.end();
+        return End.COPIED;
+    }
+
+    /** Languages alone, for the game that is there: `known` has the SHA-256 of each archive of its version. All of them are
+     *  looked at before the first is written. */
+    static End languages(Source s, List<Doc> packs, Map<String, String> known, File packed, Step p) throws IOException {
+        long total = 0;
+        for (Doc d : packs) {
+            p.at(d.name, 0);
+            try (InputStream in = s.open(d.id)) {
+                if (in == null) throw new IOException(d.name);
+                if (!GameImage.sha256(in).equals(known.get(d.name.toLowerCase(Locale.ROOT)))) return End.OTHER_VERSION;
+            }
+            total += d.size;
+        }
+        Copier k = new Copier(s, null, total, p);
+        for (Doc d : packs) k.copy(d, new File(packed, d.name.toLowerCase(Locale.ROOT)));
         return End.COPIED;
     }
 

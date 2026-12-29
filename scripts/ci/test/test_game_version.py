@@ -32,6 +32,15 @@ class GameVersion(unittest.TestCase):
         self.assertEqual(t["version"], VERSION)
         self.assertEqual(t["exe_sha256"], re.search(r'EXE_SHA256 = "(\w+)"', IMAGE).group(1))
 
+    def test_languages(self):
+        """Every language of the app has its archive's sum: without it, adding that one alone is always refused."""
+        java = (ROOT / "android/java/org/tboi/recomp/GameLanguage.java").read_text(encoding="utf-8")
+        archives = {f"repentance_{x}.a" for x in re.findall(r'\{ "\w+", "\d+", "(\w+)" \}', java)}
+        sums = dict(re.findall(r'LANGUAGES\.put\("([\w.]+)", "([0-9a-f]{64})"\)', IMAGE))
+        self.assertGreater(len(archives), 1)
+        self.assertEqual(set(sums), archives)
+        self.assertEqual(len(set(sums.values())), len(archives))
+
     def test_another_one_is_seen(self):
         self.assertEqual(others("v1.9.7.20 and libisaac-1.9.7.22.so", "1.9.7.22"), {"1.9.7.20"})
 

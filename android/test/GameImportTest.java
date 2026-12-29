@@ -9,7 +9,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.TreeSet;
 
 /** Importing the game over what is there, from a folder of the computer in place of the one Android gives. */
@@ -68,7 +70,7 @@ public final class GameImportTest {
 
     public static void main(String[] x) throws Exception {
         top = java.nio.file.Files.createTempDirectory("gameimport").toFile();
-        try { sameSize(); cutShort(); prepared(); } finally { GameFiles.deleteAll(top); }
+        try { sameSize(); cutShort(); prepared(); languages(); } finally { GameFiles.deleteAll(top); }
         System.out.println("GameImportTest: ok");
     }
 
@@ -106,6 +108,28 @@ public final class GameImportTest {
         run(old, to, "1", "c");
         File list = new File(to, ".importing"); String s = GameFiles.read(list); GameFiles.write(list, s.substring(0, s.length() - 1));
         is(run(old, to, "1", "c"), Arrays.asList("b", "c")); is(run(old, to, "1", ""), Arrays.asList("c", "d"));
+    }
+
+    static GameImport.End languages(File from, File to, Map<String, String> known) throws IOException {
+        Folder s = new Folder();
+        return GameImport.languages(s, s.list(from.getPath()), known, to, (f, percent) -> yes(percent >= 0 && percent <= 100, f + " " + percent));
+    }
+
+    /** Languages alone: those of the version that is there, and no others. */
+    static void languages() throws Exception {
+        File good = dir("good"), to = dir("to");
+        put(good, "Repentance_FR.a", "new fr"); put(good, "repentance_ru.a", "new ru");
+        Map<String, String> known = new HashMap<>();
+        known.put("repentance_fr.a", GameImage.sha256("new fr".getBytes())); known.put("repentance_ru.a", GameImage.sha256("new ru".getBytes()));
+        put(to, "repentance_fr.a", "mine"); put(to, "graphics.a", "x");
+        String before = all(to);
+        // the last one is of another version, with the same size: not even the first is copied
+        File other = dir("other"); put(other, "repentance_fr.a", "new fr"); put(other, "repentance_ru.a", "old ru");
+        is(languages(other, to, known), GameImport.End.OTHER_VERSION); is(all(to), before);
+        // one this version does not have
+        File odd = dir("odd"); put(odd, "repentance_es.a", "new es");
+        is(languages(odd, to, known), GameImport.End.OTHER_VERSION); is(all(to), before);
+        is(languages(good, to, known), GameImport.End.COPIED); is(all(to), "graphics.a=x repentance_fr.a=new fr repentance_ru.a=new ru");
     }
 
     static final int BEFORE = 0x6b0775bf;                // when the program of v1.9.7.20 was made
