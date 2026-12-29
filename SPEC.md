@@ -107,7 +107,8 @@ Each requirement has an acceptance criterion (**AC**) that can be checked.
   travel together. Where only one side has changed, it goes to the other. Where both have, the first time, or where
   secrets would be lost, the player chooses, and nothing moves until then. What is replaced is kept first. A damaged save,
   or one that is not as the game wrote it, does not go up, and a run of a newer version of the game is left where it is.
-  What a cut leaves open in Steam is closed the next time. The device is kept awake only while a save travels, for 45
+  On leaving the game a save has 30 seconds to go, and the menu says so meanwhile; *Play* waits for it, and *Play* again does
+  not. What a cut leaves open in Steam is closed the next time. The device is kept awake only while a save travels, for 45
   seconds at most (`WAKE_LOCK`), and a network is looked for without a permission.
   *AC:* unit tests cover each of these cases, a transfer cut at each step and a save that changes while it is sent, and the
   native client is tried against a Steam of our own. With a real account, a save goes both ways between the Thor and a PC,

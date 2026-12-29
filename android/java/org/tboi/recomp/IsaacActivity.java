@@ -161,7 +161,7 @@ public class IsaacActivity extends Activity {
         new Thread(() -> {
             android.os.SystemClock.sleep(300);
             // a save on its way to Steam has a moment to arrive; what is left open is closed by the menu
-            if (last != null) try { last.join(8000); } catch (InterruptedException e) { /* then it ends now */ }
+            if (last != null) try { last.join(SaveSync.SENDING); } catch (InterruptedException e) { /* then it ends now */ }
             android.os.Process.killProcess(android.os.Process.myPid());
         }, "the end").start();
     }

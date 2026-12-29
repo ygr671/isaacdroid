@@ -1,6 +1,6 @@
 /* TboiDroid Duo, Copyright (C) 2026 espi0207 <https://github.com/espi0207/tboidroid-duo>
  * SPDX-License-Identifier: GPL-3.0-only
- * Changed for IsaacDroid: what goes up is looked at again just before (HERE). */
+ * Changed for IsaacDroid: what goes up is looked at again just before (HERE), and how long it may take. */
 package org.tboi.recomp;
 
 import java.io.IOException;
@@ -71,7 +71,15 @@ final class SaveSync {
 
     /** Saves that came, that went, that wait for the player to choose, and that were left alone: not whole, with a run of a
      *  newer version of the game, or with one that may not be as the game wrote it. */
-    static final class Outcome { int down, up, waiting, broken, newer, unsure; }
+    static final class Outcome {
+        int down, up, waiting, broken, newer, unsure;
+        /** Nothing stays here that Steam should have. */
+        boolean settled() { return waiting + broken + newer + unsure == 0; }
+    }
+
+    /** In ms. A save takes some 10 seconds to go: how long the game's process may go on for it once the game is over, how long the menu waits
+     *  for that process, and how long the device is kept awake. */
+    static final int SENDING = 30_000, ENDING = 33_000, AWAKE = 45_000;
 
     /** With the game closed. ask null: what has to be asked waits. */
     static Outcome run(String account, Local d, Cloud c, Ask ask) throws IOException { return new Work(account, d, c, ask, false).all(); }

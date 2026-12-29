@@ -103,6 +103,11 @@ final class SaveSyncTest {
           d.f.put(P, B); s.f.put(CR, run(5)); answer = SaveSync.LATER; go(d, s, ASK); is("progress here and a run there: asks, does not mix them", asked, 1);
           answer = SaveSync.HERE; go(d, s, ASK); is("  and one of the two stays whole", same(d, s) && !s.f.containsKey(CR) && s.f.get(CP) == B, true); is("  the other is kept", d.has(run(5)) && d.has(C), true); }
 
+        // what is told of it, and how long it may take
+        { SaveSync.Outcome o = new SaveSync.Outcome(); o.up = 2; o.down = 1; is("all of it went", o.settled(), true);
+          for (int i = 0; i < 4; i++) { o = new SaveSync.Outcome(); if (i == 0) o.waiting = 1; else if (i == 1) o.broken = 1; else if (i == 2) o.newer = 1; else o.unsure = 1; is("something stays here " + i, o.settled(), false); }
+          is("time to send: three times what it takes", SaveSync.SENDING >= 30_000, true); is("  the menu waits for the game longer", SaveSync.ENDING >= SaveSync.SENDING + 2000, true); is("  and the device stays awake longer", SaveSync.AWAKE >= SaveSync.ENDING + 10_000, true); }
+
         // what would lose something
         { Device d = dev(null, null); Steam s = steam(A, null); go(d, s, NEVER); s.f.put(CP, poor); answer = SaveSync.LATER; go(d, s, ASK); is("Steam's has fewer secrets than the one here: asks", asked, 1); is("  and nothing moves", d.f.get(P) == A, true); }
         { Device d = dev(null, null); Steam s = steam(A, null); go(d, s, NEVER); d.f.put(P, blank); answer = SaveSync.LATER; go(d, s, ASK); is("one emptied here: asks", asked, 1); answer = SaveSync.HERE; go(d, s, ASK); is("  sent if they say so, and Steam's kept", s.f.get(CP) == blank && d.has(A), true); }

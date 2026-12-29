@@ -145,6 +145,8 @@
     <string name="saves_note">Quand tu joues, la plus récente arrive de Steam ; quand tu quittes, la tienne y part. Sur le PC, ferme le jeu et laisse Steam finir avant de jouer ici. Ce qui est remplacé est gardé dans « %1$s ». Une partie en cours ne s’ouvre qu’avec les mêmes mods des deux côtés.</string>
     <string name="saves_wait">Vérification de tes sauvegardes sur Steam…</string>
     <string name="saves_skip">Appuie encore sur Jouer pour commencer sans attendre.</string>
+    <string name="saves_sending">Envoi de ta sauvegarde à Steam… Ne ferme pas encore l’appli.</string>
+    <string name="saves_sent">Ta sauvegarde est sur Steam.</string>
     <string name="saves_same">Tes sauvegardes sont les mêmes ici et sur Steam.</string>
     <string name="saves_moved">Sauvegardes reçues de Steam : %1$d. Envoyées à Steam : %2$d.</string>
     <string name="saves_later">Il y en a encore une différente ici et sur Steam. La question reviendra la prochaine fois que tu joueras.</string>

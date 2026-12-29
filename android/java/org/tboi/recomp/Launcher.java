@@ -329,6 +329,7 @@ public final class Launcher extends Activity {
     }
 
     private void startGame() {
+        if (starting) { for (int pid : gameOpen()) android.os.Process.killProcess(pid); return; }        // Play again: what it was sending goes the next time
         if (saves != null) { stopSaves(); launch(); return; }                     // Play again: without waiting for Steam
         if (!SteamCloud.on(this) || !Online.now() || !gameOpen().isEmpty()) { launch(); return; }
         if (opening) openingText.setText(R.string.saves_wait); else say(getString(R.string.saves_wait) + " " + getString(R.string.saves_skip), false);
@@ -424,16 +425,34 @@ public final class Launcher extends Activity {
         return x.what.down + x.what.up == 0 ? getString(R.string.saves_same) : getString(R.string.saves_moved, x.what.down, x.what.up);
     }
 
-    /** Back from the game: what is new here goes to Steam. */
+    /** Back from the game: what is new here goes to Steam, from the game's process, which is ending, or else from here. If it takes a
+     *  moment it is told, so that the player does not close the app in the middle. */
     private void sendSaves() {
         if (saves != null || !SteamCloud.on(this)) return;
         Context app = getApplicationContext();
+        boolean[] shown = { false };
+        Runnable show = () -> {
+            boolean free = status.getVisibility() == View.GONE || getString(R.string.saves_sent).contentEquals(status.getText());
+            if (isDestroyed() || busy || saves != null || starting || !free) return;
+            shown[0] = true;
+            say(getString(R.string.saves_sending), false);
+        };
         SavesUp.start(app);                                         // the lid may be closed right now
         new Thread(() -> {
+            SteamCloud.Result x = null;
             try {
-                for (int i = 0; i < 40 && !gameOpen().isEmpty(); i++) android.os.SystemClock.sleep(250);
-                if (gameOpen().isEmpty()) new SteamCloud.Turn().go(app, true, null);
+                // open without the mark: it is being played, and there is nothing to tell
+                if (gameOpen().isEmpty() || endingMark(app).isFile()) ui.postDelayed(show, 1200);
+                for (int i = 0; i < SaveSync.ENDING / 250 && !gameOpen().isEmpty(); i++) android.os.SystemClock.sleep(250);
+                if (gameOpen().isEmpty()) x = new SteamCloud.Turn().go(app, true, null);
             } finally { SavesUp.done(app); }
+            SteamCloud.Result r = x;
+            ui.post(() -> {
+                ui.removeCallbacks(show);
+                if (!shown[0] || isDestroyed() || busy || saves != null || starting) return;
+                if (r == null) say("", false);
+                else say(r.how == SteamCloud.OK && r.what.settled() ? getString(R.string.saves_sent) : told(r), r.how != SteamCloud.OK);
+            });
         }, "steam-saves-up").start();
     }
 
@@ -442,11 +461,12 @@ public final class Launcher extends Activity {
     static void ending(Context c) { try { Files.copy(new java.io.ByteArrayInputStream(new byte[0]), endingMark(c)); } catch (IOException e) { android.util.Log.w("IsaacDuo", "ending: " + e); } }
 
     private boolean starting;                                   // the one before is still ending
-    private void playNow() { starting = true; playNow(36); }
+    private void playNow() { starting = true; playNow(SaveSync.ENDING / 250); }
     private void playNow(int left) {
         if (endingMark(this).isFile()) {
             if (left > 0 && !gameOpen().isEmpty()) {
-                if (play != null && left == 36) say(getString(R.string.saves_wait), false);
+                if (opening) openingText.setText(R.string.saves_sending);
+                else say(getString(R.string.saves_sending) + " " + getString(R.string.saves_skip), false);
                 ui.postDelayed(() -> { if (starting && !isDestroyed()) playNow(left - 1); }, 250);
                 return;
             }

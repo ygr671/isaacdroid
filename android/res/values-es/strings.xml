@@ -145,6 +145,8 @@
     <string name="saves_note">Al jugar llega de Steam la más nueva y al salir se envía la tuya. En el PC, cierra el juego y deja que Steam termine antes de jugar aquí. Lo que se reemplaza se guarda en «%1$s». Una partida a medias solo se abre con los mismos mods en los dos sitios.</string>
     <string name="saves_wait">Mirando tus partidas en Steam…</string>
     <string name="saves_skip">Pulsa Jugar otra vez para empezar sin esperar.</string>
+    <string name="saves_sending">Enviando tu partida a Steam… No cierres la app todavía.</string>
+    <string name="saves_sent">Tu partida ya está en Steam.</string>
     <string name="saves_same">Tus partidas están igual aquí y en Steam.</string>
     <string name="saves_moved">Partidas traídas de Steam: %1$d. Enviadas a Steam: %2$d.</string>
     <string name="saves_later">Alguna sigue siendo distinta aquí y en Steam. Se te preguntará otra vez la próxima vez que juegues.</string>

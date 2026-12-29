@@ -145,6 +145,8 @@
     <string name="saves_note">When you play, the newest one comes from Steam, and yours goes there when you leave. On the PC, close the game and let Steam finish before playing here. What gets replaced is kept in “%1$s”. A run in progress opens only with the same mods on both.</string>
     <string name="saves_wait">Checking your saves in Steam…</string>
     <string name="saves_skip">Press Play again to start without waiting.</string>
+    <string name="saves_sending">Sending your save to Steam… Do not close the app yet.</string>
+    <string name="saves_sent">Your save is in Steam.</string>
     <string name="saves_same">Your saves are the same here and in Steam.</string>
     <string name="saves_moved">Saves brought from Steam: %1$d. Sent to Steam: %2$d.</string>
     <string name="saves_later">One is still different here and in Steam. You will be asked again the next time you play.</string>

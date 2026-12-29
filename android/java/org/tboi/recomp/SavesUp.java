@@ -27,7 +27,7 @@ public class SavesUp extends Service {
         going++;
         try {
             if (awake == null) { awake = c.getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "isaacdroid:saves"); awake.setReferenceCounted(false); }
-            awake.acquire(45_000);
+            awake.acquire(SaveSync.AWAKE);
             c.startService(here(c));
         } catch (RuntimeException e) { Log.w("IsaacDuo", "saves up: " + e); }           // it goes all the same, without this
     }

@@ -145,6 +145,8 @@
     <string name="saves_note">Wenn du spielst, kommt der neueste von Steam, und deiner geht dorthin, wenn du aufhörst. Schließe das Spiel am PC und lass Steam fertig werden, bevor du hier spielst. Was ersetzt wird, bleibt unter „“%1$s”“. Ein laufender Lauf öffnet sich nur mit denselben Mods auf beiden Geräten.</string>
     <string name="saves_wait">Deine Spielstände in Steam werden geprüft …</string>
     <string name="saves_skip">Drücke noch einmal auf Spielen, um ohne Warten zu starten.</string>
+    <string name="saves_sending">Dein Spielstand wird an Steam gesendet… Schließ die App noch nicht.</string>
+    <string name="saves_sent">Dein Spielstand ist in Steam.</string>
     <string name="saves_same">Deine Spielstände sind hier und in Steam gleich.</string>
     <string name="saves_moved">Von Steam geholt: %1$d. An Steam gesendet: %2$d.</string>
     <string name="saves_later">Einer ist hier und in Steam noch verschieden. Beim nächsten Spielen wirst du wieder gefragt.</string>

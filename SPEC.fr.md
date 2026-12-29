@@ -111,7 +111,8 @@ Chaque exigence a un critère d'acceptation (**CA**) vérifiable.
   le jeu. La progression d'une sauvegarde et sa partie en cours voyagent toujours ensemble. Si un seul côté a changé, il va
   vers l'autre. Si les deux ont changé, la première fois, ou si des secrets seraient perdus, le joueur choisit, et rien ne
   bouge d'ici là. Ce qui est remplacé est d'abord gardé. Une sauvegarde abîmée, ou qui n'est pas telle que le jeu l'a
-  écrite, ne part pas, et une partie d'une version plus récente du jeu reste où elle est. Ce qu'une coupure laisse ouvert
+  écrite, ne part pas, et une partie d'une version plus récente du jeu reste où elle est. En quittant le jeu, une sauvegarde a 30 secondes pour
+  partir, et le menu le dit pendant ce temps ; *Jouer* l'attend, et *Jouer* une seconde fois non. Ce qu'une coupure laisse ouvert
   dans Steam est fermé la fois suivante. L'appareil n'est gardé éveillé que pendant le trajet d'une sauvegarde, 45 secondes
   au plus (`WAKE_LOCK`), et la présence d'un réseau se lit sans permission.
   *CA :* des tests unitaires couvrent chacun de ces cas, un envoi coupé à chaque étape et une sauvegarde qui change pendant
