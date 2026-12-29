@@ -36,7 +36,7 @@ Chaque exigence a un critère d'acceptation (**CA**) vérifiable.
 - **R-03 Empaqueter sans recompiler le natif.** L'APK est construit à partir des `libisaac-1.9.7.22.so` et `libopenal.so`
   de l'APK officiel TboiDroid Duo 0.3.1, dont le SHA-256 est vérifié avec le `SHA256SUMS.txt` de la release.
   Un jeu d'une autre version, déjà importé ou en cours d'import, est refusé en disant laquelle il faut ; importer la
-  bonne par-dessus garde les sauvegardes.
+  bonne par-dessus garde les sauvegardes. Des langues ajoutées seules doivent aussi être de cette version.
   *CA :* la construction échoue si la somme diffère, et l'APK lance une partie sur la Thor. Après la mise à jour de
   l'appli sur un jeu de la version d'avant, *Jouer* est désactivé jusqu'à l'import de la v1.9.7.22, et les sauvegardes sont toujours là.
 - **R-04 Plus de second écran.** `DuoPanel`, `PanelBack`, `android/assets/panel/`, `android/texts/`, leurs entrées dans

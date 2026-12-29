@@ -35,7 +35,7 @@ Each requirement has an acceptance criterion (**AC**) that can be checked.
 - **R-03 Package without rebuilding the native code.** The APK is built from the `libisaac-1.9.7.22.so` and
   `libopenal.so` of the official TboiDroid Duo 0.3.1 APK, whose SHA-256 is checked against the release's `SHA256SUMS.txt`.
   A game of another version, already imported or being imported, is refused with the version that is needed; importing
-  the right one over it keeps the saves.
+  the right one over it keeps the saves. Languages added on their own have to be of that version too.
   *AC:* the build fails if the checksum differs, and the APK starts a run on the Thor. After updating the app over a
   game of the version before, *Play* is off until v1.9.7.22 is imported, and the saves are still there.
 - **R-04 No second screen.** `DuoPanel`, `PanelBack`, `android/assets/panel/`, `android/texts/`, their manifest entries

@@ -160,14 +160,10 @@ final class Files {
             if (packs.isEmpty()) return new Result(false, c.getString(R.string.imp_nothing));
             if (outdated(c)) return new Result(false, c.getString(R.string.imp_version, GameImage.VERSION));
             if (!installed(c)) return new Result(false, c.getString(R.string.imp_whole_folder));
-            long total = 0;
-            for (Doc d : packs) total += d.size;
-            Copier k = new Copier(source(cr, tree), null, total, p);
+            if (GameImport.languages(source(cr, tree), packs, GameImage.LANGUAGES, new File(dest, "guest/resources/packed"), p) == GameImport.End.OTHER_VERSION)
+                return new Result(false, c.getString(R.string.imp_version, GameImage.VERSION));
             StringBuilder names = new StringBuilder();
-            for (Doc d : packs) {
-                k.copy(d, new File(dest, "guest/resources/packed/" + d.name.toLowerCase(Locale.ROOT)));
-                names.append(names.length() > 0 ? ", " : "").append(GameLanguage.name(GameLanguage.ofArchive(d.name)));
-            }
+            for (Doc d : packs) names.append(names.length() > 0 ? ", " : "").append(GameLanguage.name(GameLanguage.ofArchive(d.name)));
             return new Result(true, c.getString(R.string.imp_langs, names));
         } catch (IOException | RuntimeException e) {
             android.util.Log.w("IsaacDuo", "import", e);

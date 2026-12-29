@@ -3,14 +3,17 @@ package org.tboi.recomp;
 import java.io.File;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /**
  * Isaac Duo: isaac.segs.bin from the player's own isaac-ng.exe.
@@ -29,6 +32,17 @@ final class GameImage {
      *  what else names the version the same as here. */
     static final String VERSION = "1.9.7.22";
     static final String EXE_SHA256 = "b45abb39fe9a48eaeb975bc85f44c578c623ed0d555365cf76e4237254e6387e";
+    /** Its languages' archives (resources/packed): on their own, with no isaac-ng.exe beside them, only this tells their version. */
+    static final Map<String, String> LANGUAGES = new HashMap<>();
+    static {
+        LANGUAGES.put("repentance_de.a", "cc11543a05cacc9a2ff3bb7e65cd5bd4da6d6974fa50df53c30ffd69b5ea6c86");
+        LANGUAGES.put("repentance_es.a", "3114d2072d802c5d3ba9601a3b9458d3ae64eedc503a69cbe6e78a062580d937");
+        LANGUAGES.put("repentance_fr.a", "e219b76542b607f1eac340c9c56d4ef704d95aa6b6702c81740ab1b0a5382a02");
+        LANGUAGES.put("repentance_jp.a", "3fd77b9b75ee8d0cac337ba2f9cf75815a0fbe08e0b9131d425b830e8c48002c");
+        LANGUAGES.put("repentance_kr.a", "706ff60eda84cc0e4a3bae7ef42fc62edfe505fc2b2269ef4bc070fd33ac5612");
+        LANGUAGES.put("repentance_ru.a", "c65f4e14e03f77bd0c69ba71b420e79b8775c59a6fc738c1fdd27fff2ae40b30");
+        LANGUAGES.put("repentance_zh.a", "5e83608ed845bccc4cc208114b936fafc65616d9b72672c356defe9a54cf311b");
+    }
     static final int MADE = 0x6b2e00d5;
     static final String LIBRARY = "isaac-" + VERSION;
     private static final int ZERO_RUN = 256;
@@ -38,10 +52,23 @@ final class GameImage {
 
     static String sha256(byte[] b) throws IOException {
         try {
-            StringBuilder s = new StringBuilder();
-            for (byte x : MessageDigest.getInstance("SHA-256").digest(b)) s.append(String.format(Locale.ROOT, "%02x", x));
-            return s.toString();
+            return hex(MessageDigest.getInstance("SHA-256").digest(b));
         } catch (NoSuchAlgorithmException e) { throw new IOException(e); }
+    }
+
+    static String sha256(InputStream in) throws IOException {
+        try {
+            MessageDigest d = MessageDigest.getInstance("SHA-256");
+            byte[] b = new byte[1 << 18];
+            for (int n; (n = in.read(b)) > 0; ) d.update(b, 0, n);
+            return hex(d.digest());
+        } catch (NoSuchAlgorithmException e) { throw new IOException(e); }
+    }
+
+    private static String hex(byte[] b) {
+        StringBuilder s = new StringBuilder();
+        for (byte x : b) s.append(String.format(Locale.ROOT, "%02x", x));
+        return s.toString();
     }
 
     /** Whether an isaac.segs.bin was made from that version: one from before an update of the app may be there still. */
