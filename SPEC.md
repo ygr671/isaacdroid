@@ -5,7 +5,7 @@
 ## What it is
 IsaacDroid is a personal, unofficial Android (arm64) port of **The Binding of Isaac: Repentance+**, a modified version of
 [TboiDroid Duo](https://github.com/espi0207/tboidroid-duo) v0.3.0 by espi0207. The main target is the AYN Thor (Android 13).
-The player brings their own copy of the game from Steam (v1.9.7.20).
+The player brings their own copy of the game from Steam (v1.9.7.22, the only version supported).
 
 ## What it is not
 - It distributes **no code and no files of the game**. The game's program is translated on the player's device, from the
@@ -32,9 +32,12 @@ Each requirement has an acceptance criterion (**AC**) that can be checked.
   *AC:* `aapt2 dump badging` shows the id and the label, and `grep -r io.github.espi0207 android/AndroidManifest.xml android/java` finds nothing.
 - **R-02 Game category.** `android:appCategory="game"` on the application.
   *AC:* present in `aapt2 dump xmltree` of the APK manifest.
-- **R-03 Package without rebuilding the native code.** The APK is built from the `libisaac.so` and `libopenal.so` of
-  the official TboiDroid Duo 0.3.0 APK, whose SHA-256 is checked against the release's `SHA256SUMS.txt`.
-  *AC:* the build fails if the checksum differs, and the APK starts a run on the Thor.
+- **R-03 Package without rebuilding the native code.** The APK is built from the `libisaac-1.9.7.22.so` and
+  `libopenal.so` of the official TboiDroid Duo 0.3.1 APK, whose SHA-256 is checked against the release's `SHA256SUMS.txt`.
+  A game of another version, already imported or being imported, is refused with the version that is needed; importing
+  the right one over it keeps the saves.
+  *AC:* the build fails if the checksum differs, and the APK starts a run on the Thor. After updating the app over a
+  game of the version before, *Play* is off until v1.9.7.22 is imported, and the saves are still there.
 - **R-04 No second screen.** `DuoPanel`, `PanelBack`, `android/assets/panel/`, `android/texts/`, their manifest entries
   and the `REORDER_TASKS` permission are removed. The app opens no window and no activity on another display: what the
   lower screen shows is up to the device.
@@ -73,8 +76,8 @@ Each requirement has an acceptance criterion (**AC**) that can be checked.
 - **R-10 CI.** On pull requests to `main` and on pushes to `main`, `features/**` and `hotfix/**`, a GitHub Actions
   workflow runs these checks: forbidden files, Java compilation and unit tests, the C unit tests that do not need the
   lifted headers, translator build and tests, and a check APK whose contents are listed and limited to `classes.dex`,
-  `AndroidManifest.xml`, `resources.arsc`, `res/`, `assets/`, `META-INF/`, `lib/arm64-v8a/libisaac.so` and
-  `lib/arm64-v8a/libopenal.so`. It also checks that every native method declared in Java is in the official `libisaac.so`
+  `AndroidManifest.xml`, `resources.arsc`, `res/`, `assets/`, `META-INF/`, `lib/arm64-v8a/libisaac-1.9.7.22.so` and
+  `lib/arm64-v8a/libopenal.so`. It also checks that every native method declared in Java is in the official library
   and that the Java classes and methods the native code looks up exist, and that every text of the app is used and is in the 5
   languages with the same values. The check APK has no `assets/panel/`, nothing in
   `classes.dex` that opens something on another display, plays with others or downloads mods, and no permission but `INTERNET`. These checks have tests of their own, on wrong cases.

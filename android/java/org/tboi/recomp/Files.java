@@ -43,7 +43,13 @@ final class Files {
     /** The folder with the game's packed archives. */
     static File packedDir(Context c) { return GameFiles.packedDir(c.getFilesDir(), c.getExternalFilesDir(null)); }
 
-    static boolean installed(Context c) {
+    static boolean installed(Context c) { return there(c) && GameImage.current(new File(root(c), "isaac.segs.bin")); }
+
+    /** The game is there, but of another version than this app is for: it has to be imported again. */
+    static boolean outdated(Context c) { return there(c) && !installed(c); }
+
+    /** A game was imported, of this version or not: its saves and its languages are there. */
+    static boolean there(Context c) {
         File r = root(c);
         return new File(r, "isaac.segs.bin").isFile() && new File(r, "guest/resources/packed/afterbirthp.a").isFile();
     }
@@ -204,6 +210,7 @@ final class Files {
 
     /** The end of an import: the game is there; its program is translated for this device. */
     private static Result ready(Context c, Progress p) {
+        if (outdated(c)) return new Result(false, c.getString(R.string.imp_version, GameImage.VERSION));
         if (!installed(c)) return new Result(false, c.getString(R.string.imp_nothing));
         try { GameCode.prepare(c, p); }
         catch (IOException | UnsatisfiedLinkError e) {

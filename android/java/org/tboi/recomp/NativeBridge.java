@@ -2,7 +2,7 @@ package org.tboi.recomp;
 
 import android.view.Surface;
 
-/** JNI boundary to libisaac.so (the port) and libopenal.so. GameCode.load comes first. */
+/** JNI boundary to libisaac-<version>.so (the port) and libopenal.so. GameCode.load comes first. */
 public final class NativeBridge {
     private NativeBridge() {}
 

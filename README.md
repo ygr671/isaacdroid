@@ -47,7 +47,7 @@ is in [`SPEC.md`](SPEC.md).
 Playable. It is made for the AYN Thor, the only device IsaacDroid itself has been tried on: playing, the achievements and the play
 time that reach Steam, and a launcher that counts the time played.
 
-The figures below were measured with TboiDroid Duo 0.3.0, whose native library IsaacDroid uses as it is:
+The figures below were measured with TboiDroid Duo 0.3.0; IsaacDroid uses the native library of 0.3.1, the same one made for the new version of the game:
 
 | Device | GPU | Result |
 |---|---|---|
@@ -56,7 +56,7 @@ The figures below were measured with TboiDroid Duo 0.3.0, whose native library I
 
 If you play on another device, tell how it went in an issue: *More options*, *Export the log*.
 
-Requirements: any arm64 device with Android 11 or later, 1.2 GB free, and Repentance+ **v1.9.7.20** from Steam.
+Requirements: any arm64 device with Android 11 or later, 1.2 GB free, and Repentance+ **v1.9.7.22** from Steam.
 
 Good to know:
 
@@ -104,8 +104,8 @@ android/package_duo.sh out/IsaacDroid.apk
 
 Without `KEYSTORE`, the APK is signed with a key made for the occasion: it cannot update an app signed with another one.
 
-The native libraries are not built here: the script downloads the official TboiDroid Duo 0.3.0 APK, checks its SHA-256 and takes them
-from it untouched. Their source is [that version's](https://github.com/espi0207/tboidroid-duo/tree/v0.3.0). Building them from this
+The native libraries are not built here: the script downloads the official TboiDroid Duo 0.3.1 APK, checks its SHA-256 and takes them
+from it untouched. Their source is [that version's](https://github.com/espi0207/tboidroid-duo/tree/v0.3.1). Building them from this
 repository is planned for v1.1.0.
 
 The tests: `android/test/ci.sh java` and `android/test/ci.sh c`.

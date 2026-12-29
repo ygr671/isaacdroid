@@ -24,9 +24,13 @@ import java.util.Locale;
  * zeros or more are not stored.
  */
 final class GameImage {
-    /** isaac-ng.exe of Repentance+ v1.9.7.20 (Steam build 26934614): the one the recompiled code was made from. */
-    static final String EXE_SHA256 = "c8337b957b7805aee1eac0c49cc7a8ea7ba2e195c7f84a0ab41051406df9426a";
-    static final String VERSION = "1.9.7.20";
+    /** The one version of the game this app is for: isaac-ng.exe of Repentance+ v1.9.7.22 (Steam build 27665785), when it was
+     *  made (in its own headers), and the library with the places of that one. scripts/ci/test/test_game_version.py keeps
+     *  what else names the version the same as here. */
+    static final String VERSION = "1.9.7.22";
+    static final String EXE_SHA256 = "b45abb39fe9a48eaeb975bc85f44c578c623ed0d555365cf76e4237254e6387e";
+    static final int MADE = 0x6b2e00d5;
+    static final String LIBRARY = "isaac-" + VERSION;
     private static final int ZERO_RUN = 256;
 
     private GameImage() { }
@@ -37,6 +41,28 @@ final class GameImage {
             for (byte x : MessageDigest.getInstance("SHA-256").digest(b)) s.append(String.format(Locale.ROOT, "%02x", x));
             return s.toString();
         } catch (NoSuchAlgorithmException e) { throw new IOException(e); }
+    }
+
+    /** Whether an isaac.segs.bin was made from that version: one from before an update of the app may be there still. */
+    static boolean current(File segs) {
+        try (java.io.RandomAccessFile f = new java.io.RandomAccessFile(segs, "r")) {
+            byte[] b = new byte[(int) Math.min(f.length(), 1 << 16)];            // the program's headers are the first segments
+            f.readFully(b);
+            ByteBuffer d = ByteBuffer.wrap(b).order(ByteOrder.LITTLE_ENDIAN);
+            if (d.getInt(0) != 0x474d5349) return false;                         // "ISMG"
+            int base = d.getInt(12);
+            return at(d, base + at(d, base + 0x3c) + 8) == MADE;
+        } catch (IOException | RuntimeException none) { return false; }
+    }
+
+    /** Four bytes of the program's memory; those that are not stored are zeros. */
+    private static int at(ByteBuffer d, int address) {
+        int count = d.getInt(8), from = 16 + 8 * count, v = 0;
+        for (int i = 0; i < count && from < d.limit(); from += d.getInt(20 + 8 * i++)) {
+            int start = d.getInt(16 + 8 * i), length = d.getInt(20 + 8 * i);
+            for (int k = 0; k < 4; k++) if (address + k >= start && address + k < start + length) v |= (d.get(from + address + k - start) & 0xff) << (8 * k);
+        }
+        return v;
     }
 
     static byte[] segments(byte[] exe) throws IOException {
@@ -77,7 +103,7 @@ final class GameImage {
     /** Laptop check: java GameImage.java <exe> <out> */
     public static void main(String[] a) throws IOException {
         byte[] exe = java.nio.file.Files.readAllBytes(new File(a[0]).toPath());
-        System.out.println(sha256(exe).equals(EXE_SHA256) ? "known build" : "another build");
         java.nio.file.Files.write(new File(a[1]).toPath(), segments(exe));
+        System.out.println((sha256(exe).equals(EXE_SHA256) ? VERSION : "another build") + ", and from its segments " + (current(new File(a[1])) ? VERSION : "another build"));
     }
 }

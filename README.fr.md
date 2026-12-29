@@ -49,7 +49,7 @@ sont dans [`SPEC.fr.md`](SPEC.fr.md).
 Jouable. Il est fait pour l'AYN Thor, le seul appareil sur lequel IsaacDroid lui-même a été essayé : jouer, les succès et le temps
 de jeu qui arrivent sur Steam, et un lanceur qui compte le temps joué.
 
-Les chiffres ci-dessous ont été mesurés avec TboiDroid Duo 0.3.0, dont IsaacDroid utilise la bibliothèque native telle quelle :
+Les chiffres ci-dessous ont été mesurés avec TboiDroid Duo 0.3.0 ; IsaacDroid utilise la bibliothèque native de la 0.3.1, la même, faite pour la nouvelle version du jeu :
 
 | Appareil | GPU | Résultat |
 |---|---|---|
@@ -58,7 +58,7 @@ Les chiffres ci-dessous ont été mesurés avec TboiDroid Duo 0.3.0, dont IsaacD
 
 Si tu joues sur un autre appareil, raconte dans une issue comment ça s'est passé : *Plus d'options*, *Exporter le journal*.
 
-Il faut un appareil arm64 avec Android 11 ou plus récent, 1,2 Go libres, et Repentance+ **v1.9.7.20** de Steam.
+Il faut un appareil arm64 avec Android 11 ou plus récent, 1,2 Go libres, et Repentance+ **v1.9.7.22** de Steam.
 
 Bon à savoir :
 
@@ -111,9 +111,9 @@ android/package_duo.sh out/IsaacDroid.apk
 
 Sans `KEYSTORE`, l'APK est signé avec une clé créée pour l'occasion : il ne peut pas mettre à jour une appli signée avec une autre.
 
-Les bibliothèques natives ne sont pas compilées ici : le script télécharge l'APK officiel de TboiDroid Duo 0.3.0, vérifie son
+Les bibliothèques natives ne sont pas compilées ici : le script télécharge l'APK officiel de TboiDroid Duo 0.3.1, vérifie son
 SHA-256 et les en extrait sans y toucher. Leur code source est
-[celui de cette version](https://github.com/espi0207/tboidroid-duo/tree/v0.3.0). Leur compilation depuis ce dépôt est prévue pour la
+[celui de cette version](https://github.com/espi0207/tboidroid-duo/tree/v0.3.1). Leur compilation depuis ce dépôt est prévue pour la
 v1.1.0.
 
 Les tests : `android/test/ci.sh java` et `android/test/ci.sh c`.
