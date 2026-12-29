@@ -38,6 +38,14 @@ final class Runs {
     /** The run that was there before the player put another one, or other progress. */
     private static File aside(File copies, int slot) { return new File(copies, "gamestate" + slot + ".antes.dat"); }
 
+    /** What a swap is putting aside, until it is done. */
+    private static File other(File copies, int slot) { return new File(copies, "gamestate" + slot + ".otra.dat"); }
+
+    /** For RunsTest.java, which cuts here. */
+    static Runnable step = () -> { };
+
+    private static void drop(File f) throws IOException { if (Files.deleteIfExists(f.toPath())) step.run(); }
+
     private static void put(File from, File to) throws IOException {
         File half = new File(to.getPath() + ".back");
         try {
@@ -46,6 +54,7 @@ final class Runs {
             half.setLastModified(from.lastModified());
             Files.move(half.toPath(), to.toPath(), StandardCopyOption.REPLACE_EXISTING);
         } finally { half.delete(); }
+        step.run();
     }
 
     /** Whether it begins as a run does. One left empty or full of zeros does not. */
@@ -99,17 +108,32 @@ final class Runs {
                 if (Files.deleteIfExists(new File(saves, "gamestate" + slot + ".dat.tmp").toPath())) changed(copies, slot);
                 Files.deleteIfExists(new File(saves, "persistentgamedata" + slot + ".dat.tmp").toPath());
                 mend(saves, copies, slot);
+                rejoin(saves, copies, slot);
                 continue;
             }
             for (String n : new String[] { "gamestate" + slot + ".dat", "persistentgamedata" + slot + ".dat" }) {
                 File from = new File(saves, n + ".tmp");
                 if (from.isFile()) Files.move(from.toPath(), new File(saves, n).toPath(), StandardCopyOption.REPLACE_EXISTING);
+                step.run();
             }
             Files.delete(mark.toPath());
+            step.run();
+            rejoin(saves, copies, slot);
         }
     }
 
-    private static void pair(File run, File progress, File copy) throws IOException { put(run, copy); put(progress, with(copy)); }
+    /** Never a run with the progress of another, wherever it is cut. */
+    private static void pair(File run, File progress, File copy) throws IOException { drop(with(copy)); put(run, copy); put(progress, with(copy)); }
+    private static boolean paired(File copy) throws IOException { return copy.isFile() && with(copy).isFile() && isRun(copy); }
+    private static void unpair(File copy) throws IOException { drop(copy); drop(with(copy)); }
+
+    /** What a cut in change() left: a run set aside whose progress is still the one that is there; and what a swap was putting aside. */
+    private static void rejoin(File saves, File copies, int slot) throws IOException {
+        File now = now(saves, slot), progress = progress(saves, slot), aside = aside(copies, slot), other = other(copies, slot);
+        if (paired(other) && !(now.isFile() && same(other, now))) pair(other, with(other), aside);
+        unpair(other);
+        if (!inProgress(now) && paired(aside) && progress.isFile() && same(with(aside), progress)) { put(aside, now); changed(copies, slot); unpair(aside); }
+    }
 
     /** The one set aside takes its place, with its progress, and what was there is set aside. */
     private static void swap(File saves, File copies, int slot) throws IOException {
@@ -117,11 +141,12 @@ final class Runs {
         boolean another = inProgress(now) && progress.isFile();
         put(aside, new File(now.getPath() + ".tmp"));
         put(with(aside), new File(progress.getPath() + ".tmp"));
-        if (another) pair(now, progress, aside);
+        if (another) pair(now, progress, other(copies, slot));
         changed(copies, slot);
         Files.write(new File(saves, "par" + slot).toPath(), new byte[0]);
-        finish(saves, copies);
-        if (!another) { Files.delete(aside.toPath()); Files.delete(with(aside).toPath()); }       // once: it is there again
+        step.run();
+        if (!another) unpair(aside);                                            // once: it is there again
+        finish(saves, copies);                                                  // and the other one, aside
     }
 
     /** Whether something other than the game put this run there (changed), and the game has not opened since. */
@@ -133,8 +158,9 @@ final class Runs {
     /** The player puts other progress in a save. The run that was set aside with that very progress comes back with it, so that going
      *  to earlier progress can be undone; and the one that is there is set aside with its own. */
     static synchronized void change(File saves, File copies, int slot, byte[] progress) throws IOException {
-        File aside = aside(copies, slot);
-        if (aside.isFile() && isRun(aside) && with(aside).isFile() && Arrays.equals(Files.readAllBytes(with(aside).toPath()), progress) && !brought(saves, copies, slot)) { swap(saves, copies, slot); return; }
+        File aside = aside(copies, slot), there = progress(saves, slot);
+        if (there.isFile() && Arrays.equals(Files.readAllBytes(there.toPath()), progress)) { rejoin(saves, copies, slot); return; }       // the same: its run stays
+        if (paired(aside) && Arrays.equals(Files.readAllBytes(with(aside).toPath()), progress) && !brought(saves, copies, slot)) { swap(saves, copies, slot); return; }
         setAside(saves, copies, slot);
         GameFiles.copy(new ByteArrayInputStream(progress), progress(saves, slot));
     }
@@ -151,7 +177,7 @@ final class Runs {
      *  Not one that has just been brought (changed): that one goes with what is coming. */
     static synchronized boolean setAside(File saves, File copies, int slot) throws IOException {
         if (!copyAside(saves, copies, slot)) return false;
-        Files.delete(now(saves, slot).toPath());
+        drop(now(saves, slot));
         changed(copies, slot);
         return true;
     }

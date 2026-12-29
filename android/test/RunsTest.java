@@ -28,6 +28,8 @@ final class RunsTest {
     static void change(String s) throws IOException { Runs.change(saves, copies, 1, s.getBytes(StandardCharsets.ISO_8859_1)); }
     static String copy(String what) throws IOException { File f = new File(copies, "gamestate1" + what + ".dat"); return f.exists() ? new String(Files.readAllBytes(f.toPath()), StandardCharsets.ISO_8859_1) : "none"; }
 
+    static final class Cut extends Error { }
+
     public static void main(String[] a) throws Exception {
         set("1", null, "the PC's"); is("thrown away: how many come back", Runs.back(saves, copies), 1); is("  it is there again", run(1), "the PC's");
         new File(saves, "gamestate1.dat").delete(); is("  once only: not over what is imported later", Runs.back(saves, copies), 0); is("  really", run(1), "none");
@@ -77,6 +79,30 @@ final class RunsTest {
         set(null, B, null); progress("pB"); Runs.keep(saves, copies); Runs.setAside(saves, copies, 1); progress("pc"); write(new File(saves, "gamestate1.dat"), A); Runs.changed(copies, 1); is("a run of the PC and its progress, in either order: nothing more is set aside", Runs.setAside(saves, copies, 1), false); is("  it stays", run(1), A); is("  and the one of before is still kept", copy(".antes") + copy(".antes.progreso"), B + "pB");
         change("pB"); is("  nor does that one take its place", run(1) + progress(), A + "pB");
         set(null, A, null); write(new File(saves, "gamestate1.dat.tmp"), B); Runs.finish(saves, copies); is("what was left at half without a mark goes", new File(saves, "gamestate1.dat.tmp").exists(), false); is("  and the run stays", run(1), A);
+
+        set(null, B, null); progress("pB"); Runs.keep(saves, copies); change("pB"); is("the progress that is there already: its run stays", run(1) + progress() + copy(".antes"), B + "pB" + "none");
+
+        // cut at each step of that: no run is lost, and none is with the progress of another
+        int most = 0;
+        for (int how = 0; how < 5; how++) for (int k = 0; ; k++) {
+            boolean aside = how == 0 || how == 2, there = how != 2;                     // 0: each takes the other's place; 1: one goes aside; 2: one comes back; 3: a run is imported; 4: one goes aside, over an older one
+            set(null, there ? B : null, null); progress("pB"); Runs.keep(saves, copies);
+            if (aside || how == 4) { write(new File(copies, "gamestate1.antes.dat"), A); write(new File(copies, "gamestate1.antes.progreso.dat"), "pA"); }
+            final int[] left = { k };
+            Runs.step = () -> { if (left[0]-- == 0) throw new Cut(); };
+            boolean cut = false;
+            try { if (how == 3) Runs.setAside(saves, copies, 1); else change(how == 1 || how == 4 ? "pC" : "pA"); } catch (Cut c) { cut = true; }
+            Runs.step = () -> { };
+            Runs.finish(saves, copies);
+            String w = "cut " + how + "." + k + ": ", now = run(1) + progress(), set = copy(".antes") + copy(".antes.progreso");
+            if (there) is(w + "the one that was there", now.equals(B + "pB") || set.equals(B + "pB"), true);
+            if (aside) is(w + "the one set aside", now.equals(A + "pA") || set.equals(A + "pA"), true);
+            is(w + "each with its own", now.equals(B + "pB") || now.equals(A + "pA") || now.equals("nonepC") || !there && now.equals("nonepB"), true);
+            is(w + "and aside too", (set.startsWith(A) || set.startsWith(B)) && !set.endsWith("none") && !set.equals(A + "pA") && !set.equals(B + "pB"), false);
+            is(w + "nothing left at half", new File(saves, "par1").exists() || new File(saves, "gamestate1.dat.tmp").exists() || !copy(".otra").equals("none"), false);
+            if (!cut) { most = Math.max(most, k); break; }
+        }
+        is("steps to cut at", most > 8, true);
 
         // cut short, but it begins well: put right with the second copy before anything else sees it (Steam, the game)
         final String LONG = A + "0123456789", ZEROS = A + "01234\0\0\0\0\0", OTHER = A + "01x3456789";
