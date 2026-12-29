@@ -5,9 +5,9 @@
 > **Based on TboiDroid Duo by espi0207, https://github.com/espi0207/tboidroid-duo**
 >
 > IsaacDroid es una versión modificada de TboiDroid Duo 0.3.0, cambiada a partir del 25/12/2026. Es un proyecto personal e
-> independiente: espi0207 no lo hace ni lo respalda. La segunda pantalla, el juego con otros y la biblioteca de mods ya no
-> están, como explica [`SPEC.md`](SPEC.md). Hasta que se reescriba esta página, el resto del texto de abajo sigue
-> describiendo TboiDroid Duo.
+> independiente: espi0207 no lo hace ni lo respalda.
+
+*In English: [README.md](README.md). En français : [README.fr.md](README.fr.md).*
 
 IsaacDroid ejecuta la versión de PC de **The Binding of Isaac: Repentance+** en Android (arm64), sin emulador, sin Wine y sin
 Box86.
@@ -15,14 +15,14 @@ Box86.
 Está construido sobre [tboi-recomp](https://github.com/caos-obliquo/tboi-recomp), de caos-obliquo, que fue quien primero trajo
 el juego a Android. Sin ese trabajo, y los proyectos que hay detrás, este no existiría.
 
-## Qué añade TboiDroid Duo
+## Qué hace
 
 - **Tus logros, en tu cuenta de Steam**, si quieres y tiene el juego: apruebas un código en la app de Steam y nunca escribes tu contraseña.
   No hace falta para jugar: sin cuenta basta con la carpeta del juego.
 - **Tu tiempo de juego cuenta en Steam** con esa cuenta, mientras el juego está en primer plano y hay conexión.
 - **Tus propios mods**, añadidos desde una carpeta en el menú de inicio, donde también se pueden desactivar y quitar. La app no descarga ninguno.
 - **Los logros siguen activos** con los dos mods con los que se entiende: Enhanced Boss Bars y External Item Descriptions.
-- **La partida se guarda al salir de la app**, no solo al empezar cada piso.
+- **La partida se guarda al salir de la app**, no solo al empezar cada piso (un ajuste, activado al principio).
 - **Cinco idiomas:** español, inglés, francés, alemán y ruso, en el menú de inicio. El juego pone su propia traducción, y también la japonesa, la coreana y la china.
 - **Un menú de inicio** con el idioma, los mods, las partidas, la imagen y los botones táctiles.
 
@@ -31,19 +31,30 @@ el juego a Android. Sin ese trabajo, y los proyectos que hay detrás, este no ex
 McMillen; este proyecto no tiene relación con ellos ni cuenta con su respaldo. Si te gusta el juego,
 [cómpralo](https://store.steampowered.com/app/250900/).
 
-*English version: [README.md](README.md)*
+## Qué se ha quitado
+
+TboiDroid Duo tiene más cosas. IsaacDroid deja fuera:
+
+- **la segunda pantalla**: en un aparato con dos, la de abajo queda libre para otra cosa;
+- **el juego con otros**, cerca o lejos, con TboiDroid Link para un amigo en PC;
+- **la biblioteca de mods**, los mods en ZIP, y los mods y ajustes que la app ponía por su cuenta.
+
+Si los quieres, usa [TboiDroid Duo](https://github.com/espi0207/tboidroid-duo). Lo que IsaacDroid tiene que hacer, y lo que viene
+después, está en [`SPEC.md`](SPEC.md) (en inglés).
 
 ## Estado
 
-Se puede jugar. Comprobado en el aparato: importar desde la carpeta de Steam, menús, guardados, una partida completa hasta Mamá, jefes, tiendas,
-logros, mods, guardar al salir y Continuar, jugar solo con la pantalla táctil.
+Se puede jugar. Está hecho para la AYN Thor, el único aparato en el que se ha probado IsaacDroid como tal: jugar, los logros y el tiempo
+de juego que llegan a Steam, y un lanzador que cuenta el tiempo jugado.
+
+Las cifras de abajo se midieron con TboiDroid Duo 0.3.0, cuya biblioteca nativa usa IsaacDroid tal cual:
 
 | Aparato | GPU | Resultado |
 |---|---|---|
 | AYN Thor (Android 13) | Adreno 740 | 60 fps, también con unos sesenta enemigos en la sala |
 | Samsung Galaxy S24 Ultra (Android 17), con el dedo y con mando | Adreno 750 | 60 fps |
 
-Aún no se ha probado en otros móviles ni consolas: si juegas en uno, cuenta cómo ha ido en un aviso: *Más opciones*, *Exportar el registro*.
+Si juegas en otro aparato, cuenta cómo ha ido en un aviso: *Más opciones*, *Exportar el registro*.
 
 Requisitos: cualquier aparato arm64 con Android 11 o posterior, 1,2 GB libres y Repentance+ **v1.9.7.20** de Steam.
 
@@ -53,8 +64,8 @@ Conviene saber:
   encontrar aparatos en la misma red: le responde la biblioteca nativa, que sigue siendo la de TboiDroid Duo. Se irá en una versión posterior, cuando se recompile.
 - Con mods que no sean Enhanced Boss Bars o External Item Descriptions, el juego bloquea los logros hasta que venzas a Mamá, como en PC.
 - Los mods que necesitan REPENTOGON, que se añade al juego de Windows, aquí hacen poco o nada. El menú te dice cuáles son.
-- Muchos mods a la vez lo hacen más lento: con unos treinta, unos 45 fps en una sala corriente en una AYN Thor.
-- En otros idiomas, parte del menú principal sigue en inglés.
+- Muchos mods a la vez lo hacen más lento: con unos treinta, unos 45 fps en una sala corriente en una AYN Thor, medidos con TboiDroid Duo.
+- En otros idiomas, parte del menú principal del propio juego sigue en inglés.
 
 ## Instalar y jugar
 
@@ -66,9 +77,9 @@ Conviene saber:
 4. Toca **Jugar**. La primera vez prepara el juego a partir de tu copia (con una barra de progreso; unos 12 segundos en una AYN
    Thor).
 
-Para traer tu progreso, copia `rep+persistentgamedata1.dat` de *Steam\userdata\\<un número>\250900\remote* (o, si no usas la nube
-de Steam, de *Documentos\My Games\Binding of Isaac Repentance+*) e impórtalo en **Más opciones**. También vale una partida de
-Rebirth, Afterbirth, Afterbirth+ o Repentance: el juego la convierte. La aplicación guarda copias de tu progreso mientras juegas; **Progreso anterior**, ahí mismo, recupera una.
+Para traer tu progreso, copia `rep+persistentgamedata1.dat` de `Steam\userdata\<un número>\250900\remote` (o, si no usas la nube
+de Steam, de `Documentos\My Games\Binding of Isaac Repentance+`) e impórtalo en **Más opciones**. También vale una partida de
+Rebirth, Afterbirth, Afterbirth+ o Repentance: el juego la convierte. La aplicación guarda una copia de tu progreso al abrirse el juego, si hay algo nuevo; **Progreso anterior**, ahí mismo, recupera una.
 Activa **Abrir el juego directamente** para saltarte el menú de inicio; toca la pantalla o pulsa un botón mientras
 se abre para volver a él.
 
@@ -82,9 +93,10 @@ Para leer sobre el juego qué hace cada objeto está
 [External Item Descriptions](https://steamcommunity.com/sharedfiles/filedetails/?id=836319872): si estás suscrito, está en la carpeta
 `mods` del juego en tu ordenador. Copia su carpeta al dispositivo y luego ve a *Mods*, *Añadir una carpeta*.
 
-## Compilar, cómo funciona y créditos
+## Compilar, cómo funciona, créditos y uso de la IA
 
-Están en el [README en inglés](README.md#build).
+Están en el README en inglés: [compilar](README.md#build), [cómo funciona](README.md#how-it-works), [créditos](README.md#credits) y
+[uso de la IA](README.md#how-ai-was-used).
 
 ## Licencia
 
