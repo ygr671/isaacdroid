@@ -281,12 +281,10 @@ final class Files {
     static File save(Context c, int slot) { return new File(saves(c), "persistentgamedata" + slot + ".dat"); }
     static File run(Context c, int slot) { return new File(saves(c), "gamestate" + slot + ".dat"); }
     private static File copies(Context c) { return GameFiles.copies(root(c)); }
-    /** The runs that can be gone back to, each with its progress (Runs). */
-    static List<File> earlierRuns(Context c, int slot) { return Runs.earlier(saves(c), copies(c), slot); }
     /** With the game closed, before anything is put in a save. */
     static void settle(Context c) throws IOException { GameFiles.settle(root(c)); }
-    /** Before other progress takes the place of what that save has: the game would throw its run away. */
-    static void setAside(Context c, int slot) throws IOException { Runs.setAside(saves(c), copies(c), slot); }
+    /** Other progress for a save. Its run is set aside, as the game would throw it away, and comes back with its own progress. */
+    static void change(Context c, int slot, byte[] progress) throws IOException { Runs.change(saves(c), copies(c), slot, progress); }
 
     static String when(Context c, File f) {
         return DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, c.getResources().getConfiguration().getLocales().get(0)).format(new Date(f.lastModified()));
@@ -353,15 +351,17 @@ final class Files {
             if (to.isFile()) try (InputStream in = new FileInputStream(to)) {
                 copy(in, new File(root(c), "isaacduo-copias/antes-de-importar/" + System.currentTimeMillis() + "-" + to.getName()));
             }
-            setAside(c, slot);
             for (String v : OLDER) new File(olderDir(c, v), save(c, slot).getName()).delete();   // one that waited for the game, from another import
+            if (older != null || to.equals(run(c, slot))) Runs.setAside(saves(c), copies(c), slot);
             if (older != null) {                             // the game converts it when it opens, if the slot is empty
                 try (InputStream in = new FileInputStream(tmp)) { copy(in, new File(olderDir(c, older), to.getName())); }
                 if (to.exists() && !to.delete()) throw new IOException(to.getName());
                 return new Result(true, c.getString(R.string.save_done_older, slot));
             }
-            try (InputStream in = new FileInputStream(tmp)) { copy(in, to); }
-            if (to.equals(run(c, slot))) Runs.changed(copies(c), slot);
+            if (to.equals(run(c, slot))) {
+                try (InputStream in = new FileInputStream(tmp)) { copy(in, to); }
+                Runs.changed(copies(c), slot);
+            } else change(c, slot, java.nio.file.Files.readAllBytes(tmp.toPath()));
             return new Result(true, c.getString(R.string.save_done_in, slot));
         } catch (IOException | RuntimeException e) {
             return new Result(false, c.getString(R.string.save_failed, String.valueOf(e.getMessage())));
@@ -376,18 +376,6 @@ final class Files {
             byte[] b = new byte[65536];
             for (int n; (n = in.read(b)) > 0; ) o.write(b, 0, n);
             return new Result(true, c.getString(R.string.save_done_out, slot));
-        } catch (IOException | RuntimeException e) {
-            return new Result(false, c.getString(R.string.save_failed, String.valueOf(e.getMessage())));
-        }
-    }
-
-    /** Swaps the run in progress, and its progress, with a copy: that can be undone the same way. */
-    static Result restoreRun(Context c, int slot, File chosen) {
-        try {
-            settle(c);
-            org.tboi.recomp.Progress.keep(c, slot);
-            Runs.swap(saves(c), copies(c), slot, chosen);
-            return new Result(true, c.getString(R.string.run_done, slot));
         } catch (IOException | RuntimeException e) {
             return new Result(false, c.getString(R.string.save_failed, String.valueOf(e.getMessage())));
         }

@@ -1,5 +1,6 @@
 /* TboiDroid Duo, Copyright (C) 2026 espi0207 <https://github.com/espi0207/tboidroid-duo>
- * SPDX-License-Identifier: GPL-3.0-only */
+ * SPDX-License-Identifier: GPL-3.0-only
+ * Changed for IsaacDroid: there is no going back to an earlier run by hand. */
 package org.tboi.recomp;
 
 import java.io.File;
@@ -24,6 +25,7 @@ final class RunsTest {
 
     static void progress(String s) throws IOException { write(new File(saves, "persistentgamedata1.dat"), s); }
     static String progress() throws IOException { return new String(Files.readAllBytes(new File(saves, "persistentgamedata1.dat").toPath()), StandardCharsets.ISO_8859_1); }
+    static void change(String s) throws IOException { Runs.change(saves, copies, 1, s.getBytes(StandardCharsets.ISO_8859_1)); }
     static String copy(String what) throws IOException { File f = new File(copies, "gamestate1" + what + ".dat"); return f.exists() ? new String(Files.readAllBytes(f.toPath()), StandardCharsets.ISO_8859_1) : "none"; }
 
     public static void main(String[] a) throws Exception {
@@ -56,24 +58,24 @@ final class RunsTest {
         set(null, null, null); write(new File(copies, "persistentgamedata1.ultima.dat"), "p"); is("progress as the game wrote it", Runs.sure(copies, "persistentgamedata1.dat", "p".getBytes()), true); is("  or not", Runs.sure(copies, "persistentgamedata1.dat", "q".getBytes()), false); is("  or nobody knows", Runs.sure(copies, "persistentgamedata2.dat", "p".getBytes()), false);
         File e = new File(copies, "e.dat"); write(e, "ISAACNG_GSR"); is("a run in progress", Runs.inProgress(e), true); write(e, ""); is("  a lost one is not", Runs.inProgress(e), false); is("  nor none", Runs.inProgress(new File(copies, "none.dat")), false); Files.delete(e.toPath());
         // ended is ended
-        set("7", null, A); write(new File(copies, "gamestate1.ultima.dat"), A); is("opened and ended", Runs.back(saves, copies), 0); is("  really", run(1) + copy(".ultima"), "nonenone"); is("  it can still be chosen by hand", copy(""), A);
+        set("7", null, A); write(new File(copies, "gamestate1.ultima.dat"), A); is("opened and ended", Runs.back(saves, copies), 0); is("  really", run(1) + copy(".ultima"), "nonenone"); is("  the copy made on opening stays", copy(""), A);
         set("47a", null, A); write(new File(copies, "gamestate1.ultima.dat"), B); is("one thrown away, and then another begun, saved and ended", Runs.back(saves, copies), 0); is("  really", run(1) + copy(".ultima"), "nonenone");
         set(null, null, A); write(new File(copies, "gamestate1.ultima.dat"), A); Runs.keep(saves, copies); write(new File(saves, "gamestate1.dat"), ""); Runs.keep(saves, copies); is("ended without a word, and the next one is left empty", run(1), "");
         set("47", B, CUT); write(new File(copies, "gamestate1.ultima.dat"), B); is("another begun: that one stays", Runs.back(saves, copies), 0); is("  really", run(1), B);
         set("17", null, A); is("one that it did not understand and deleted comes back", Runs.back(saves, copies), 1); is("  really", run(1), A);
         set(null, A, null); write(new File(copies, "gamestate1.ultima.dat"), B); Runs.changed(copies, 1); Runs.keep(saves, copies); is("one brought from outside: no second one until the game saves", copy(".ultima"), "none");
 
-        // the player goes back: a run always with its progress, and it can be undone
-        set(null, A, null); progress("pA"); Runs.keep(saves, copies); is("nothing to go back to: it is the one that is there", Runs.earlier(saves, copies, 1).size(), 0);
-        write(new File(saves, "gamestate1.dat"), B); progress("pB"); write(new File(copies, "gamestate1.ultima.dat"), B); is("played since: there is one", Runs.earlier(saves, copies, 1).size(), 1);
-        Runs.swap(saves, copies, 1, Runs.earlier(saves, copies, 1).get(0)); is("going back: run and progress", run(1) + progress(), A + "pA"); is("  no mark", new File(saves, "par1").exists(), false);
-        Runs.keep(saves, copies); is("  the game opens, and the other one is still there", Runs.earlier(saves, copies, 1).size(), 1); is("  no second copy of the other", copy(".ultima"), "none");
-        Runs.swap(saves, copies, 1, Runs.earlier(saves, copies, 1).get(0)); is("  and undone: both", run(1) + progress(), B + "pB"); Runs.swap(saves, copies, 1, Runs.earlier(saves, copies, 1).get(0)); is("  and once more", run(1) + progress(), A + "pA");
-        set(null, B, A); progress("pB"); is("a copy of an older version of the app, without its progress: not offered", Runs.earlier(saves, copies, 1).size(), 0); Runs.keep(saves, copies); is("  and not joined to another's", copy("") + copy(".progreso"), B + "pB");
-        set(null, B, null); progress("pB"); Runs.keep(saves, copies); is("other progress comes: the run is set aside", Runs.setAside(saves, copies, 1), true); is("  really", run(1), "none"); progress("other");
-        Runs.keep(saves, copies); Runs.swap(saves, copies, 1, Runs.earlier(saves, copies, 1).get(0)); is("  and comes back with its own", run(1) + progress(), B + "pB");
+        // other progress is put there: the run is set aside with its own, and comes back with it, once
+        set(null, B, A); progress("pB"); Runs.keep(saves, copies); is("the copy of a run is not joined to another's progress", copy("") + copy(".progreso"), B + "pB");
+        change("pA"); is("other progress: the run is set aside", run(1) + progress(), "nonepA"); is("  with its own", copy(".antes") + copy(".antes.progreso"), B + "pB");
+        Runs.keep(saves, copies); change("pC"); is("  another one yet: it still waits", run(1) + progress() + copy(".antes"), "nonepC" + B);
+        change("pB"); is("  its own comes back: both", run(1) + progress(), B + "pB"); is("  no mark", new File(saves, "par1").exists(), false); is("  not to be sent until the game saves it", copy(".ultima"), "none");
+        is("  and it does not wait any more", copy(".antes") + copy(".antes.progreso"), "nonenone"); new File(saves, "gamestate1.dat").delete(); change("pA"); change("pB"); is("  so that once it ends it is over", run(1), "none");
+        set(null, B, null); progress("pB"); Runs.keep(saves, copies); change("pA"); write(new File(saves, "gamestate1.dat"), A); write(new File(copies, "gamestate1.ultima.dat"), A); Runs.keep(saves, copies);
+        change("pB"); is("another begun meanwhile: each with its own", run(1) + progress() + copy(".antes") + copy(".antes.progreso"), B + "pB" + A + "pA");
+        Runs.keep(saves, copies); change("pA"); is("  and the other way", run(1) + progress() + copy(".antes") + copy(".antes.progreso"), A + "pA" + B + "pB");
         set(null, B, null); progress("pB"); Runs.keep(saves, copies); Runs.setAside(saves, copies, 1); progress("pc"); write(new File(saves, "gamestate1.dat"), A); Runs.changed(copies, 1); is("a run of the PC and its progress, in either order: nothing more is set aside", Runs.setAside(saves, copies, 1), false); is("  it stays", run(1), A); is("  and the one of before is still kept", copy(".antes") + copy(".antes.progreso"), B + "pB");
-        set(null, null, A); progress("p"); write(new File(copies, "gamestate1.progreso.dat"), "pA"); Runs.swap(saves, copies, 1, Runs.earlier(saves, copies, 1).get(0)); is("back to one that ended", run(1) + progress(), A + "pA");
+        change("pB"); is("  nor does that one take its place", run(1) + progress(), A + "pB");
         set(null, A, null); write(new File(saves, "gamestate1.dat.tmp"), B); Runs.finish(saves, copies); is("what was left at half without a mark goes", new File(saves, "gamestate1.dat.tmp").exists(), false); is("  and the run stays", run(1), A);
 
         // cut short, but it begins well: put right with the second copy before anything else sees it (Steam, the game)

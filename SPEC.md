@@ -104,8 +104,9 @@ Each requirement has an acceptance criterion (**AC**) that can be checked.
 - **R-15 A run that is cut is not lost.** The game only continues a run with the progress it was saved with. The native
   library puts both in their places together, and what a cut leaves at half is finished before the game opens and before
   anything is imported or put back. A run that the game cannot read comes back from its copy, and one that ended does
-  not. *Go back to the earlier run* brings its progress with it, says so first, and can be undone. Importing a save, or
-  going back to earlier progress, sets the run in progress aside with its own. The library is not taken without `Runs.java`.
+  not. There is no going back to an earlier run by hand: the menu has no button for it. Importing a save, or going back to
+  earlier progress, sets the run in progress aside, and it comes back once if that progress does. The library is not taken
+  without `Runs.java`.
   *AC:* unit tests cover a write cut at each step and at any moment, a damaged run, one thrown away, one that ended, and
   an import after a cut; on the Thor, a run goes on after the app is killed in the middle of it.
 

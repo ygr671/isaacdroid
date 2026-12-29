@@ -108,9 +108,9 @@ Chaque exigence a un critère d'acceptation (**CA**) vérifiable.
 - **R-15 Une partie coupée n'est pas perdue.** Le jeu ne continue une partie qu'avec la progression enregistrée avec elle.
   La bibliothèque native met les deux en place ensemble, et ce qu'une coupure laisse à moitié est terminé avant l'ouverture
   du jeu, et avant tout import ou retour en arrière. Une partie que le jeu ne sait pas lire revient de sa copie ; une partie
-  finie, non. *Revenir à la partie d'avant* ramène aussi sa progression, le dit d'abord, et peut s'annuler. Importer une
-  sauvegarde, ou revenir à une progression précédente, met de côté la partie en cours avec la sienne. La bibliothèque ne se
-  prend pas sans `Runs.java`.
+  finie, non. On ne revient pas à une partie d'avant à la main : le menu n'a pas de bouton pour ça. Importer une sauvegarde,
+  ou revenir à une progression précédente, met de côté la partie en cours, qui revient une fois si cette progression
+  revient. La bibliothèque ne se prend pas sans `Runs.java`.
   *CA :* des tests unitaires couvrent une écriture coupée à chaque étape et à n'importe quel moment, une partie abîmée, une
   partie rejetée, une partie finie, et un import après une coupure ; sur la Thor, une partie continue après l'arrêt forcé
   de l'appli.

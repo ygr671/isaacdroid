@@ -1,8 +1,10 @@
 /* TboiDroid Duo, Copyright (C) 2026 espi0207 <https://github.com/espi0207/tboidroid-duo>
  * SPDX-License-Identifier: GPL-3.0-only
- * Changed for IsaacDroid: a run that cannot be copied does not leave the others without their copy (keep). */
+ * Changed for IsaacDroid: a run that cannot be copied does not leave the others without their copy (keep), and there is no going
+ * back to an earlier run by hand: the one set aside comes back with its progress (change). */
 package org.tboi.recomp;
 
+import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -11,9 +13,7 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.List;
 
 /**
  * The game throws away a run that it cannot read: one of the PC with a character of a mod that is not here, or a damaged
@@ -111,31 +111,38 @@ final class Runs {
 
     private static void pair(File run, File progress, File copy) throws IOException { put(run, copy); put(progress, with(copy)); }
 
-    /** The runs that the player can go back to in a save, the last first: each one with its progress, and not the one that is there. */
-    static synchronized List<File> earlier(File saves, File copies, int slot) {
-        List<File> l = new ArrayList<>();
-        for (File f : new File[] { aside(copies, slot), opened(copies, slot) }) try {
-            if (!f.isFile() || !with(f).isFile() || !isRun(f) || now(saves, slot).isFile() && same(f, now(saves, slot)) || !l.isEmpty() && same(f, l.get(0))) continue;
-            l.add(f);
-        } catch (IOException e) { /* not that one */ }
-        return l;
-    }
-
-    /** One of those takes its place, with its progress, and what was there is the one that can be gone back to. */
-    static synchronized void swap(File saves, File copies, int slot, File chosen) throws IOException {
+    /** The one set aside takes its place, with its progress, and what was there is set aside. */
+    private static void swap(File saves, File copies, int slot) throws IOException {
         File now = now(saves, slot), progress = progress(saves, slot), aside = aside(copies, slot);
-        put(chosen, new File(now.getPath() + ".tmp"));
-        put(with(chosen), new File(progress.getPath() + ".tmp"));
-        if (now.isFile() && progress.isFile()) pair(now, progress, aside);
+        boolean another = inProgress(now) && progress.isFile();
+        put(aside, new File(now.getPath() + ".tmp"));
+        put(with(aside), new File(progress.getPath() + ".tmp"));
+        if (another) pair(now, progress, aside);
         changed(copies, slot);
         Files.write(new File(saves, "par" + slot).toPath(), new byte[0]);
         finish(saves, copies);
+        if (!another) { Files.delete(aside.toPath()); Files.delete(with(aside).toPath()); }       // once: it is there again
     }
 
-    /** The same without taking it away. */
+    /** Whether something other than the game put this run there (changed), and the game has not opened since. */
+    private static boolean brought(File saves, File copies, int slot) throws IOException {
+        File now = now(saves, slot), opened = opened(copies, slot);
+        return now.isFile() && isRun(now) && !second(copies, slot).isFile() && !(opened.isFile() && same(now, opened));
+    }
+
+    /** The player puts other progress in a save. The run that was set aside with that very progress comes back with it, so that going
+     *  to earlier progress can be undone; and the one that is there is set aside with its own. */
+    static synchronized void change(File saves, File copies, int slot, byte[] progress) throws IOException {
+        File aside = aside(copies, slot);
+        if (aside.isFile() && isRun(aside) && with(aside).isFile() && Arrays.equals(Files.readAllBytes(with(aside).toPath()), progress) && !brought(saves, copies, slot)) { swap(saves, copies, slot); return; }
+        setAside(saves, copies, slot);
+        GameFiles.copy(new ByteArrayInputStream(progress), progress(saves, slot));
+    }
+
+    /** A copy of the run and its progress, set aside. */
     static synchronized boolean copyAside(File saves, File copies, int slot) throws IOException {
-        File now = now(saves, slot), progress = progress(saves, slot), opened = opened(copies, slot);
-        if (!now.isFile() || !progress.isFile() || !isRun(now) || !second(copies, slot).isFile() && !(opened.isFile() && same(now, opened))) return false;
+        File now = now(saves, slot), progress = progress(saves, slot);
+        if (!now.isFile() || !progress.isFile() || !isRun(now) || brought(saves, copies, slot)) return false;
         pair(now, progress, aside(copies, slot));
         return true;
     }

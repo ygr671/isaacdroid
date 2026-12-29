@@ -50,7 +50,7 @@ final class Progress {
         }
     }
 
-    static void keep(Context c, int slot) throws IOException {
+    private static void keep(Context c, int slot) throws IOException {
         File now = Files.save(c, slot);
         if (!now.isFile() || now.length() == 0 || now.length() > LARGEST) return;
         byte[] b = java.nio.file.Files.readAllBytes(now.toPath());
@@ -131,8 +131,7 @@ final class Progress {
             if (!isSave(b)) throw new IOException(x.file.getName());
             Files.settle(c);
             keep(c, x.slot);
-            Files.setAside(c, x.slot);
-            Files.copy(new ByteArrayInputStream(b), Files.save(c, x.slot));
+            Files.change(c, x.slot, b);
             return new Files.Result(true, c.getString(R.string.copy_done, x.slot));
         } catch (IOException | RuntimeException e) {
             return new Files.Result(false, c.getString(R.string.save_failed, String.valueOf(e.getMessage())));
