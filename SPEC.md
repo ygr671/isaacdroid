@@ -33,7 +33,7 @@ Each requirement has an acceptance criterion (**AC**) that can be checked.
 - **R-02 Game category.** `android:appCategory="game"` on the application.
   *AC:* present in `aapt2 dump xmltree` of the APK manifest.
 - **R-03 Package without rebuilding the native code.** The APK is built from the `libisaac-1.9.7.22.so` and
-  `libopenal.so` of the official TboiDroid Duo 0.3.1 APK, whose SHA-256 is checked against the release's `SHA256SUMS.txt`.
+  `libopenal.so` of the official TboiDroid Duo 0.3.6 APK, whose SHA-256 is checked against the release's `SHA256SUMS.txt`.
   A game of another version, already imported or being imported, is refused with the version that is needed; importing
   the right one over it keeps the saves. Languages added on their own have to be of that version too.
   *AC:* the build fails if the checksum differs, and the APK starts a run on the Thor. After updating the app over a
@@ -101,6 +101,13 @@ Each requirement has an acceptance criterion (**AC**) that can be checked.
   Xbox one (8BitDo's in X-input mode) is taken for one, and accepts with the button at the bottom.
   *AC:* unit tests cover which pad has which layout, in the menus and during a run; on the Thor, with its own pad in
   either layout, A accepts and B goes back in both menus, and shooting is the same as before in the four directions.
+- **R-15 A run that is cut is not lost.** The game only continues a run with the progress it was saved with. The native
+  library puts both in their places together, and what a cut leaves at half is finished before the game opens and before
+  anything is imported or put back. A run that the game cannot read comes back from its copy, and one that ended does
+  not. *Go back to the earlier run* brings its progress with it, says so first, and can be undone. Importing a save, or
+  going back to earlier progress, sets the run in progress aside with its own. The library is not taken without `Runs.java`.
+  *AC:* unit tests cover a write cut at each step and at any moment, a damaged run, one thrown away, one that ended, and
+  an import after a cut; on the Thor, a run goes on after the app is killed in the middle of it.
 
 ### v1.1.0: building the native library
 - **R-20 Identical native build.** `translator/` and `libisaac.so` are built from source with the documented inputs and

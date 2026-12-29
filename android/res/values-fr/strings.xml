@@ -57,6 +57,7 @@
     <string name="save_none">La sauvegarde %1$d est vide.</string>
     <string name="save_bad">Ce fichier n’est pas une sauvegarde de Repentance+.</string>
     <string name="save_failed">La sauvegarde n’a pas pu être copiée : %1$s</string>
+    <string name="run_ask_more">Sa progression revient avec elle : le jeu ne continue une partie qu’avec la progression avec laquelle elle a été enregistrée. Ce que la sauvegarde contient maintenant est conservé, et tu peux y revenir d’ici.</string>
     <string name="run_none">Il n’y a pas de partie d’avant à récupérer.</string>
     <string name="run_done">La sauvegarde %1$d a retrouvé sa partie d’avant.</string>
     <string name="copies_title">Progression d’avant</string>

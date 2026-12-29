@@ -57,6 +57,7 @@
     <string name="save_none">Spielstand %1$d ist leer.</string>
     <string name="save_bad">Diese Datei ist kein Spielstand von Repentance+.</string>
     <string name="save_failed">Der Spielstand konnte nicht kopiert werden: %1$s</string>
+    <string name="run_ask_more">Sein Fortschritt kommt mit zurück: Das Spiel setzt einen Lauf nur mit dem Fortschritt fort, mit dem er gespeichert wurde. Der jetzige Stand bleibt erhalten, und du kannst hier zu ihm zurückkehren.</string>
     <string name="run_none">Es gibt keinen früheren Lauf.</string>
     <string name="run_done">Spielstand %1$d hat seinen früheren Lauf zurück.</string>
     <string name="copies_title">Früherer Fortschritt</string>

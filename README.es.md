@@ -47,7 +47,7 @@ después, está en [`SPEC.md`](SPEC.md) (en inglés).
 Se puede jugar. Está hecho para la AYN Thor, el único aparato en el que se ha probado IsaacDroid como tal: jugar, los logros y el tiempo
 de juego que llegan a Steam, y un lanzador que cuenta el tiempo jugado.
 
-Las cifras de abajo se midieron con TboiDroid Duo 0.3.0; IsaacDroid usa la biblioteca nativa de la 0.3.1, la misma, hecha para la nueva versión del juego:
+Las cifras de abajo se midieron con TboiDroid Duo 0.3.0; IsaacDroid usa la biblioteca nativa de la 0.3.6, que no se ha vuelto a medir:
 
 | Aparato | GPU | Resultado |
 |---|---|---|

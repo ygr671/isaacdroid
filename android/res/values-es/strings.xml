@@ -57,6 +57,7 @@
     <string name="save_none">La partida %1$d está vacía.</string>
     <string name="save_bad">Ese archivo no es una partida de Repentance+.</string>
     <string name="save_failed">No se ha podido copiar la partida: %1$s</string>
+    <string name="run_ask_more">Su progreso vuelve con ella: el juego solo continúa una partida con el progreso con el que se guardó. Lo que hay ahora se guarda, y puedes volver a ello desde aquí.</string>
     <string name="run_none">No hay ninguna partida anterior que recuperar.</string>
     <string name="run_done">La partida %1$d vuelve a estar como antes.</string>
     <string name="copies_title">Progreso anterior</string>

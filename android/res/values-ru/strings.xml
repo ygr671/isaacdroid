@@ -57,6 +57,7 @@
     <string name="save_none">Сохранение %1$d пусто.</string>
     <string name="save_bad">Этот файл — не сохранение Repentance+.</string>
     <string name="save_failed">Не удалось скопировать сохранение: %1$s</string>
+    <string name="run_ask_more">Вместе с ним вернётся и его прогресс: игра продолжает забег только с тем прогрессом, с которым он был сохранён. Нынешнее состояние сохранится, и к нему можно вернуться отсюда.</string>
     <string name="run_none">Прошлого забега нет.</string>
     <string name="run_done">Прошлый забег сохранения %1$d возвращён.</string>
     <string name="copies_title">Прежний прогресс</string>
