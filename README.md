@@ -47,7 +47,7 @@ is in [`SPEC.md`](SPEC.md).
 Playable. It is made for the AYN Thor, the only device IsaacDroid itself has been tried on: playing, the achievements and the play
 time that reach Steam, and a launcher that counts the time played.
 
-The figures below were measured with TboiDroid Duo 0.3.0; IsaacDroid uses the native library of 0.3.1, the same one made for the new version of the game:
+The figures below were measured with TboiDroid Duo 0.3.0; IsaacDroid uses the native library of 0.3.6, which has not been measured again:
 
 | Device | GPU | Result |
 |---|---|---|
@@ -104,8 +104,8 @@ android/package_duo.sh out/IsaacDroid.apk
 
 Without `KEYSTORE`, the APK is signed with a key made for the occasion: it cannot update an app signed with another one.
 
-The native libraries are not built here: the script downloads the official TboiDroid Duo 0.3.1 APK, checks its SHA-256 and takes them
-from it untouched. Their source is [that version's](https://github.com/espi0207/tboidroid-duo/tree/v0.3.1). Building them from this
+The native libraries are not built here: the script downloads the official TboiDroid Duo 0.3.6 APK, checks its SHA-256 and takes them
+from it untouched. Their source is [that version's](https://github.com/espi0207/tboidroid-duo/tree/v0.3.6). Building them from this
 repository is planned for v1.1.0.
 
 The tests: `android/test/ci.sh java` and `android/test/ci.sh c`.

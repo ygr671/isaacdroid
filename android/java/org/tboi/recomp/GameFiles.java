@@ -36,9 +36,10 @@ final class GameFiles {
         to.getParentFile().mkdirs();
         File part = new File(to.getPath() + ".part");
         try {
-            try (OutputStream o = new FileOutputStream(part)) {
+            try (FileOutputStream o = new FileOutputStream(part)) {
                 byte[] b = new byte[1 << 18];
                 for (int n; (n = in.read(b)) > 0; ) o.write(b, 0, n);
+                if (to.getName().endsWith(".dat")) o.getFD().sync();     // a save: a power cut must not leave the name without the contents
             }
             if (!part.renameTo(to)) throw new IOException(to.getName());
         } finally { part.delete(); }
@@ -80,24 +81,29 @@ final class GameFiles {
         return new File(internal, "game/guest/resources/packed");
     }
 
-    /** A copy of the runs in progress as they were when the app was opened (game/isaacduo-copias): the port now also
-     *  saves when you leave the app, and this keeps the save from before that at hand. Gives back what went wrong, a line for each, or "". */
+    static File saves(File root) { return new File(root, OPTIONS).getParentFile(); }
+    static File copies(File root) { return new File(root, "isaacduo-copias"); }
+
+    /** With the game closed: a run that it threw away comes back, and a save that a cut left at half is finished (Runs).
+     *  Before the game opens, and before anything else is put in a save: what was at half would go over it the next time. */
+    static void settle(File root) throws IOException {
+        Runs.back(saves(root), copies(root));
+        Runs.finish(saves(root), copies(root));
+    }
+
+    /** The game is about to open: that, and a copy of each run in progress as it is now, with its progress. Gives back what
+     *  went wrong, or "". */
     static String keepRuns(File root) {
         if (root == null) return "";
-        StringBuilder bad = new StringBuilder();
-        File from = new File(root, GameFiles.OPTIONS).getParentFile(), to = new File(root, "isaacduo-copias");
-        for (int i = 1; i <= 3; i++) {
-            File f = new File(from, "gamestate" + i + ".dat");
-            if (!f.isFile()) continue;
-            to.mkdirs();
-            File tmp = new File(to, f.getName() + ".tmp");
-            try (InputStream in = new FileInputStream(f); OutputStream out = new FileOutputStream(tmp)) {
-                byte[] b = new byte[65536];
-                for (int n; (n = in.read(b)) > 0; ) out.write(b, 0, n);
-            } catch (IOException e) { bad.append(e).append('\n'); tmp.delete(); continue; }
-            if (!tmp.renameTo(new File(to, f.getName()))) { bad.append("cannot rename ").append(tmp).append('\n'); tmp.delete(); }
+        try {
+            settle(root);
+            Runs.keep(saves(root), copies(root));
+            return "";
+        } catch (IOException e) {
+            StringBuilder bad = new StringBuilder(e.toString());
+            for (Throwable x : e.getSuppressed()) bad.append('\n').append(x);
+            return bad.toString();
         }
-        return bad.toString();
     }
 
     /** In a mod's folder: TboiDroid Duo brought it. This app brings none; the native side still looks for it (android_jni.c). */

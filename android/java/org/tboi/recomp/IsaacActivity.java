@@ -144,6 +144,7 @@ public class IsaacActivity extends Activity {
         super.onResume();
         MenuPad.read(this);
         NativeBridge.setPaused(0);
+        away = false;
         SteamAccount.front(true);
         if (typing != null) typing.resume();
     }
@@ -156,6 +157,20 @@ public class IsaacActivity extends Activity {
         if (started && isFinishing()) new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> android.os.Process.killProcess(android.os.Process.myPid()), 300);
     }
 
+    private volatile boolean away;
+    /** In the background, once the game has written the run: one that it threw away comes back now, as from here the app may never
+     *  come back. What is at half is left alone: the game may still be writing it. */
+    private void runsBack() {
+        away = true;
+        final java.io.File root = Files.root(this);
+        new Thread(() -> {
+            android.os.SystemClock.sleep(2500);
+            if (!away) return;
+            int n = Runs.back(GameFiles.saves(root), GameFiles.copies(root));
+            if (n > 0) android.util.Log.i("IsaacDuo", "runs put back: " + n);
+        }, "runs-back").start();
+    }
+
     @Override
     protected void onPause() {
         super.onPause();
@@ -163,6 +178,7 @@ public class IsaacActivity extends Activity {
         if (typing != null) typing.pause();
         SteamAccount.front(false);
         SteamAccount.pause(this);
+        runsBack();
         controls.releaseAll();
     }
 

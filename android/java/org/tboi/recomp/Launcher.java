@@ -563,7 +563,6 @@ public final class Launcher extends Activity {
         if (Files.there(this)) {                              // of another version too: the saves can go out before importing the new one
             p.addView(note(Files.describe(this, 1) + "\n" + Files.describe(this, 2) + "\n" + Files.describe(this, 3)));
             p.addView(buttons(button(R.string.btn_import_save, v -> pickFile()), button(R.string.btn_export_save, v -> askExport())));
-            p.addView(buttons(button(R.string.btn_restore_run, v -> askRestore())));
             p.addView(tag(row(getString(R.string.copies_title), getString(R.string.copies_help), arrow(0), v -> show(COPIES)), COPIES));
             p.addView(note(getString(R.string.save_help)));
         }
@@ -726,17 +725,6 @@ public final class Launcher extends Activity {
             pick(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/octet-stream")
                     .putExtra(Intent.EXTRA_TITLE, "rep+persistentgamedata" + s + ".dat"), PICK_SAVE_OUT);
         });
-    }
-
-    private void askRestore() {
-        List<Integer> there = new ArrayList<>();
-        List<String> names = new ArrayList<>();
-        for (int s = 1; s <= 3; s++) {
-            File f = Files.earlierRun(this, s);
-            if (f.isFile()) { there.add(s); names.add(getString(R.string.run_from, s, Files.when(this, f))); }
-        }
-        if (there.isEmpty()) { say(getString(R.string.run_none), false); return; }
-        askSlot(getString(R.string.dlg_restore), names.toArray(new String[0]), i -> withGameClosed(() -> done(Files.restoreRun(this, there.get(i - 1)))));
     }
 
     private void done(Files.Result r) {

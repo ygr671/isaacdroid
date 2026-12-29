@@ -8,7 +8,7 @@
 #   ANDROID_HOME        the SDK, with platforms/android-35 and build-tools/35.0.0
 #   KEYSTORE, KEYPASS   the signing key, and a file with its password (left out: a key made for the occasion)
 #   VERSION, CODE       1.0.0 and 1 if left out
-#   NATIVE              official (if left out): the libraries of the official TboiDroid Duo 0.3.1 APK, fetched and checked
+#   NATIVE              official (if left out): the libraries of the official TboiDroid Duo 0.3.6 APK, fetched and checked
 #                       by fetch_official.sh (R-03), put in the APK as they are (OPENAL is not read); own: the one built in
 #                       android/build-jit-<game version> (build_android.py --jit --game <game version>), stripped, and
 #                       android/build-jit/libopenal.so, or OPENAL for another one

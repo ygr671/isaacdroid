@@ -34,7 +34,7 @@ Chaque exigence a un critère d'acceptation (**CA**) vérifiable.
 - **R-02 Catégorie jeu.** `android:appCategory="game"` est déclaré sur l'application.
   *CA :* l'attribut figure dans `aapt2 dump xmltree` du manifeste de l'APK.
 - **R-03 Empaqueter sans recompiler le natif.** L'APK est construit à partir des `libisaac-1.9.7.22.so` et `libopenal.so`
-  de l'APK officiel TboiDroid Duo 0.3.1, dont le SHA-256 est vérifié avec le `SHA256SUMS.txt` de la release.
+  de l'APK officiel TboiDroid Duo 0.3.6, dont le SHA-256 est vérifié avec le `SHA256SUMS.txt` de la release.
   Un jeu d'une autre version, déjà importé ou en cours d'import, est refusé en disant laquelle il faut ; importer la
   bonne par-dessus garde les sauvegardes. Des langues ajoutées seules doivent aussi être de cette version.
   *CA :* la construction échoue si la somme diffère, et l'APK lance une partie sur la Thor. Après la mise à jour de
@@ -105,6 +105,15 @@ Chaque exigence a un critère d'acceptation (**CA**) vérifiable.
   *CA :* des tests unitaires couvrent la disposition de chaque manette, dans les menus et pendant une partie ; sur la
   Thor, avec sa propre manette dans les deux dispositions, A valide et B revient en arrière dans les deux menus, et le tir
   est le même qu'avant dans les quatre directions.
+- **R-15 Une partie coupée n'est pas perdue.** Le jeu ne continue une partie qu'avec la progression enregistrée avec elle.
+  La bibliothèque native met les deux en place ensemble, et ce qu'une coupure laisse à moitié est terminé avant l'ouverture
+  du jeu, et avant tout import ou retour en arrière. Une partie que le jeu ne sait pas lire revient de sa copie ; une partie
+  finie, non. On ne revient pas à une partie d'avant à la main : le menu n'a pas de bouton pour ça. Importer une sauvegarde,
+  ou revenir à une progression précédente, met de côté la partie en cours, qui revient une fois si cette progression
+  revient. La bibliothèque ne se prend pas sans `Runs.java`.
+  *CA :* des tests unitaires couvrent une écriture coupée à chaque étape et à n'importe quel moment, une partie abîmée, une
+  partie rejetée, une partie finie, et un import après une coupure ; sur la Thor, une partie continue après l'arrêt forcé
+  de l'appli.
 
 ### v1.1.0 : compiler la bibliothèque native
 - **R-20 Compilation native à l'identique.** `translator/` et `libisaac.so` sont compilés depuis les sources, avec les

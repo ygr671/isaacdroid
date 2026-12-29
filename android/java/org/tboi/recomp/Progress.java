@@ -1,5 +1,6 @@
 /* TboiDroid Duo, Copyright (C) 2026 espi0207 <https://github.com/espi0207/tboidroid-duo>
- * SPDX-License-Identifier: GPL-3.0-only */
+ * SPDX-License-Identifier: GPL-3.0-only
+ * Changed for IsaacDroid: putting other progress back sets the run aside (Runs.change). */
 package org.tboi.recomp;
 
 import android.content.Context;
@@ -129,8 +130,9 @@ final class Progress {
         try {
             byte[] b = java.nio.file.Files.readAllBytes(x.file.toPath());
             if (!isSave(b)) throw new IOException(x.file.getName());
+            Files.settle(c);
             keep(c, x.slot);
-            Files.copy(new ByteArrayInputStream(b), Files.save(c, x.slot));
+            Files.change(c, x.slot, b);
             return new Files.Result(true, c.getString(R.string.copy_done, x.slot));
         } catch (IOException | RuntimeException e) {
             return new Files.Result(false, c.getString(R.string.save_failed, String.valueOf(e.getMessage())));
