@@ -1,7 +1,7 @@
 /* TboiDroid Duo, Copyright (C) 2026 espi0207 <https://github.com/espi0207/tboidroid-duo>
  * SPDX-License-Identifier: GPL-3.0-only
  * Changed for IsaacDroid: a run that cannot be copied does not leave the others without their copy (keep), and there is no going
- * back to an earlier run by hand: the one set aside comes back with its progress (change). */
+ * back to an earlier back to an earlier run by hand: the one set aside comes back with its progress (change), also when Steam's comes (replacing). */
 package org.tboi.recomp;
 
 import java.io.ByteArrayInputStream;
@@ -172,6 +172,16 @@ final class Runs {
         if (!now.isFile() || !progress.isFile() || !isRun(now) || brought(saves, copies, slot)) return false;
         pair(now, progress, aside(copies, slot));
         return true;
+    }
+
+    /** Steam's is about to take the place of this file of a save. With other progress, the run that is there is set aside with its own: it comes
+     *  back if the player goes back to that progress. With the same progress, what Steam says of the run is what counts: one that is aside with
+     *  that progress would come back over it, or once it has ended (rejoin). */
+    static synchronized void replacing(File saves, File copies, String name) throws IOException {
+        int slot = name.charAt(name.length() - 5) - '0';
+        File aside = aside(copies, slot), progress = progress(saves, slot);
+        if (name.startsWith("persistentgamedata")) copyAside(saves, copies, slot);
+        else if (paired(aside) && progress.isFile() && same(with(aside), progress)) unpair(aside);
     }
 
     /** Other progress is about to be put there, with which the game would throw the run away: it is set aside with its own.

@@ -20,6 +20,8 @@ el juego a Android. Sin ese trabajo, y los proyectos que hay detrás, este no ex
 - **Tus logros, en tu cuenta de Steam**, si quieres y tiene el juego: apruebas un código en la app de Steam y nunca escribes tu contraseña.
   No hace falta para jugar: sin cuenta basta con la carpeta del juego.
 - **Tu tiempo de juego cuenta en Steam** con esa cuenta, mientras el juego está en primer plano y hay conexión.
+- **Las mismas partidas aquí y en tu PC**, con Steam Cloud, si lo activas en *Cuenta de Steam* (al principio está desactivado). Se comparan
+  antes de jugar, y la tuya sube al salir. Si han cambiado las dos, eliges tú, y la otra se guarda.
 - **Tus propios mods**, añadidos desde una carpeta en el menú de inicio, donde también se pueden desactivar y quitar. La app no descarga ninguno.
 - **Los logros siguen activos** con los dos mods con los que se entiende: Enhanced Boss Bars y External Item Descriptions.
 - **La partida se guarda al salir de la app**, no solo al empezar cada piso (un ajuste, activado al principio).
@@ -77,7 +79,7 @@ Conviene saber:
 4. Toca **Jugar**. La primera vez prepara el juego a partir de tu copia (con una barra de progreso; unos 12 segundos en una AYN
    Thor).
 
-Para traer tu progreso, copia `rep+persistentgamedata1.dat` de `Steam\userdata\<un número>\250900\remote` (o, si no usas la nube
+Para traer tu progreso sin Steam Cloud, copia `rep+persistentgamedata1.dat` de `Steam\userdata\<un número>\250900\remote` (o, si no usas la nube
 de Steam, de `Documentos\My Games\Binding of Isaac Repentance+`) e impórtalo en **Más opciones**. También vale una partida de
 Rebirth, Afterbirth, Afterbirth+ o Repentance: el juego la convierte. La aplicación guarda una copia de tu progreso al abrirse el juego, si hay algo nuevo; **Progreso anterior**, ahí mismo, recupera una.
 Activa **Abrir el juego directamente** para saltarte el menú de inicio; toca la pantalla o pulsa un botón mientras

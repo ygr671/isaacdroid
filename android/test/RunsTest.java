@@ -110,6 +110,16 @@ final class RunsTest {
         }
         is("steps to cut at", most > 8, true);
 
+        // Steam's takes the place of this one: the run of other progress is aside, and what Steam says of the run of this same progress counts
+        set(null, A, null); progress("p1"); write(new File(copies, "gamestate1.ultima.dat"), A); Runs.replacing(saves, copies, "persistentgamedata1.dat");
+        is("Steam's progress comes: the run is set aside with its own", copy(".antes") + copy(".antes.progreso"), A + "p1"); is("  and it is there until Steam's comes", run(1), A);
+        progress("p2"); Runs.replacing(saves, copies, "gamestate1.dat"); is("  its run too: the one aside stays", copy(".antes"), A);
+        new File(saves, "gamestate1.dat").delete(); Runs.changed(copies, 1); Runs.finish(saves, copies); is("  no run in Steam: none comes back", run(1), "none");
+        progress("p1"); Runs.finish(saves, copies); is("  with its progress again, it does", run(1), A);
+        set(null, A + "x", null); progress("p1"); write(new File(copies, "gamestate1.antes.dat"), A); write(new File(copies, "gamestate1.antes.progreso.dat"), "p1");
+        Runs.replacing(saves, copies, "gamestate1.dat"); new File(saves, "gamestate1.dat").delete(); Runs.finish(saves, copies); is("it ended in Steam: none comes back from aside", run(1) + copy(".antes"), "nonenone");
+        Runs.replacing(saves, copies, "gamestate1.dat"); Runs.replacing(saves, copies, "persistentgamedata1.dat"); is("nothing there: nothing to set aside", copy(".antes"), "none");
+
         // cut short, but it begins well: put right with the second copy before anything else sees it (Steam, the game)
         final String LONG = A + "0123456789", ZEROS = A + "01234\0\0\0\0\0", OTHER = A + "01x3456789";
         File u1 = new File(copies, "gamestate1.ultima.dat");

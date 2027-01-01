@@ -331,7 +331,7 @@ final class Files {
     }
 
     /** One is waiting for the game to open. */
-    private static boolean waiting(Context c, int slot) {
+    static boolean waiting(Context c, int slot) {
         for (String v : OLDER) if (new File(olderDir(c, v), save(c, slot).getName()).isFile()) return true;
         return false;
     }

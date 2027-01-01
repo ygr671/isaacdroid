@@ -45,10 +45,10 @@ Each requirement has an acceptance criterion (**AC**) that can be checked.
   the Thor, during a run, `dumpsys activity activities` and `dumpsys window windows` show nothing of the app on the
   lower display, coins, bombs and keys are drawn on the top screen, and logcat shows no crash.
 - **R-05 No playing together in the app.** `Together`, its menu entries, `meet/`, `pc-link/` and the
-  `ACCESS_WIFI_STATE`, `CHANGE_WIFI_MULTICAST_STATE` and `WAKE_LOCK` permissions are removed. The app never calls the
+  `ACCESS_WIFI_STATE` and `CHANGE_WIFI_MULTICAST_STATE` permissions are removed; `WAKE_LOCK` stays for R-14 only. The app never calls the
   `net*` natives and contacts no meeting place or STUN server. Known limit: the game's own *Online* menu is still
   answered by the official library. It is unsupported in v1.0.x and goes with R-21.
-  *AC:* `INTERNET` is the only permission of the APK; the start menu has no *Play together* entry; `classes.dex`
+  *AC:* `INTERNET` and `WAKE_LOCK` are the only permissions of the APK; the start menu has no *Play together* entry; `classes.dex`
   contains neither `workers.dev` nor `stun.`; the README states the limit on the *Online* menu.
 - **R-06 No mod library.** `ModLibrary`, `ModZip`, `BundledMods` and their tests are removed, with every download of a
   mod and adding a ZIP. The *Mods* page stays for the player's own mods: list, turn on or off, remove, add from a
@@ -80,7 +80,7 @@ Each requirement has an acceptance criterion (**AC**) that can be checked.
   `lib/arm64-v8a/libopenal.so`. It also checks that every native method declared in Java is in the official library
   and that the Java classes and methods the native code looks up exist, and that every text of the app is used and is in the 5
   languages with the same values. The check APK has no `assets/panel/`, nothing in
-  `classes.dex` that opens something on another display, plays with others or downloads mods, and no permission but `INTERNET`. These checks have tests of their own, on wrong cases.
+  `classes.dex` that opens something on another display, plays with others or downloads mods, and no permission but `INTERNET` and `WAKE_LOCK`. These checks have tests of their own, on wrong cases.
   *AC:* the workflow passes on `main`, and a commit that adds a `.exe` or a `.dat`, a native method that the library does
   not have, or a text in one language only makes it fail.
 - **R-11 Release.** Only on a tag `vX.Y.Z` with X ≥ 1, the same checks run, then the APK is signed with the project key
@@ -101,6 +101,19 @@ Each requirement has an acceptance criterion (**AC**) that can be checked.
   Xbox one (8BitDo's in X-input mode) is taken for one, and accepts with the button at the bottom.
   *AC:* unit tests cover which pad has which layout, in the menus and during a run; on the Thor, with its own pad in
   either layout, A accepts and B goes back in both menus, and shooting is the same as before in the four directions.
+- **R-14 Saves in Steam Cloud.** If the player turns it on in *Steam account* (it is off at first), the three saves are the
+  same on the device and in their Steam Cloud. They are compared before playing, for 15 seconds at most, and *Play* again
+  starts without waiting; what is new on the device goes up on leaving the game. The progress of a save and its run always
+  travel together. Where only one side has changed, it goes to the other. Where both have, the first time, or where
+  secrets would be lost, the player chooses, and nothing moves until then. What is replaced is kept first. A damaged save,
+  or one that is not as the game wrote it, does not go up, and a run of a newer version of the game is left where it is.
+  On leaving the game a save has 30 seconds to go, and the menu says so meanwhile; *Play* waits for it, and *Play* again does
+  not. What a cut leaves open in Steam is closed the next time. The device is kept awake only while a save travels, for 45
+  seconds at most (`WAKE_LOCK`), and a network is looked for without a permission.
+  *AC:* unit tests cover each of these cases, a transfer cut at each step and a save that changes while it is sent, and the
+  native client is tried against a Steam of our own. With a real account, a save goes both ways between the Thor and a PC,
+  a conflict asks, and no upload is left open. With the option off, or without an account or a network, nothing is sent
+  and the saves are untouched.
 - **R-15 A run that is cut is not lost.** The game only continues a run with the progress it was saved with. The native
   library puts both in their places together, and what a cut leaves at half is finished before the game opens and before
   anything is imported or put back. A run that the game cannot read comes back from its copy, and one that ended does

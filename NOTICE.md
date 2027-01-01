@@ -11,7 +11,7 @@ TBOI Recomp.
   redistribute game data, the unpacked executable, or extracted assets.
 - **Source code:** GPL-3.0 (see `LICENSE`). The Windows layer and the Android base are derived from
   `caos-obliquo/tboi-recomp`, `chiikabu/the-browsing-of-isaac` and
-  `erofey88/isaac-repentance-plus-native-aarch64` v1.2, also under GPL-3.0. The Steam client that sends the achievements
+  `erofey88/isaac-repentance-plus-native-aarch64` v1.2, also under GPL-3.0. The Steam client that sends the achievements and the saves
   (`android/steam/cm/`) is erofey88's, with changes listed at its top.
 - **No game code is bundled either.** The app translates the program of the player's own copy, on the player's device,
   into code that stays there (`translator/`, `android/jit/`). What the app knows of the program are addresses: where it
@@ -19,6 +19,8 @@ TBOI Recomp.
 - **Native libraries:** `libisaac-1.9.7.22.so` and `libopenal.so` are those of espi0207's official TboiDroid Duo 0.3.6 APK,
   not rebuilt ([source](https://github.com/espi0207/tboidroid-duo/tree/v0.3.6)). The table of addresses for v1.9.7.22
   (`android/versions/`) is espi0207's too, from the same version.
+- **Saves in Steam Cloud:** `SaveSync`, `SteamCloud` and `SavesUp` (`android/java/org/tboi/recomp/`), and the fake Steam of their
+  tests (`android/test/`), are espi0207's, from TboiDroid Duo 0.3.6, with changes listed at the top of the first three.
 - **Third parties in the APK** (all their licenses can be read in the app: *More options*, *Licenses*): National Park, the start menu's letters (SIL Open Font License, `android/assets/fonts/`); OpenAL Soft (LGPL);
   Cranelift (Apache 2.0 with the LLVM exception) and iced-x86 (MIT), inside the translator; part of musl's libm (MIT, `android/libm/`);
   Monocypher (CC0 or BSD-2-Clause, `android/monocypher/`).
@@ -37,7 +39,7 @@ Please do, that is what the license is for. The GPL asks you to publish the comp
 included) under the GPL too, to keep the copyright and license notices, and to say that you changed it, and when.
 
 Additional terms (GPL section 7), only for the parts by espi0207, © 2026 espi0207 (the second screen, the start menu, the
-translator, the item texts, playing together, TboiDroid Link and the achievements):
+translator, the item texts, playing together, TboiDroid Link, the achievements and the saves in Steam Cloud):
 
 - **7(b):** keep the attribution "Based on TboiDroid Duo by espi0207, https://github.com/espi0207/tboidroid-duo" in the README and,
   if the app has an "About" text or similar, there too.

@@ -44,6 +44,8 @@ final class GameImage {
         LANGUAGES.put("repentance_zh.a", "5e83608ed845bccc4cc208114b936fafc65616d9b72672c356defe9a54cf311b");
     }
     static final int MADE = 0x6b2e00d5;
+    /** The version of its runs, in their first bytes: "ISAACNG_GSR0171". It throws away a newer one. */
+    static final int RUNS = 171;
     static final String LIBRARY = "isaac-" + VERSION;
     private static final int ZERO_RUN = 256;
     static final int START = 1 << 16;                    // the program's headers are the first segments
