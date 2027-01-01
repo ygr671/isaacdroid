@@ -22,6 +22,12 @@ final class SteamName {
         return l.length == 2 && l[0].equals(account) ? line(l[1]) : null;
     }
 
+    /** Whether a name that Steam has just said is to be written: it is of the account that is signed in now, and it is not there yet. The game's
+     *  connection lasts a little longer than the game, and the player may have signed out, or in with another account, meanwhile. */
+    static boolean news(String note, String signedIn, String account, String name) {
+        return account.equals(signedIn) && name != null && !name.equals(read(note, account));
+    }
+
     /** With the letters the game can draw; "" if it has none. */
     static String drawn(String name) {
         String t = name == null ? "" : Typed.chat(name);

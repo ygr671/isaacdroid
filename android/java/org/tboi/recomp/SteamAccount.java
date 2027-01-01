@@ -134,7 +134,8 @@ final class SteamAccount {
     }
     /** From the game, when Steam says it: for the menu, and for the next game. */
     private static void keepName(Context c, String account, String name) {
-        if (!in(c) || name.equals(SteamName.read(profileNote(c), account))) return;
+        String[] s = session(c);
+        if (!SteamName.news(profileNote(c), s == null ? null : s[0], account, name)) return;
         File f = profile(c), t = new File(f.getPath() + ".new");
         try {
             Files.write(t.toPath(), SteamName.note(account, name).getBytes(StandardCharsets.UTF_8));

@@ -133,7 +133,7 @@ Chaque exigence a un critère d'acceptation (**CA**) vérifiable.
   il sert à partir de la partie suivante : rien de plus n'est demandé, et le lancement du jeu n'attend pas. Il est donné au
   jeu par `DUO_NET_NAME`, pas par les fonctions natives `net*` (R-05). Pour le jeu, les accents sont retirés et le nom est
   coupé à 16 lettres. Sans compte, ou tant qu'aucun nom n'est connu ou qu'aucune de ses lettres ne peut être dessinée, le
-  joueur est « Isaac ». La déconnexion oublie le nom.
+  joueur est « Isaac » ; le menu dit « Steam » tant que le nom du compte connecté n'est pas connu. La déconnexion oublie le nom.
   *CA :* des tests unitaires couvrent la réception, la conservation et le nettoyage du nom, et un nom absent ou illisible
   n'empêche pas le temps de jeu de compter ; sur la Thor, la deuxième partie affiche le nom de profil, et « Isaac » après
   une déconnexion.
