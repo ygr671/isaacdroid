@@ -13,7 +13,8 @@ final class SteamPlaying {
     /** A connection to Steam. receive() waits, and gives null when it has ended. */
     interface Line { void send(byte[] message) throws IOException; byte[] receive() throws IOException; void beat() throws IOException; void close(); }
     interface Dial { Line open() throws IOException; }
-    interface Log { void say(String what); }
+    /** name: the account's profile name, each time that Steam says it. It is not for the log. */
+    interface Log { void say(String what); default void name(String name) { } }
 
     /** How long a connection stays with the game not in front. After that, coming back opens another: this one may be dead with nobody told. */
     static final long IDLE = 30_000;
@@ -107,9 +108,13 @@ final class SteamPlaying {
         } finally { line.close(); }
     }
 
-    private static SteamWire.Message answer(Line line) throws IOException {
-        for (byte[] b; (b = line.receive()) != null; )
-            for (SteamWire.Message m : SteamWire.split(b)) if (m.kind == SteamWire.LOGON_ANSWER) return m;
+    private SteamWire.Message answer(Line line) throws IOException {
+        for (byte[] b; (b = line.receive()) != null; ) {
+            SteamWire.Message found = null;
+            // the profile's name can come in the same bundle, before or after
+            for (SteamWire.Message m : SteamWire.split(b)) if (m.kind == SteamWire.LOGON_ANSWER) found = m; else if (m.kind == SteamWire.ACCOUNT_INFO) named(m);
+            if (found != null) return found;
+        }
         throw new IOException("no answer");
     }
 
@@ -146,9 +151,20 @@ final class SteamPlaying {
     private void listen(Line line) {
         String how = "closed by Steam";
         try {
-            for (byte[] b; (b = line.receive()) != null; ) for (SteamWire.Message m : SteamWire.split(b)) heard(m);
+            for (byte[] b; (b = line.receive()) != null; ) for (SteamWire.Message m : SteamWire.split(b)) if (m.kind == SteamWire.ACCOUNT_INFO) named(m); else heard(m);
         } catch (IOException | RuntimeException e) { how = e.getClass().getSimpleName(); }
         synchronized (this) { if (open == line) { ended = true; why = how; notifyAll(); } }
+    }
+
+    /** The account's profile name. It is not written in the log. One that cannot be read does not stop the time from counting. */
+    private void named(SteamWire.Message m) {
+        String name = null;
+        try {
+            Object b = SteamWire.field(m.body, 1);
+            if (b instanceof byte[]) name = SteamName.line(new String((byte[]) b, java.nio.charset.StandardCharsets.UTF_8));
+        } catch (IOException unreadable) { }
+        log.say(name != null ? "Steam: the profile's name is here" : "Steam: no profile name");
+        if (name != null) log.name(name);
     }
 
     private synchronized void heard(SteamWire.Message m) throws IOException {

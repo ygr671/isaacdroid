@@ -15,7 +15,7 @@ import java.util.zip.GZIPInputStream;
 final class SteamWire {
     private SteamWire() { }
 
-    static final int MULTI = 1, HEARTBEAT = 703, LOG_OFF = 706, GAMES_PLAYED = 742, LOGON_ANSWER = 751, LOGGED_OFF = 757,
+    static final int MULTI = 1, HEARTBEAT = 703, LOG_OFF = 706, GAMES_PLAYED = 742, LOGON_ANSWER = 751, LOGGED_OFF = 757, ACCOUNT_INFO = 768,
             LOGON = 5514, PLAYING_STATE = 9600, HELLO = 9805;
     private static final int PROTO = 0x80000000, VERSION = 65580, WINDOWS_10 = 16, LARGEST = 16 << 20;
 
