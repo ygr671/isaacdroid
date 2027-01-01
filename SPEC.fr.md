@@ -128,6 +128,15 @@ Chaque exigence a un critère d'acceptation (**CA**) vérifiable.
   *CA :* des tests unitaires couvrent une écriture coupée à chaque étape et à n'importe quel moment, une partie abîmée, une
   partie rejetée, une partie finie, et un import après une coupure ; sur la Thor, une partie continue après l'arrêt forcé
   de l'appli.
+- **R-16 Nom du joueur.** Avec un compte Steam connecté, le jeu et le menu de démarrage affichent son nom de profil, comme
+  le jeu officiel, jamais l'identifiant de connexion, que l'appli ne garde pas. Steam le donne sur la connexion de R-08, et
+  il sert à partir de la partie suivante : rien de plus n'est demandé, et le lancement du jeu n'attend pas. Il est donné au
+  jeu par `DUO_NET_NAME`, pas par les fonctions natives `net*` (R-05). Pour le jeu, les accents sont retirés et le nom est
+  coupé à 16 lettres. Sans compte, ou tant qu'aucun nom n'est connu ou qu'aucune de ses lettres ne peut être dessinée, le
+  joueur est « Isaac ». La déconnexion oublie le nom.
+  *CA :* des tests unitaires couvrent la réception, la conservation et le nettoyage du nom, et un nom absent ou illisible
+  n'empêche pas le temps de jeu de compter ; sur la Thor, la deuxième partie affiche le nom de profil, et « Isaac » après
+  une déconnexion.
 
 ### v1.1.0 : compiler la bibliothèque native
 - **R-20 Compilation native à l'identique.** `translator/` et `libisaac.so` sont compilés depuis les sources, avec les

@@ -5,7 +5,7 @@
 #
 # R-10: the unit tests that need neither the lift's headers (run.sh needs them) nor a file of the game.
 #   java  ThumbStickTest, TypedTest, PadButtonsTest, RunsTest, SaveSyncTest, OnlineTest, GameFilesTest, GameImageTest,
-#         GameImportTest and SteamPlayingTest, with a JDK; and gcc, as RunsTest finishes what duo_saves_test leaves cut at each step
+#         GameImportTest, SteamNameTest and SteamPlayingTest, with a JDK; and gcc, as RunsTest finishes what duo_saves_test leaves cut at each step
 #   c     duo_{secure,board,saves,runs,player,level,pixels,pictures}_test and steam_split_fuzz (for [seconds], 10 by
 #         default), with gcc, the address and undefined behaviour sanitizers, and zlib; and steam_cloud.sh: the saves' way to
 #         Steam Cloud against fake_steam.py, on this computer
@@ -17,9 +17,9 @@ cd "$(dirname "$0")"; O=$(mktemp -d); trap 'rm -rf "$O"' EXIT
 case ${1:-} in
   java)
     javac -encoding UTF-8 -d "$O" ../java/org/tboi/recomp/ThumbStick.java ../java/org/tboi/recomp/{Typed,PadButtons,Runs,SaveSync,Online}.java \
-      ../java/org/tboi/recomp/Game{Files,Image,Import}.java ../java/org/tboi/recomp/Steam{Wire,Playing,Line}.java \
+      ../java/org/tboi/recomp/Game{Files,Image,Import}.java ../java/org/tboi/recomp/Steam{Wire,Playing,Line,Name}.java \
       ThumbStickTest.java TypedTest.java PadButtonsTest.java RunsTest.java SaveSyncTest.java OnlineTest.java GameFilesTest.java GameImageTest.java GameImportTest.java \
-      SteamPlayingTest.java
+      SteamNameTest.java SteamPlayingTest.java
     java -cp "$O" org.tboi.recomp.ThumbStickTest
     java -cp "$O" org.tboi.recomp.TypedTest
     java -cp "$O" org.tboi.recomp.PadButtonsTest
@@ -30,6 +30,7 @@ case ${1:-} in
     java -cp "$O" org.tboi.recomp.GameFilesTest
     java -cp "$O" org.tboi.recomp.GameImageTest
     java -cp "$O" org.tboi.recomp.GameImportTest
+    java -cp "$O" org.tboi.recomp.SteamNameTest
     java -cp "$O" org.tboi.recomp.SteamPlayingTest;;
   c)
     S="-g -O1 -fsanitize=address,undefined -fno-sanitize-recover=undefined -Wall -Wextra"

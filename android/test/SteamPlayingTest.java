@@ -25,6 +25,7 @@ public final class SteamPlayingTest {
         volatile int result = 1, beat = 100, opened;
         volatile boolean down, broken, slow;         // broken: nothing can be sent. slow: a line closed here ends only when told
         volatile End last;
+        volatile byte[] name;                         // what comes of the profile, in the same bundle as the answer to signing in
         final class End implements SteamPlaying.Line {
             final LinkedBlockingQueue<byte[]> in = new LinkedBlockingQueue<>();
             public void send(byte[] b) throws IOException {
@@ -36,7 +37,8 @@ public final class SteamPlayingTest {
                     case SteamWire.LOGON:
                         is(new String((byte[]) SteamWire.field(m.body, 108)), "key", "the key");
                         said.add("in " + SteamWire.number((byte[]) SteamWire.field(m.body, 11), 1, 0));
-                        in.add(SteamWire.frame(SteamWire.LOGON_ANSWER, SteamWire.header(WHO, 77), new SteamWire.Out().number(1, result).number(3, beat).done()));
+                        byte[] answer = SteamWire.frame(SteamWire.LOGON_ANSWER, SteamWire.header(WHO, 77), new SteamWire.Out().number(1, result).number(3, beat).done());
+                        in.add(name == null ? answer : bundle(answer, SteamWire.frame(SteamWire.ACCOUNT_INFO, SteamWire.header(WHO, 77), name)));
                         break;
                     case SteamWire.GAMES_PLAYED: {
                         is(SteamWire.number(m.header, 2, 0), 77L, "the session");
@@ -59,6 +61,11 @@ public final class SteamPlayingTest {
         void hear(int kind, SteamWire.Out body) { last.in.add(SteamWire.frame(kind, SteamWire.header(WHO, 77), body.done())); }
         void next(String want) throws Exception { is(String.valueOf(said.poll(5, TimeUnit.SECONDS)), want, "said to Steam"); }
         void quiet(String when) throws Exception { is(String.valueOf(said.poll(250, TimeUnit.MILLISECONDS)), "null", when); }
+    }
+    static byte[] bundle(byte[]... all) {
+        ByteArrayOutputStream o = new ByteArrayOutputStream();
+        for (byte[] m : all) { for (int i = 0; i < 32; i += 8) o.write(m.length >>> i); o.write(m, 0, m.length); }
+        return SteamWire.frame(SteamWire.MULTI, new byte[0], new SteamWire.Out().bytes(2, o.toByteArray()).done());
     }
     static SteamPlaying playing(Fake f) { return playing(f, SteamPlaying.IDLE); }
     static SteamPlaying playing(Fake f, long idle) { return new SteamPlaying(f, s -> { yes(!s.contains("key") && !s.contains("" + WHO), "a secret in the log: " + s); }, APP, WHO, "key", "test", 1234, 20, idle); }
@@ -137,6 +144,18 @@ public final class SteamPlayingTest {
         Fake late = new Fake(); SteamPlaying d = playing(late, 300); d.playing(true); late.next(in); late.next("game 250900");
         late.slow = true; Fake.End old = late.last; d.playing(false); late.next("nothing"); late.next("out");
         d.playing(true); late.next(in); late.next("game 250900"); old.end(); late.quiet("the old one ended"); is(late.opened, 2, "opened");
+
+        // the profile's name: with the answer to signing in, or later; none, or one that cannot be read, and the time counts all the same
+        byte[][] names = { new SteamWire.Out().text(1, "Rabscuttle").text(2, "FR").done(), new SteamWire.Out().text(2, "FR").done(), new SteamWire.Out().text(1, "").done(), { 10, 99, 'x' } };
+        for (int i = 0; i < names.length; i++) for (boolean together : new boolean[] { true, false }) {
+            log.clear(); Fake n = new Fake(); if (together) n.name = names[i];
+            List<String> told = java.util.Collections.synchronizedList(new ArrayList<>());
+            new SteamPlaying(n, new SteamPlaying.Log() { public void say(String s) { log.add(s); } public void name(String s) { told.add(s); } }, APP, WHO, "key", "test", 1234, 20, SteamPlaying.IDLE).playing(true); n.next(in); n.next("game 250900");
+            if (!together) n.last.in.add(SteamWire.frame(SteamWire.ACCOUNT_INFO, SteamWire.header(WHO, 77), names[i]));
+            String want = i == 0 ? "Steam: the profile's name is here" : "Steam: no profile name";
+            for (int k = 0; !log.contains(want); k++) { yes(k < 400, "name " + i + ", " + together + ": " + log); Thread.sleep(5); }
+            n.quiet("after the name"); is(n.opened, 1, "opened"); is(told, i == 0 ? Arrays.asList("Rabscuttle") : Arrays.asList(), "the name told"); yes(!log.toString().contains("Rabscuttle"), "the name in the log");
+        }
 
         // the beats that keep it open
         Fake b = new Fake(); b.beat = 1; playing(b).playing(true); b.next(in); b.next("game 250900"); b.next("beat"); b.next("beat");

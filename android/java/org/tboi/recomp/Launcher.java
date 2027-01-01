@@ -144,6 +144,7 @@ public final class Launcher extends Activity {
         setContentView(root);
         root.setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
 
+        SteamAccount.dropSignInName(this);
         show(b == null ? MAIN : b.getInt("page", MAIN));
         refresh();
         if (play.isEnabled()) play.requestFocus();
@@ -168,7 +169,11 @@ public final class Launcher extends Activity {
     @Override protected void onResume() {
         super.onResume();
         MenuPad.read(this);
-        if (play != null && !busy) { refresh(); sendSaves(); }
+        if (play != null && !busy) {
+            if (!SteamAccount.name(this).equals(shownName) && (page == MAIN || page == STEAM && asking == 0)) show(page);      // the game has just learnt it
+            refresh();
+            sendSaves();
+        }
     }
 
     @Override protected void onDestroy() { stopAsking(); stopSaves(); web.shutdownNow(); super.onDestroy(); }
@@ -483,8 +488,10 @@ public final class Launcher extends Activity {
 
     // ---- right: the pages ---------------------------------------------------------------------------------
 
+    private String shownName;                                   // the Steam name on the page
     private void show(int which) {
         int from = page;
+        shownName = SteamAccount.name(this);
         page = which;
         if (which != STEAM) stopAsking();
         LinearLayout p = which == LANGUAGE ? languagePage() : which == MODS ? modsPage() : which == MORE ? morePage() : which == STEAM ? steamPage() : which == COPIES ? copiesPage() : which == LICENSES ? licensesPage() : mainPage();
@@ -621,7 +628,7 @@ public final class Launcher extends Activity {
                         if (asking != me) return;
                         String[] r = SteamAccount.poll();
                         if (r[0].equals("in")) {
-                            int how = SteamAccount.welcome(getApplicationContext(), r[1], r[2], r[3]);
+                            int how = SteamAccount.welcome(getApplicationContext(), r[1], r[3]);
                             String what = getString(how == SteamAccount.KEPT ? R.string.steam_done : how == SteamAccount.NOT_KEPT ? R.string.steam_cannot_keep : R.string.steam_no_game)
                                     + (how == SteamAccount.WITHOUT_GAME_UNTOLD ? " " + getString(R.string.steam_out_half) : "");
                             ui.post(() -> { if (isDestroyed()) return; asking = 0; show(STEAM); say(what, how != SteamAccount.KEPT); });

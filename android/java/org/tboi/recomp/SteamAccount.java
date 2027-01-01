@@ -36,7 +36,7 @@ import javax.crypto.spec.GCMParameterSpec;
 final class SteamAccount {
     static final int APP = 250900;
     static final int OFF = 0, BUSY = 1, OK = 2, NO_NET = 3, SIGN_IN_AGAIN = 4, NOT_OWNED = 5;
-    private static final String TAG = "IsaacDuo", ALIAS = "steam-session", NAME = "steam_name", CIPHER = "AES/GCM/NoPadding";
+    private static final String TAG = "IsaacDuo", ALIAS = "steam-session", /* the name to sign in with, that older versions kept */ NAME = "steam_name", CIPHER = "AES/GCM/NoPadding";
 
     private SteamAccount() { }
 
@@ -55,6 +55,8 @@ final class SteamAccount {
     private static File list(Context c) { return new File(c.getNoBackupFilesDir(), "steam-waiting.txt"); }
     /** One digit. A file of its own: the game runs in another process, and two of them writing the same preferences undo each other. */
     private static File state(Context c) { return new File(c.getNoBackupFilesDir(), "steam-state"); }
+    /** The account's number and its profile name. A file of its own too: the game writes it and the menu reads it. */
+    private static File profile(Context c) { return new File(c.getNoBackupFilesDir(), "steam-profile"); }
     /** As it will show in the account's list of devices. */
     static String device() { return "IsaacDroid (" + Build.MODEL.replaceAll("[^ -~]", "").trim() + ")"; }
 
@@ -91,7 +93,7 @@ final class SteamAccount {
         } finally { if (clear != null) Arrays.fill(clear, (byte) 0); }
     }
 
-    static boolean keep(Context c, String account, String name, String token) {
+    static boolean keep(Context c, String account, String token) {
         byte[] clear = (account + "\n" + token).getBytes(StandardCharsets.UTF_8);
         File f = file(c), t = new File(f.getPath() + ".new");
         try {
@@ -102,8 +104,9 @@ final class SteamAccount {
             if (iv.length != 12) throw new GeneralSecurityException("iv");
             try (FileOutputStream o = new FileOutputStream(t)) { o.write(iv); o.write(b); o.getFD().sync(); }
             if (!t.renameTo(f)) throw new IOException("rename");
-            prefs(c).edit().putString(NAME, name).apply();
+            dropSignInName(c);
             state(c).delete();
+            profile(c).delete();
             return true;
         } catch (GeneralSecurityException | IOException | RuntimeException e) {
             Log.w(TAG, "steam: the session cannot be kept: " + e.getClass().getSimpleName());
@@ -115,13 +118,31 @@ final class SteamAccount {
     static final int KEPT = 0, NOT_KEPT = 1, WITHOUT_GAME = 2, WITHOUT_GAME_UNTOLD = 3;
     /** After signing in. An account without the game has no use here: Steam is told to forget this device, and nothing is kept.
      *  If Steam does not say, it is kept, and asked again before the first achievement is sent. */
-    static int welcome(Context c, String account, String name, String token) {
-        if (owns(APP, account, token) != 0) return keep(c, account, name, token) ? KEPT : NOT_KEPT;
+    static int welcome(Context c, String account, String token) {
+        if (owns(APP, account, token) != 0) return keep(c, account, token) ? KEPT : NOT_KEPT;
         return revoke(account, token) == 0 ? WITHOUT_GAME : WITHOUT_GAME_UNTOLD;
     }
 
     static boolean in(Context c) { return file(c).exists(); }
-    static String name(Context c) { return prefs(c).getString(NAME, "Steam"); }
+    /** The profile's name, as friends see it; never the one the account signs in with. "Steam" until Steam has said it, in the first game. */
+    static String name(Context c) {
+        String t = profileNote(c), name = t == null ? null : SteamName.read(t, t.split("\n", -1)[0]);
+        return name == null ? "Steam" : name;
+    }
+    private static String profileNote(Context c) {
+        try { return new String(Files.readAllBytes(profile(c).toPath()), StandardCharsets.UTF_8); } catch (IOException none) { return null; }
+    }
+    /** From the game, when Steam says it: for the menu, and for the next game. */
+    private static void keepName(Context c, String account, String name) {
+        if (!in(c) || name.equals(SteamName.read(profileNote(c), account))) return;
+        File f = profile(c), t = new File(f.getPath() + ".new");
+        try {
+            Files.write(t.toPath(), SteamName.note(account, name).getBytes(StandardCharsets.UTF_8));
+            if (!t.renameTo(f)) throw new IOException("rename");
+        } catch (IOException e) { Log.w(TAG, "steam: name: " + e.getClass().getSimpleName()); t.delete(); }
+    }
+    /** Only from the menu: the preferences are its process's to write. */
+    static void dropSignInName(Context c) { if (prefs(c).contains(NAME)) prefs(c).edit().remove(NAME).apply(); }
     /** How it went the last time: OK, SIGN_IN_AGAIN... */
     static int last(Context c) {
         try { byte[] b = Files.readAllBytes(state(c).toPath()); return b.length == 1 && b[0] >= '0' && b[0] <= '5' ? b[0] - '0' : OFF; }
@@ -142,6 +163,7 @@ final class SteamAccount {
         try { KeyStore k = KeyStore.getInstance("AndroidKeyStore"); k.load(null); k.deleteEntry(ALIAS); } catch (GeneralSecurityException | IOException e) { Log.w(TAG, "steam: " + e.getClass().getSimpleName()); }
         prefs(c).edit().remove(NAME).remove(SteamCloud.PREF).commit();
         state(c).delete();
+        profile(c).delete();
         return told;
     }
 
@@ -152,9 +174,16 @@ final class SteamAccount {
     /** Before the game starts. */
     static void play(Context c) {
         String[] s = session(c);
-        on = s != null && start(APP, s[0], s[1], device(), list(c).getPath());
-        if (s == null) return;
-        SteamPlaying p = new SteamPlaying(SteamLine::open, what -> Log.i(TAG, "steam time: " + what), APP, Long.parseLong(s[0]), s[1], device(), android.os.Process.myPid(), 15_000, SteamPlaying.IDLE);
+        if (s == null) { on = false; return; }                              // the player is "Isaac" (duo_net.c)
+        String name = SteamName.drawn(SteamName.read(profileNote(c), s[0]));
+        // where the native library looks for the player's name; before it has threads that read it
+        if (!name.isEmpty()) try { android.system.Os.setenv("DUO_NET_NAME", name, true); } catch (android.system.ErrnoException e) { Log.w(TAG, "steam: name: " + e.getMessage()); }
+        on = start(APP, s[0], s[1], device(), list(c).getPath());
+        SteamPlaying.Log heard = new SteamPlaying.Log() {
+            @Override public void say(String what) { Log.i(TAG, "steam time: " + what); }
+            @Override public void name(String is) { keepName(c, s[0], is); }
+        };
+        SteamPlaying p = new SteamPlaying(SteamLine::open, heard, APP, Long.parseLong(s[0]), s[1], device(), android.os.Process.myPid(), 15_000, SteamPlaying.IDLE);
         synchronized (SteamAccount.class) { playing = p; p.playing(front); }
     }
     /** The game is in front, or not: the time counts on Steam only while it is. */

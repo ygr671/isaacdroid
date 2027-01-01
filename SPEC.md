@@ -122,6 +122,14 @@ Each requirement has an acceptance criterion (**AC**) that can be checked.
   without `Runs.java`.
   *AC:* unit tests cover a write cut at each step and at any moment, a damaged run, one thrown away, one that ended, and
   an import after a cut; on the Thor, a run goes on after the app is killed in the middle of it.
+- **R-16 The player's name.** With a Steam account signed in, the game and the start menu show its profile name, as the
+  official game does, never the name the account signs in with, which the app does not keep. Steam says it on the
+  connection of R-08, and it is used from the next game on: nothing more is asked, and the start of the game does not wait.
+  It reaches the game through `DUO_NET_NAME`, not through the `net*` natives (R-05). For the game, accents are dropped and
+  the name is cut at 16 letters. Without an account, or while no name is known or none of its letters can be drawn, the
+  player is "Isaac". Signing out forgets the name.
+  *AC:* unit tests cover receiving, keeping and cleaning the name, and one that is missing or cannot be read does not stop
+  the time played from counting; on the Thor, the second game shows the profile name, and "Isaac" after signing out.
 
 ### v1.1.0: building the native library
 - **R-20 Identical native build.** `translator/` and `libisaac.so` are built from source with the documented inputs and
